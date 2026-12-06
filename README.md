@@ -466,3 +466,5 @@ If you have an idea for a new feature, don't hesitate to share it on the [issues
 <!-- prettier-ignore-end -->
 
 <!-- ALL-CONTRIBUTORS-LIST:END -->
+
+[Recursive branch strategy and current work plan](RECURSIVE-STRATEGY.md)

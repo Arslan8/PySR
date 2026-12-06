@@ -6,6 +6,8 @@ It calls actual library functions and feeds only input and output numbers to
 the scalar recursive estimator. This harness runs separately from a simulated
 vehicle and the earlier EKF flight-log experiment.
 
+[EKF2 next-day plan](EKF2-NEXT-DAY.md) · [Recursive design strategy](../../RECURSIVE-STRATEGY.md)
+
 ## Coverage ledger
 
 Through checkpoint 038, **51 of 21,986 indexed source definitions (0.232%)**
