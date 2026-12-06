@@ -177,3 +177,107 @@ def test_frozen_stream_verification_requires_closed_product():
     }
     with pytest.raises(ValueError, match="max_pairs"):
         model.verify(0, transition, max_pairs=0)
+
+
+def test_joint_callable_roundtrip_freezes_vector_observations(tmp_path):
+    import numpy as np
+
+    from pysr.recursive.finite_stream import recover_discrete_callable
+
+    buffer = np.zeros(2, dtype=int)
+
+    def reset():
+        buffer[:] = 0
+
+    def step(a, b):
+        buffer[:] = ((buffer[0] + a) % 2, (buffer[0] + b) % 2)
+        return buffer
+
+    alphabet = list(itertools.product((0, 1), repeat=2))
+    run = tmp_path / "joint"
+    model = recover_discrete_callable(step, alphabet, reset=reset, output=run)
+    frozen = StreamMachine.load(run)
+    assert frozen == model
+    assert StreamMachine.unpack(json.loads(json.dumps(frozen.pack()))) == frozen
+    X = np.array([[1, 0], [0, 1], [1, 1]])
+    reset()
+    expected = tuple(tuple(step(*row)) for row in X)
+    assert frozen.predict(X) == expected
+
+    def transition(last, symbol):
+        a, b = symbol
+        after = (last + a) % 2
+        return after, np.array([after, (last + b) % 2])
+
+    assert frozen.verify(0, transition)["status"] == "equivalent"
+    manifest = json.loads((run / "manifest.json").read_text())
+    assert manifest["input_shape"] == manifest["output_shape"] == [2]
+    table = json.loads((run / "stream.json").read_text())
+    table["transitions"][0][0][1] = [1]
+    (run / "stream.json").write_text(json.dumps(table))
+    with pytest.raises(ValueError, match="output shape"):
+        StreamMachine.load(run)
+
+
+def test_discrete_shape_changes_are_logged(tmp_path):
+    from pysr.recursive.finite_stream import recover_discrete_callable
+
+    run = tmp_path / "vary"
+    with pytest.raises(ValueError, match="output shape changed"):
+        recover_discrete_callable(
+            lambda s: (s,) if s else s, (0, 1), reset=lambda: None, output=run
+        )
+    row = json.loads((run / "queries.jsonl").read_text().splitlines()[-1])
+    assert "output shape changed" in row["error"]
+    with pytest.raises(ValueError, match="input shape"):
+        recover_discrete_callable(
+            lambda *s: s, ((1,), 0), reset=lambda: None, output=tmp_path / "mixed"
+        )
+
+
+def test_scalar_schema_one_load(tmp_path):
+    (tmp_path / "manifest.json").write_text(
+        json.dumps({"schema": 1, "kind": "discrete_stream", "alphabet": [0, 1]})
+    )
+    (tmp_path / "stream.json").write_text(
+        json.dumps({"alphabet": [0, 1], "transitions": [[[0, 1], [0, 0]]]})
+    )
+    assert StreamMachine.load(tmp_path).predict([0, 1]) == (1, 0)
+
+
+def test_factor_joint_channels_shares_state_and_restores_original_order():
+    alphabet = tuple(itertools.product((0, 1), repeat=2))
+    states = tuple(itertools.product(range(2), range(3)))
+
+    def transition(state, symbol):
+        x, y = ((state[0] + symbol[0]) % 2, (state[1] + symbol[1]) % 3)
+        return (x, y), (x, int(y == 0), 1 - x)
+
+    rows = []
+    for state in states:
+        row = []
+        for symbol in alphabet:
+            after, value = transition(state, symbol)
+            row.append((states.index(after), value))
+        rows.append(tuple(row))
+    model = StreamMachine(alphabet, tuple(rows))
+    result = model.factor_outputs()
+    assert [
+        (channels, len(machine.transitions)) for channels, machine in result.factors
+    ] == [((0, 2), 2), ((1,), 3)]
+    for word in itertools.product(alphabet, repeat=4):
+        assert result.predict(iter(word)) == model.predict(word)
+
+    def reused_buffer():
+        pair = [0, 0]
+        for values in alphabet:
+            pair[:] = values
+            yield pair
+
+    assert result.predict(reused_buffer()) == model.predict(alphabet)
+    assert result.predict(()) == ()
+
+
+def test_factoring_keeps_joint_quotient_if_smaller():
+    joint = StreamMachine((0,), (((1, (0, 1)),), ((0, (1, 1)),)))
+    assert joint.factor_outputs().factors == (((0, 1), joint),)

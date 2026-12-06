@@ -16,26 +16,34 @@ class StreamMachine:
 
     @classmethod
     def load(cls, directory):
-        """Restore a scalar stream table from a completed callable run."""
+        """Restore a finite-alphabet stream table from a completed callable run."""
         path = Path(directory)
         manifest = json.loads((path / "manifest.json").read_text())
-        if manifest.get("schema") != 1 or manifest.get("kind") != "discrete_stream":
+        if (
+            manifest.get("schema") not in (1, 2)
+            or manifest.get("kind") != "discrete_stream"
+        ):
             raise ValueError("unsupported discrete stream manifest")
         model = cls.unpack(json.loads((path / "stream.json").read_text()))
         if (
-            list(model.alphabet) != manifest["alphabet"]
+            model.alphabet != tuple(map(_numerical_value, manifest["alphabet"]))
             or not model.alphabet
             or len(set(model.alphabet)) != len(model.alphabet)
             or not model.transitions
         ):
             raise ValueError("invalid stored stream alphabet or table")
+        input_shape = manifest.get("input_shape", [])
+        output_shape = manifest.get("output_shape", [])
+        if any(_shape(_numerical_value(s)) != input_shape for s in model.alphabet):
+            raise ValueError("invalid stored input shape")
         for row in model.transitions:
             if len(row) != len(model.alphabet):
                 raise ValueError("invalid stored transition row")
             for dest, output in row:
                 if type(dest) is not int or not 0 <= dest < len(model.transitions):
                     raise ValueError("invalid stored destination")
-                _scalar(output)
+                if _shape(_numerical_value(output)) != output_shape:
+                    raise ValueError("invalid stored output shape")
         return model
 
     def verify(self, initial_state, transition, *, max_pairs=100000):
@@ -58,6 +66,7 @@ class StreamMachine:
             ):
                 following, expected = transition(reference, symbol)
                 edges += 1
+                expected = _freeze_vector(expected)
                 if predicted != expected:
                     reverse_word = [symbol]
                     access = pair
@@ -84,6 +93,62 @@ class StreamMachine:
                     queue.append(after)
         return {"status": "equivalent", "pairs": len(parents), "edges": edges}
 
+    def factor_outputs(self):
+        """Project a vector-output table into exact, reusable state machines.
+
+        Channels inducing the same state partition share a transition table.
+        Use the joint quotient when splitting costs more stored cells.
+        """
+        first_output = self.transitions[0][0][1]
+        if not isinstance(first_output, tuple) or not first_output:
+            raise ValueError("factoring requires fixed-width vector outputs")
+        channels = tuple(range(len(first_output)))
+
+        def partition(indices):
+            classes = (0,) * len(self.transitions)
+            while True:
+                ids = {}
+                refined = []
+                for row in self.transitions:
+                    signature = tuple(
+                        (classes[dest], tuple(output[i] for i in indices))
+                        for dest, output in row
+                    )
+                    refined.append(ids.setdefault(signature, len(ids)))
+                refined = tuple(refined)
+                if refined == classes:
+                    return classes
+                classes = refined
+
+        def quotient(indices, classes):
+            rows = {}
+            for state, group in enumerate(classes):
+                if group not in rows:
+                    rows[group] = tuple(
+                        (classes[dest], tuple(output[i] for i in indices))
+                        for dest, output in self.transitions[state]
+                    )
+            return StreamMachine(self.alphabet, tuple(rows.values()))
+
+        groups = {}
+        for i in channels:
+            groups.setdefault(partition((i,)), []).append(i)
+        split = tuple(
+            (tuple(indices), quotient(indices, classes))
+            for classes, indices in groups.items()
+        )
+        if len(split) == 1:
+            return StreamFactorization(split)
+        joint = quotient(channels, partition(channels))
+        split_cost = sum(
+            len(f.transitions) * len(self.alphabet) * (1 + len(indices)) + len(indices)
+            for indices, f in split
+        )
+        joint_cost = len(joint.transitions) * len(self.alphabet) * (1 + len(channels))
+        return StreamFactorization(
+            split if split_cost < joint_cost else ((channels, joint),)
+        )
+
     def format_model(self):
         """Render the learned transition and output for each input in alphabet order."""
         lines = [
@@ -101,7 +166,7 @@ class StreamMachine:
         state = 0
         result = []
         for s in word:
-            state, y = self.transitions[state][symbols[s]]
+            state, y = self.transitions[state][symbols[_freeze_vector(s)]]
             result.append(y)
         return tuple(result)
 
@@ -136,8 +201,34 @@ class StreamMachine:
     @classmethod
     def unpack(cls, data):
         return cls(
-            tuple(data["alphabet"]),
-            tuple(tuple(tuple(cell) for cell in row) for row in data["transitions"]),
+            tuple(map(_freeze_vector, data["alphabet"])),
+            tuple(
+                tuple((dest, _freeze_vector(output)) for dest, output in row)
+                for row in data["transitions"]
+            ),
+        )
+
+
+@dataclass(frozen=True)
+class StreamFactorization:
+    """Exact projections of one frozen joint table, in original channel order."""
+
+    factors: tuple  # (output channel indices, projected StreamMachine)
+
+    def predict(self, word):
+        word = tuple(map(_freeze_vector, word))
+        width = sum(len(channels) for channels, _ in self.factors)
+        output = [[None] * width for _ in word]
+        for channels, machine in self.factors:
+            for row, values in zip(output, machine.predict(word), strict=True):
+                for i, value in zip(channels, values, strict=True):
+                    row[i] = value
+        return tuple(map(tuple, output))
+
+    def format_model(self):
+        return "\n\n".join(
+            f"output channels {channels}\n{machine.format_model()}"
+            for channels, machine in self.factors
         )
 
 
@@ -424,6 +515,27 @@ def _scalar(value):
     raise ValueError("expected a finite scalar numerical symbol")
 
 
+def _freeze_vector(value):
+    if isinstance(value, (list, tuple, np.ndarray)):
+        if isinstance(value, np.ndarray) and value.ndim != 1:
+            raise ValueError("expected a one-dimensional numerical vector")
+        return tuple(value)
+    return value
+
+
+def _numerical_value(value):
+    value = _freeze_vector(value)
+    if isinstance(value, tuple):
+        if not value:
+            raise ValueError("expected a nonempty vector")
+        return tuple(map(_scalar, value))
+    return _scalar(value)
+
+
+def _shape(value):
+    return [len(value)] if isinstance(value, tuple) else []
+
+
 def recover_discrete_callable(
     function,
     alphabet,
@@ -440,12 +552,18 @@ def recover_discrete_callable(
     window_symbols=0,
     window_fill="none",
 ):
-    """Learn a Mealy machine from scalar calls and a deterministic reset callback.
+    """Learn a Mealy machine from scalar or fixed-width joint observations and a deterministic reset callback.
 
     Save an inspectable transition table, query transcript and budget outcome.
     On exhaustion return None and retain the evidence collected so far.
     """
-    alphabet = tuple(map(_scalar, alphabet))
+    alphabet = tuple(map(_numerical_value, alphabet))
+    if not alphabet or len(set(alphabet)) != len(alphabet):
+        raise ValueError("expected a nonempty alphabet of distinct inputs")
+    input_shape = _shape(alphabet[0])
+    if any(_shape(s) != input_shape for s in alphabet):
+        raise ValueError("all alphabet entries must have the same input shape")
+    output_shape = None
     options = {
         "seed": seed,
         "max_queries": max_queries,
@@ -460,7 +578,9 @@ def recover_discrete_callable(
     path = Path(output)
     path.mkdir(parents=True, exist_ok=False)
     manifest = {
-        "schema": 1,
+        "schema": 2,
+        "input_shape": input_shape,
+        "output_shape": output_shape,
         "kind": "discrete_stream",
         "alphabet": alphabet,
         "config": options,
@@ -474,11 +594,19 @@ def recover_discrete_callable(
             print(json.dumps(row, allow_nan=False), file=stream)
 
         def episode(word):
+            nonlocal output_shape
             result = []
             try:
                 reset()
                 for symbol in word:
-                    result.append(_scalar(function(symbol)))
+                    raw = function(*symbol) if input_shape else function(symbol)
+                    value = _numerical_value(raw)
+                    shape = _shape(value)
+                    if output_shape is None:
+                        output_shape = shape
+                    elif shape != output_shape:
+                        raise ValueError("callable output shape changed")
+                    result.append(value)
             except Exception as exc:
                 record({"input": word, "output": result, "error": repr(exc)})
                 raise
@@ -488,6 +616,8 @@ def recover_discrete_callable(
             episode, alphabet, statistics=stats, log=record, **options
         )
     (path / "statistics.json").write_text(json.dumps(stats, indent=2) + "\n")
+    manifest["output_shape"] = output_shape
+    (path / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     if model is not None:
         (path / "stream.json").write_text(json.dumps(model.pack(), indent=2) + "\n")
     return model

@@ -81,7 +81,7 @@ in `benchmarks/synthetic/README.md`.
 
 ## Recovering a discrete stream with hidden state
 
-For a deterministic, resettable scalar callable with a **known finite input
+For a deterministic, resettable numerical callable with a **known finite input
 alphabet**, the finite-state backend can infer a transition table from repeated
 calls. Histories whose future outputs differ occupy different inferred states.
 The state numbers describe observable behavior. The target's state variables,
@@ -106,6 +106,26 @@ state and the output emitted on that input. The run directory records the
 alphabet, search settings, input/output episodes, discovered counterexamples,
 actual symbol and episode costs, and a table on successful completion.
 The scalar symbolic and discrete table backends have separate model classes.
+
+For a multi-argument callable, pass the allowed input tuples as alphabet
+entries. For example, `[(0, 0), (0, 1), (1, 0), (1, 1)]` invokes
+`step(a, b)` with exactly those argument pairs. A fixed-width tuple, list,
+or one-dimensional array returned by the callable is copied into an
+immutable tuple before the next call. The full output participates in
+state discovery. All inputs have the same arity and all outputs have the
+same shape throughout a fit. Version-two manifests record both shapes.
+Version-one scalar runs remain loadable.
+
+For a vector-output table, `frozen.factor_outputs()` computes the smallest
+state partition preserving each channel's future outputs. It groups channels
+that induce the same partition. The grouped model competes with a single
+minimized joint table. The size comparison counts one destination and
+each returned scalar per table cell, plus a channel index per split output.
+The smaller representation can be inspected with `format_model()` and
+replayed with `predict(word)`. Predictions reassemble outputs in their
+original order. This is a post-fit operation on the saved transition table
+and consumes no additional target calls. The channel projections use standard
+[Mealy state minimization](https://web.iitd.ac.in/~debanjan/ELL_318_Lecture8_StateMinimization_DBRevised.pdf).
 
 A closed hypothesis can be challenged with random episodes (`checks` of
 length `check_length`), systematic words (`systematic_checks`), or overlapping

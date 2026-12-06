@@ -1,0 +1,602 @@
+[
+  {
+    "family": "coupled",
+    "seed": 0,
+    "method": "joint",
+    "equivalent": true,
+    "calls": 2052,
+    "fits": [
+      {
+        "reason": "passed random challenges",
+        "calls": 2052,
+        "queries": 172,
+        "seconds": 0.006456817965954542,
+        "states": 3,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 9,
+          "edges": 36
+        },
+        "factors": [
+          {
+            "channels": [
+              0,
+              1
+            ],
+            "states": 3,
+            "verdict": {
+              "status": "equivalent",
+              "pairs": 9,
+              "edges": 36
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "family": "coupled",
+    "seed": 0,
+    "method": "separate",
+    "equivalent": true,
+    "calls": 2184,
+    "fits": [
+      {
+        "reason": "passed random challenges",
+        "calls": 1092,
+        "queries": 112,
+        "seconds": 0.0032487299758940935,
+        "states": 3,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 9,
+          "edges": 36
+        },
+        "factors": []
+      },
+      {
+        "reason": "passed random challenges",
+        "calls": 1092,
+        "queries": 112,
+        "seconds": 0.0032465809490531683,
+        "states": 3,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 9,
+          "edges": 36
+        },
+        "factors": []
+      }
+    ]
+  },
+  {
+    "family": "independent",
+    "seed": 0,
+    "method": "joint",
+    "equivalent": true,
+    "calls": 12930,
+    "fits": [
+      {
+        "reason": "passed random challenges",
+        "calls": 12930,
+        "queries": 1665,
+        "seconds": 0.0396337709389627,
+        "states": 35,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 35,
+          "edges": 140
+        },
+        "factors": [
+          {
+            "channels": [
+              0
+            ],
+            "states": 5,
+            "verdict": {
+              "status": "equivalent",
+              "pairs": 35,
+              "edges": 140
+            }
+          },
+          {
+            "channels": [
+              1
+            ],
+            "states": 7,
+            "verdict": {
+              "status": "equivalent",
+              "pairs": 35,
+              "edges": 140
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "family": "independent",
+    "seed": 0,
+    "method": "separate",
+    "equivalent": true,
+    "calls": 5613,
+    "fits": [
+      {
+        "reason": "passed random challenges",
+        "calls": 1787,
+        "queries": 236,
+        "seconds": 0.004784754011780024,
+        "states": 5,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 35,
+          "edges": 140
+        },
+        "factors": []
+      },
+      {
+        "reason": "passed random challenges",
+        "calls": 3826,
+        "queries": 495,
+        "seconds": 0.008180025033652782,
+        "states": 7,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 35,
+          "edges": 140
+        },
+        "factors": []
+      }
+    ]
+  },
+  {
+    "family": "coupled",
+    "seed": 1,
+    "method": "joint",
+    "equivalent": true,
+    "calls": 2052,
+    "fits": [
+      {
+        "reason": "passed random challenges",
+        "calls": 2052,
+        "queries": 172,
+        "seconds": 0.006212315987795591,
+        "states": 3,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 9,
+          "edges": 36
+        },
+        "factors": [
+          {
+            "channels": [
+              0,
+              1
+            ],
+            "states": 3,
+            "verdict": {
+              "status": "equivalent",
+              "pairs": 9,
+              "edges": 36
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "family": "coupled",
+    "seed": 1,
+    "method": "separate",
+    "equivalent": true,
+    "calls": 2184,
+    "fits": [
+      {
+        "reason": "passed random challenges",
+        "calls": 1092,
+        "queries": 112,
+        "seconds": 0.002849532989785075,
+        "states": 3,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 9,
+          "edges": 36
+        },
+        "factors": []
+      },
+      {
+        "reason": "passed random challenges",
+        "calls": 1092,
+        "queries": 112,
+        "seconds": 0.003077886998653412,
+        "states": 3,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 9,
+          "edges": 36
+        },
+        "factors": []
+      }
+    ]
+  },
+  {
+    "family": "independent",
+    "seed": 1,
+    "method": "joint",
+    "equivalent": true,
+    "calls": 13219,
+    "fits": [
+      {
+        "reason": "passed random challenges",
+        "calls": 13219,
+        "queries": 1651,
+        "seconds": 0.041809862945228815,
+        "states": 35,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 35,
+          "edges": 140
+        },
+        "factors": [
+          {
+            "channels": [
+              0
+            ],
+            "states": 5,
+            "verdict": {
+              "status": "equivalent",
+              "pairs": 35,
+              "edges": 140
+            }
+          },
+          {
+            "channels": [
+              1
+            ],
+            "states": 7,
+            "verdict": {
+              "status": "equivalent",
+              "pairs": 35,
+              "edges": 140
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "family": "independent",
+    "seed": 1,
+    "method": "separate",
+    "equivalent": true,
+    "calls": 5689,
+    "fits": [
+      {
+        "reason": "passed random challenges",
+        "calls": 2477,
+        "queries": 344,
+        "seconds": 0.006426213076338172,
+        "states": 5,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 35,
+          "edges": 140
+        },
+        "factors": []
+      },
+      {
+        "reason": "passed random challenges",
+        "calls": 3212,
+        "queries": 369,
+        "seconds": 0.006966935005038977,
+        "states": 7,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 35,
+          "edges": 140
+        },
+        "factors": []
+      }
+    ]
+  },
+  {
+    "family": "coupled",
+    "seed": 2,
+    "method": "joint",
+    "equivalent": true,
+    "calls": 2052,
+    "fits": [
+      {
+        "reason": "passed random challenges",
+        "calls": 2052,
+        "queries": 172,
+        "seconds": 0.0069757860619574785,
+        "states": 3,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 9,
+          "edges": 36
+        },
+        "factors": [
+          {
+            "channels": [
+              0,
+              1
+            ],
+            "states": 3,
+            "verdict": {
+              "status": "equivalent",
+              "pairs": 9,
+              "edges": 36
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "family": "coupled",
+    "seed": 2,
+    "method": "separate",
+    "equivalent": true,
+    "calls": 2184,
+    "fits": [
+      {
+        "reason": "passed random challenges",
+        "calls": 1092,
+        "queries": 112,
+        "seconds": 0.002891961019486189,
+        "states": 3,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 9,
+          "edges": 36
+        },
+        "factors": []
+      },
+      {
+        "reason": "passed random challenges",
+        "calls": 1092,
+        "queries": 112,
+        "seconds": 0.0028848699294030666,
+        "states": 3,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 9,
+          "edges": 36
+        },
+        "factors": []
+      }
+    ]
+  },
+  {
+    "family": "independent",
+    "seed": 2,
+    "method": "joint",
+    "equivalent": true,
+    "calls": 10894,
+    "fits": [
+      {
+        "reason": "passed random challenges",
+        "calls": 10894,
+        "queries": 1328,
+        "seconds": 0.032904800958931446,
+        "states": 35,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 35,
+          "edges": 140
+        },
+        "factors": [
+          {
+            "channels": [
+              0
+            ],
+            "states": 5,
+            "verdict": {
+              "status": "equivalent",
+              "pairs": 35,
+              "edges": 140
+            }
+          },
+          {
+            "channels": [
+              1
+            ],
+            "states": 7,
+            "verdict": {
+              "status": "equivalent",
+              "pairs": 35,
+              "edges": 140
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "family": "independent",
+    "seed": 2,
+    "method": "separate",
+    "equivalent": true,
+    "calls": 6878,
+    "fits": [
+      {
+        "reason": "passed random challenges",
+        "calls": 2155,
+        "queries": 277,
+        "seconds": 0.0055577619932591915,
+        "states": 5,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 35,
+          "edges": 140
+        },
+        "factors": []
+      },
+      {
+        "reason": "passed random challenges",
+        "calls": 4723,
+        "queries": 469,
+        "seconds": 0.009744779905304313,
+        "states": 7,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 35,
+          "edges": 140
+        },
+        "factors": []
+      }
+    ]
+  },
+  {
+    "family": "coupled",
+    "seed": 3,
+    "method": "joint",
+    "equivalent": true,
+    "calls": 2052,
+    "fits": [
+      {
+        "reason": "passed random challenges",
+        "calls": 2052,
+        "queries": 172,
+        "seconds": 0.00700018391944468,
+        "states": 3,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 9,
+          "edges": 36
+        },
+        "factors": [
+          {
+            "channels": [
+              0,
+              1
+            ],
+            "states": 3,
+            "verdict": {
+              "status": "equivalent",
+              "pairs": 9,
+              "edges": 36
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "family": "coupled",
+    "seed": 3,
+    "method": "separate",
+    "equivalent": true,
+    "calls": 2184,
+    "fits": [
+      {
+        "reason": "passed random challenges",
+        "calls": 1092,
+        "queries": 112,
+        "seconds": 0.003299384843558073,
+        "states": 3,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 9,
+          "edges": 36
+        },
+        "factors": []
+      },
+      {
+        "reason": "passed random challenges",
+        "calls": 1092,
+        "queries": 112,
+        "seconds": 0.003323557088151574,
+        "states": 3,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 9,
+          "edges": 36
+        },
+        "factors": []
+      }
+    ]
+  },
+  {
+    "family": "independent",
+    "seed": 3,
+    "method": "joint",
+    "equivalent": true,
+    "calls": 12576,
+    "fits": [
+      {
+        "reason": "passed random challenges",
+        "calls": 12576,
+        "queries": 1361,
+        "seconds": 0.0359146639239043,
+        "states": 35,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 35,
+          "edges": 140
+        },
+        "factors": [
+          {
+            "channels": [
+              0
+            ],
+            "states": 5,
+            "verdict": {
+              "status": "equivalent",
+              "pairs": 35,
+              "edges": 140
+            }
+          },
+          {
+            "channels": [
+              1
+            ],
+            "states": 7,
+            "verdict": {
+              "status": "equivalent",
+              "pairs": 35,
+              "edges": 140
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "family": "independent",
+    "seed": 3,
+    "method": "separate",
+    "equivalent": true,
+    "calls": 7717,
+    "fits": [
+      {
+        "reason": "passed random challenges",
+        "calls": 2158,
+        "queries": 278,
+        "seconds": 0.005453634075820446,
+        "states": 5,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 35,
+          "edges": 140
+        },
+        "factors": []
+      },
+      {
+        "reason": "passed random challenges",
+        "calls": 5559,
+        "queries": 494,
+        "seconds": 0.010948818875476718,
+        "states": 7,
+        "verdict": {
+          "status": "equivalent",
+          "pairs": 35,
+          "edges": 140
+        },
+        "factors": []
+      }
+    ]
+  }
+]

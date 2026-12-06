@@ -334,3 +334,42 @@ The CSVs retain a shortest distinguishing input for each failed model.
 [Length seven](checkpoints/025/seven.csv) ·
 [Length eight](checkpoints/025/eight.csv) ·
 [Length nine](checkpoints/025/nine.csv)
+
+## Checkpoint 026
+
+The callable receives two binary arguments per step and returns two numeric
+flags together. The evaluator runs a coupled recurrence and two independent
+modular counters, choosing their output flags with four seeds. The learner
+receives only the four allowed argument pairs, a callable and a reset callback.
+It learns either a joint table or a separate scalar table for each output.
+
+```bash
+python benchmarks/synthetic/joint_stream.py joint-run
+python benchmarks/synthetic/joint_stream.py joint-run --audit-only
+```
+
+| Workload | Equivalent joint fits | Joint representation after factoring | Joint calls | Separate calls |
+|---|---:|---|---:|---:|
+| Coupled recurrence | 4/4 | One 3-state table for both flags | 8,208 | 8,736 |
+| Independent counters | 4/4 | A 5-state table and a 7-state table | 49,619 | 25,897 |
+
+Calls are summed over four fits per method. The separate arm fits both
+channels independently, dividing the 6,000-episode and 60,000-call ceilings
+and the 120 random challenges per hypothesis equally between them. All
+eight per-channel pairs were equivalent as well. Independent fits can
+repeat calls to the target. Joint fitting pays the cost of identifying
+its reachable state combinations before factoring.
+
+For the independent counters, the original joint representation had 35 rows
+and four input columns. Counting one next-state number and two outputs per
+cell gives 420 numbers. The factored tables store 96 numbers plus two
+channel indices. Together they can still represent all 35 state combinations.
+For the coupled recurrence (seed 0), the four successive input pairs
+`(1,0), (0,1), (1,1), (0,0)` produce the joint outputs
+`(1,1), (1,0), (0,0), (0,0)` from reset.
+
+Every saved model was reloaded, its transcript replayed against the reference,
+and its reachable state pairs exhaustively compared with the reference on all
+four input symbols. Each post-fit factor passed the same comparison for its
+own output channels. These checks cover every finite input sequence from
+reset on the declared alphabet. [Per-fit results](checkpoints/026/results.json)
