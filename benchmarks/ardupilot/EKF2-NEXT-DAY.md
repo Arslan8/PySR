@@ -104,3 +104,10 @@ member matched across 9,216 fast frames, and its schedule drove 4,608 output
 observer calls. Sampled definition coverage reached **12/222 (5.41%)**.
 Next, use the recalled packet to drive the delayed filter and compare the
 current output from that single input stream. [Evidence and replay](checkpoints/048/README.md)
+
+**Checkpoint 049 outcome.** One continuous numerical IMU stream now drives
+delayed prediction and fusion and current output with independent bias, state
+and history feedback. All 8,192 frames passed. The definition count remains
+12/222. Measurement availability still enters as externally supplied flags;
+a next integration boundary is native measurement selection and buffer recall
+before fusion. [Side-by-side output and domain](checkpoints/049/README.md)

@@ -19,7 +19,7 @@ from run import SOURCE_REV
 ATOL = 1e-9
 
 
-def oracle(source, inventory, out):
+def oracle(source, inventory, out, *, dynamic_dt=False):
     if json.loads((inventory / "inventory.json").read_text())["commit"] != SOURCE_REV:
         raise ValueError("unexpected inventory revision")
     with gzip.open(inventory / "functions.jsonl.gz", "rt") as f:
@@ -59,6 +59,7 @@ def oracle(source, inventory, out):
         ),
     }.items():
         text = text.replace("@" + key + "@", value)
+    text = text.replace("@AVERAGE@", "    c.dtEkfAvg=u[15];\n" if dynamic_dt else "")
     out.mkdir(exist_ok=True, parents=True)
     wrapper = out / "strapdown.cpp"
     wrapper.write_text(text)
@@ -80,6 +81,8 @@ def oracle(source, inventory, out):
     step = bind("step", None, ptr, ptr, ptr, ct.c_bool)
 
     def observe(x, s, u, aided):
+        if u.shape != ((16,) if dynamic_dt else (15,)):
+            raise ValueError("unexpected strapdown input length")
         x, s = x.copy(), s.copy()
         step(x, s, u, aided)
         return x, s
@@ -207,7 +210,13 @@ def predictor(model):
     def predict(x, s, u, aided):
         x, s = x.copy(), s.copy()
         prev = s[:9].reshape(3, 3).copy()
-        corrected = increments(model["increment_models"], x, u)
+        calibrated = u.copy()
+        bounds = np.array(model["bounds"])
+        if len(u) == 16:
+            ratio = u[15] / 0.01
+            calibrated[11:15] /= ratio
+            bounds[:, [9, 10, 11, 15]] *= ratio
+        corrected = increments(model["increment_models"], x, calibrated)
         angle, dv = corrected[:3], corrected[3:]
         s[22:25] = angle
         s[25:] = dv
@@ -230,7 +239,7 @@ def predictor(model):
             change[:2] *= model["horizontal_limit"] / s[21]
         x[6:9] += (x[3:6] + model["blend"] * change) * u[7]
         x[3:6] += change
-        x[:24] = np.clip(x[:24], *model["bounds"])
+        x[:24] = np.clip(x[:24], *bounds)
         s[12:15] += angle
         s[15] += u[6]
         s[16] = max(s[16], x[8] + 0.2)

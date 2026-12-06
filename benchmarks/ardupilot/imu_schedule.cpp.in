@@ -50,7 +50,7 @@ static void write_sample(double *&d,const NavEKF2_core::imu_elements &e){
     for(unsigned i=0;i<3;i++)*d++=e.delVel[i];
     *d++=e.delAngDT;*d++=e.delVelDT;*d++=e.time_ms;
 }
-extern "C" bool sequence(const double *inputs,unsigned n,unsigned depth,double *d){
+extern "C" bool sequence(const double *inputs,unsigned n,unsigned depth,double *d@CALLBACK_ARG@){
     NavEKF2_core c{};
     if(!c.storedIMU.init(depth))return false;
     for(unsigned j=0;j<n;j++){
@@ -66,7 +66,7 @@ extern "C" bool sequence(const double *inputs,unsigned n,unsigned depth,double *
         *d++=c.timing.count;*d++=c.timing.dtIMUavg_min;*d++=c.timing.dtIMUavg_max;
         *d++=c.timing.dtEKFavg_min;*d++=c.timing.dtEKFavg_max;*d++=c.timing.delAngDT_min;
         *d++=c.timing.delAngDT_max;*d++=c.timing.delVelDT_min;*d++=c.timing.delVelDT_max;
-        for(unsigned i=0;i<depth;i++)write_sample(d,c.storedIMU.at(i));
+        for(unsigned i=0;i<depth;i++)write_sample(d,c.storedIMU.at(i));@AFTER_SAMPLE@
     }
     return true;
 }

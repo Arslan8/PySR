@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from covariance_input import definition
 from height_gate_attitude import CHECKS
-from mixed_fusion import MixedCorrection
+from mixed_fusion import MixedCorrection, covariance_caps
 from mixed_fusion import oracle as fusion_oracle
 from native import compile_library
 from run import SOURCE_REV
@@ -21,7 +21,7 @@ N = 24
 ATOL = 1e-9
 
 
-def oracle(source, inventory, out):
+def oracle(source, inventory, out, *, dynamic_dt=False):
     if json.loads((inventory / "inventory.json").read_text())["commit"] != SOURCE_REV:
         raise ValueError("incorrect inventory")
     with gzip.open(inventory / "functions.jsonl.gz", "rt") as stream:
@@ -54,6 +54,7 @@ def oracle(source, inventory, out):
         "ZERO_RANGE": "\n".join(common[53:56]),
     }.items():
         text = text.replace("@" + key + "@", value)
+    text = text.replace("@AVERAGE@", "    c.dtEkfAvg=u[19];\n" if dynamic_dt else "")
     out.mkdir(parents=True, exist_ok=True)
     wrapper = out / "propagation.cpp"
     wrapper.write_text(text)
@@ -68,6 +69,8 @@ def oracle(source, inventory, out):
     fn = bind("propagate", ct.c_double, ptr, ptr, ct.c_double)
 
     def observe(u, p, h):
+        if u.shape != ((20,) if dynamic_dt else (19,)):
+            raise ValueError("unexpected covariance input length")
         p = p.copy()
         return p, fn(u, p, h)
 
@@ -151,7 +154,14 @@ def predictor(model):
         f = (basis(u) @ transition).reshape(N, N)
         q = (np.array([u[10] ** 2, u[10] ** 4]) @ noise).reshape(N, N)
         out = f @ p @ f.T + q
-        np.fill_diagonal(out, np.clip(out.diagonal(), 0, caps))
+        np.fill_diagonal(
+            out,
+            np.clip(
+                out.diagonal(),
+                0,
+                covariance_caps(caps, u[19] if len(u) == 20 else 0.01),
+            ),
+        )
         return out, np.dot([h, u[10] * h, u[10] * u[18]], model["height_rate"])
 
     return predict

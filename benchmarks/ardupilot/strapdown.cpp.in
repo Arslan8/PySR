@@ -28,7 +28,7 @@ struct NavEKF2_core {
 @MEMBERS@
 extern "C" void step(double *x,double *s,const double *u,bool aided){
     NavEKF2_core c;
-    memcpy(c.statesArray,x,sizeof(c.statesArray));
+@AVERAGE@    memcpy(c.statesArray,x,sizeof(c.statesArray));
     for(unsigned i=0;i<3;i++)for(unsigned j=0;j<3;j++)c.prevTnb[i][j]=s[3*i+j];
     c.velDotNEDfilt={s[9],s[10],s[11]};c.delAngBodyOF={s[12],s[13],s[14]};
     c.delTimeOF=s[15];c.terrainState=s[16];c.PV_AidingMode=aided?c.AID_ABSOLUTE:c.AID_NONE;

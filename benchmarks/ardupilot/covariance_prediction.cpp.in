@@ -25,7 +25,7 @@ struct NavEKF2_core {
 @MEMBERS@
 extern "C" double propagate(const double *u,double *p,double h) {
     NavEKF2_core c{};
-    c.stateStruct.quat=QuaternionF(u);
+@AVERAGE@    c.stateStruct.quat=QuaternionF(u);
     c.imuDataDelayed.delAng=Vector3F(u[4],u[5],u[6]);
     c.imuDataDelayed.delVel=Vector3F(u[7],u[8],u[9]);
     c.imuDataDelayed.delAngDT=u[10];

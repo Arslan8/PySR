@@ -18,7 +18,7 @@ from run import SOURCE_REV
 from strapdown import ATOL, qbasis
 
 
-def oracle(source, inventory, out):
+def oracle(source, inventory, out, *, feedback=False):
     if json.loads((inventory / "inventory.json").read_text())["commit"] != SOURCE_REV:
         raise ValueError("unexpected inventory revision")
     with gzip.open(inventory / "functions.jsonl.gz", "rt") as f:
@@ -50,6 +50,8 @@ def oracle(source, inventory, out):
     timing = (root / "AP_NavEKF/AP_Nav_Common.h").read_text().splitlines()
     text = Path(__file__).with_suffix(".cpp.in").read_text()
     for k, v in {
+        "CALLBACK_ARG": ",bool (*after)(unsigned)" if feedback else "",
+        "AFTER_SAMPLE": "\n        if(!after(j))return false;" if feedback else "",
         "MEMBERS": "\n".join(members),
         "CLAMP": definition(source, clamp).decode(),
         "STATE": "\n".join(header[401:413]),
@@ -75,14 +77,37 @@ def oracle(source, inventory, out):
         ),
     )
     ptr = np.ctypeslib.ndpointer(np.float64, ndim=2, flags="C_CONTIGUOUS")
-    fn = bind("sequence", ct.c_bool, ptr, ct.c_uint, ct.c_uint, ptr)
+    callback = ct.CFUNCTYPE(ct.c_bool, ct.c_uint)
+    fn = bind(
+        "sequence",
+        ct.c_bool,
+        ptr,
+        ct.c_uint,
+        ct.c_uint,
+        ptr,
+        *([callback] if feedback else []),
+    )
 
-    def observe(u, depth):
+    def observe(u, depth, after=None):
         u = np.ascontiguousarray(u, dtype=float)
         if u.ndim != 2 or u.shape[1] != 18 or not 1 <= depth <= 255:
             raise ValueError("expected rows of 18 channels and a valid ring size")
         y = np.empty((len(u), 52 + 9 * depth))
-        if not fn(u, len(u), depth, y):
+        if feedback != (after is not None):
+            raise ValueError("feedback callback does not match compiled oracle")
+        errors = []
+
+        def dispatched(i):
+            try:
+                after(i, y[i])
+                return True
+            except BaseException as exc:  # noqa: BLE001 - rethrow after exiting the C callback
+                errors.append(exc)
+                return False
+
+        if not fn(u, len(u), depth, y, *([callback(dispatched)] if feedback else [])):
+            if errors:
+                raise errors[0]
             raise MemoryError("native ring allocation")
         return y
 
@@ -147,7 +172,7 @@ def fit(observe):
     }
 
 
-def predict(u, depth, m):
+def predict(u, depth, m, after=None):
     rotation = MixedCorrection()
     matrix = json.loads((CHECKS / "046/model.json").read_text())["matrix"]
     ring = np.zeros((depth, 9))
@@ -160,7 +185,7 @@ def predict(u, depth, m):
     filled = False
     avg = 0.01
     result = []
-    for row in u:
+    for i, row in enumerate(u):
         sample = np.r_[row[:8].astype(np.float32).astype(float), row[10]]
         sample[6:8] = np.clip(sample[6:8], *m["interval_limits"])
         dt = float(np.float32(row[8]))
@@ -226,6 +251,8 @@ def predict(u, depth, m):
                 ring.ravel(),
             ]
         )
+        if after is not None:
+            after(i, result[-1])
     return np.asarray(result)
 
 

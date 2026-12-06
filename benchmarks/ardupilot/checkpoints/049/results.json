@@ -1,0 +1,71 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "native_hashes": [
+    "f4bc64767c56f75e4a416700bf3f4ec3f5257f680392cf853b5a4ec099c7e90d",
+    "acfed0cf28063da264b0110d846224a2a8bb811e1cab9a4efec74d0f58d949e6",
+    "a7eaa91d991cac8ff85507d181069b4e7205f29b7fa6a33f44d55faa86f09e89",
+    "6ac95bfd480e9fcbb1fa96d1a2ffade705472052e7e31622018e348d0a518285",
+    "f6640823f13d580d8ca0e3212b0ed420eb91e78cbe8a6a95e2fbffb302d9dc40"
+  ],
+  "seed": 4900,
+  "episodes": 32,
+  "frames": 8192,
+  "filter_updates": 2907,
+  "example": {
+    "episode": 0,
+    "frame": 6,
+    "now_ms": 4294967233,
+    "delayed_ms": 4294967204,
+    "native_quat_velocity_position": [
+      -0.4768960085887648,
+      0.05919232359117935,
+      0.22575514237229508,
+      0.8474084502248292,
+      -0.20372091158331931,
+      -0.01911654347734946,
+      1.9843203213507057,
+      0.9463464220448363,
+      -0.008806219427122387,
+      0.7153918136095001
+    ],
+    "fitted_quat_velocity_position": [
+      -0.4768960085887657,
+      0.05919232359117944,
+      0.22575514237229555,
+      0.8474084502248285,
+      -0.20372091158331934,
+      -0.01911654347734952,
+      1.9843203213507057,
+      0.9463464220448365,
+      -0.008806219427122524,
+      0.7153918136094998
+    ]
+  },
+  "newest_packet_control": {
+    "frames": 1024,
+    "current_output_failures": 1021,
+    "max_abs_current_output": 1.9167977347632625
+  },
+  "forced_updates": 540,
+  "group_masks": [
+    829,
+    191,
+    516,
+    153,
+    551,
+    149,
+    388,
+    130
+  ],
+  "absolute_tolerance": 1e-09,
+  "failed_frames": 0,
+  "first_failure": null,
+  "max_abs_imu_delayed_state_current_output_observer_memory_fusion_increment_consistency": [
+    5.856426454897701e-14,
+    2.545341715176619e-11,
+    2.7036151095671812e-12,
+    3.565503448044183e-11,
+    1.3415046851150692e-11,
+    5.10702591327572e-15
+  ]
+}

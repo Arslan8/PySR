@@ -15,10 +15,23 @@ from pysr.recursive.bilinear import BilinearMap
 from pysr.recursive.rational import RationalMap
 
 
-def oracle(source, inventory, out, *, motion=False):
+def covariance_caps(caps, average):
+    if average == 0.01:
+        return caps
+    adjusted = np.array(caps)
+    adjusted[[9, 10, 11, 15]] *= (average / 0.01) ** 2
+    return adjusted
+
+
+def oracle(source, inventory, out, *, motion=False, dynamic_dt=False):
+    if dynamic_dt and not motion:
+        raise ValueError("variable period expects acceleration input")
     extension = Path(__file__).with_suffix(".cpp.in").read_text()
     extension = extension.replace(
         "@MOTION@", "    c.accNavMag=noise[4];\n" if motion else ""
+    )
+    extension = extension.replace(
+        "@PERIOD@", "    c.dtEkfAvg=noise[5];\n" if dynamic_dt else ""
     )
     bind, digest = build_member(source, inventory, out, extension)
     ptr = np.ctypeslib.ndpointer(np.float64, flags="C_CONTIGUOUS")
@@ -26,7 +39,7 @@ def oracle(source, inventory, out, *, motion=False):
 
     def observe(x, p, z, noise, mode):
         x, p = x.copy(), p.copy()
-        if noise.shape != (5 if motion else 4,):
+        if noise.shape != (4 + int(motion) + int(dynamic_dt),):
             raise ValueError("incorrect noise input dimensions")
         d = np.zeros(28)
         step(x, p, z, noise, mode, d)
@@ -51,7 +64,7 @@ class MixedCorrection:
         ]
         self.multiply = BilinearMap.unpack(item["model"])
 
-    def correct(self, x, p, j, residual, r, mask):
+    def correct(self, x, p, j, residual, r, mask, average=0.01):
         inputs = np.column_stack((p[:, j], np.full(24, p[j, j]), np.full(24, r)))
         k = self.gain(inputs) * self.masks[mask]
         delta = np.outer(k, p[j])
@@ -59,7 +72,9 @@ class MixedCorrection:
             return x, p, False
         p = p - delta
         p = (p + p.T) * 0.5
-        np.fill_diagonal(p, np.clip(p.diagonal(), 0, self.caps))
+        np.fill_diagonal(
+            p, np.clip(p.diagonal(), 0, covariance_caps(self.caps, average))
+        )
         x = x.copy()
         x[:3] = 0
         x[:24] -= k * residual
@@ -115,7 +130,7 @@ class MixedCorrection:
         idx = wiring["state_indices"]
         innovation = x[idx] - z
         speed, position, height, scale = noise[:4]
-        acceleration = noise[4] if len(noise) == 5 else 0.0
+        acceleration = noise[4] if len(noise) >= 5 else 0.0
         variances = np.array(
             [max(0.5, speed) ** 2] * 3 + [max(0.5, position) ** 2] * 2 + [height]
         )
@@ -149,7 +164,15 @@ class MixedCorrection:
                 j = idx[i]
                 d[i] = x[j] - z[i]
                 d[6 + i] = p[j, j] + variances[i]
-                x, p, ok = self.correct(x, p, j, d[i], variances[i], (mode >> 5) & 3)
+                x, p, ok = self.correct(
+                    x,
+                    p,
+                    j,
+                    d[i],
+                    variances[i],
+                    (mode >> 5) & 3,
+                    noise[5] if len(noise) == 6 else 0.01,
+                )
                 d[19 + i] = not ok
                 if ok and i != 5:
                     d[25:] += x[:3]
