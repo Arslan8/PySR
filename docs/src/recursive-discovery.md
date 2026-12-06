@@ -194,3 +194,47 @@ held-out products per seed at a fresh shape, maximum absolute error was
 1.78e-15 for matrix multiplication and zero for max of differences. This
 experiment measures the indexed identification stage. The classifier did
 not improve on the hand prior for the matrix product.
+
+### Scalar functions of paired vectors
+
+`RecursiveVectorPySRRegressor` accepts examples of two finite, equal-length
+vectors and one scalar in a length-one array. Lengths may differ across
+examples. Supply a separate validation set to fit. Predictions take two raw
+vectors. Save and load use the same inspectable model format as the tensor
+estimator. Run `python /path/to/examples/vector_correlation.py` in an empty
+output directory to fit, save, reload and evaluate two models.
+
+The optional vector estimator adds whole-vector sum and mean, elementwise
+square root and broadcasting of singleton results. A bounded beam search
+scores compositions of these primitives on the training outputs. At each
+level it combines a vector with a pooled summary of itself using ordinary
+arithmetic. Summaries may pool the entries or their squares, optionally
+taking a square root. It tries each binary interaction between the two
+transformed inputs and each output reduction. Both inputs share a transform
+in this proposal stage. PySR can vary each operand independently afterwards.
+
+Beam width (default 8), transformation depth (2), and expression size (48)
+bound this additional search. The top complete proposals become first-round
+PySR guesses and remain eligible for external model selection. The
+`proposal_evaluations` field counts training predictions over the full
+dataset per candidate, separately from PySR's iteration and evaluation
+counters. End-to-end time includes both stages. Ordinary validation loss
+and model-plus-library cost select the exported tree. Search stays serial
+and uses Float64. Invalid numerical intermediates invalidate a candidate.
+
+On 96 raw vector pairs with 48 selection pairs, the proposal stage scored
+1,464 candidate programs. Four real PySR rounds shared 40 iterations. The
+frozen models for seeds 0 and 1 attained RMSEs of 3.03e-16 and 2.90e-16
+on 128 new pairs of previously unseen lengths (7 and 16). The earlier
+indexed-only experiment returned zero, with RMSE 0.624 on those same pairs.
+After separate positive rescalings and offsets, RMSEs were 1.44e-14 and
+1.39e-14. The generator uses NumPy correlation to produce target values.
+The search receives raw vectors and one observed output per pair.
+Neither the operator nor its definition is supplied to the regressor.
+
+The winning expressions are algebraically equivalent to Pearson correlation
+for nonconstant inputs. They use identities such as
+`sum((a-mean(a))*a) = sum((a-mean(a))²)`. Floating-point cancellation makes
+the two sides behave differently at large offsets and very small variance.
+These models are evidence of symbolic recovery, not replacements for a
+numerically hardened statistics library.

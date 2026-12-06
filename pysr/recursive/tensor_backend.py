@@ -9,6 +9,9 @@ NAMES = {
     "*": "tensor_mul",
     "/": "tensor_div",
     "abs": "tensor_abs",
+    "mean": "tensor_mean",
+    "sum": "tensor_sum",
+    "sqrt": "tensor_sqrt",
 }
 INVALID = "RDTensor(Float64[])"
 
@@ -75,19 +78,35 @@ def indexed_source(name, op, limit):
 
 def grammar(primitives, active, library, limit):
     sources, ids = {}, {}
+    broadcast = bool(set(primitives.get(1, [])) & {"mean", "sum"})
     for arity, labels in primitives.items():
         ids[arity] = list(labels)
         sources[arity] = []
         for label in labels:
             name = NAMES[label]
             if arity == 1:
-                body = "RDTensor(abs.(a.data))"
+                body = {
+                    "abs": "RDTensor(abs.(a.data))",
+                    "sum": "RDTensor([sum(a.data)])",
+                    "mean": "RDTensor([sum(a.data)/length(a.data)])",
+                    "sqrt": f"all(x -> x >= 0, a.data) ? RDTensor(sqrt.(a.data)) : {INVALID}",
+                }[label]
                 args = "a"
             else:
                 args = "a,b"
-                body = f"size(a.data) == size(b.data) ? RDTensor(a.data .{label} b.data) : {INVALID}"
+                compatible = "size(a.data) == size(b.data)"
+                if broadcast:
+                    compatible = (
+                        f"({compatible} || length(a.data)==1 || length(b.data)==1)"
+                    )
+                body = f"{compatible} ? RDTensor(a.data .{label} b.data) : {INVALID}"
+            empty = (
+                "isempty(a.data)"
+                if arity == 1
+                else "(isempty(a.data) || isempty(b.data))"
+            )
             sources[arity].append(
-                f"{name}({args}) = (let r = {body}; all(isfinite, r.data) ? r : {INVALID} end)"
+                f"{name}({args}) = (let r = {empty} ? {INVALID} : ({body}); all(isfinite, r.data) ? r : {INVALID} end)"
             )
     for name in active:
         d = library[name]
@@ -179,4 +198,4 @@ def search(
     )
     model.fit(X, y)
     statistics["evaluations"] = counter.evaluations
-    yield from candidate_trees(model, ids, lambda _: None)
+    yield from candidate_trees(model, ids, lambda _: None, primitives=NAMES)

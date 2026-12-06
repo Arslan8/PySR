@@ -19,6 +19,23 @@ PRIMITIVES = {
 }
 
 
+def _reduce_last(fn):
+    def reduce(x):
+        return fn(x, axis=-1, keepdims=True)
+
+    return reduce
+
+
+VECTOR_OPS = {
+    "mean": (1, _reduce_last(np.mean)),
+    "sum": (1, _reduce_last(np.sum)),
+    "sqrt": (1, np.sqrt),
+}
+
+
+TENSOR_PRIMITIVES = PRIMITIVES | VECTOR_OPS
+
+
 @dataclass(frozen=True)
 class Node:
     kind: str
@@ -102,8 +119,12 @@ def validate(n, primitives, library, *, slots=None, features=None, precision=64)
 
             IndexedOperator.decode(t.value)
             arity = 2
-        elif t.kind == "primitive" and t.value in PRIMITIVES and t.value in primitives:
-            arity = PRIMITIVES[t.value][0]
+        elif (
+            t.kind == "primitive"
+            and t.value in primitives
+            and t.value in TENSOR_PRIMITIVES
+        ):
+            arity = TENSOR_PRIMITIVES[t.value][0]
         elif t.kind == "learned" and t.value in library:
             arity = library[t.value].arity
         else:

@@ -71,6 +71,8 @@ def diverse(rows, limit):
 class RecursivePySRRegressor:
     """Learn scalar operators between fresh serial PySR searches. Budget is in iterations."""
 
+    _supported_primitives = PRIMITIVES
+
     def __init__(
         self,
         *,
@@ -110,7 +112,7 @@ class RecursivePySRRegressor:
         }
         self.primitives = {op for ops in base_operators.values() for op in ops}
         if not self.primitives or any(
-            PRIMITIVES.get(op, (None,))[0] != k
+            self._supported_primitives.get(op, (None,))[0] != k
             for k, ops in base_operators.items()
             for op in ops
         ):

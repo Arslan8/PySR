@@ -110,7 +110,7 @@ def search(
     )
 
 
-def candidate_trees(model, operators, constant_leaf):
+def candidate_trees(model, operators, constant_leaf, primitives=PRIMITIVES):
     """Copy the front and final populations before discarding the Julia enumeration."""
     from pysr import jl
 
@@ -126,7 +126,7 @@ def candidate_trees(model, operators, constant_leaf):
         children = tuple(convert(DE.get_child(n, i + 1)) for i in range(degree))
         if None in children:
             return None
-        return Node("primitive" if op in PRIMITIVES else "learned", op, children)
+        return Node("primitive" if op in primitives else "learned", op, children)
 
     populations, hof = model.julia_state_
     for complexity in model.equations_.complexity:

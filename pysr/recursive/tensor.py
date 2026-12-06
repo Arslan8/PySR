@@ -7,7 +7,7 @@ import numpy as np
 
 from . import tensor_backend
 from .driver import RecursivePySRRegressor, fingerprint
-from .expressions import PRIMITIVES, Node, definition, dependencies
+from .expressions import TENSOR_PRIMITIVES, Node, definition, dependencies
 from .indexed import IndexedOperator, _buffer, _observations, fit_indexed_operator
 
 
@@ -24,19 +24,19 @@ def shaped_rows(rows, layout):
     return X, y
 
 
-def evaluate_tensor(tree, inputs, library, limit, args=()):
+def evaluate_tensor(tree, inputs, library, limit, args=(), vector=False):
     if tree.kind == "variable":
         return inputs[tree.value]
     if tree.kind == "argument":
         return args[tree.value]
     children = tuple(
-        evaluate_tensor(c, inputs, library, limit, args) for c in tree.children
+        evaluate_tensor(c, inputs, library, limit, args, vector) for c in tree.children
     )
     if any(c is None for c in children):
         return None
     if tree.kind == "learned":
         return evaluate_tensor(
-            library[tree.value].body, inputs, library, limit, children
+            library[tree.value].body, inputs, library, limit, children, vector
         )
     if tree.kind == "indexed":
         op = IndexedOperator.decode(tree.value)
@@ -45,9 +45,13 @@ def evaluate_tensor(tree, inputs, library, limit, args=()):
             return None
         result = op._evaluate(children, sizes, limit)
     else:
-        if len(children) == 2 and children[0].shape != children[1].shape:
+        if (
+            len(children) == 2
+            and children[0].shape != children[1].shape
+            and not (vector and any(c.shape == (1,) for c in children))
+        ):
             return None
-        result = PRIMITIVES[tree.value][1](*children)
+        result = TENSOR_PRIMITIVES[tree.value][1](*children)
     return result if np.isfinite(result).all() else None
 
 
@@ -55,6 +59,7 @@ class RecursiveTensorPySRRegressor(RecursivePySRRegressor):
     """Fit flat binary tensor observations, register the inferred rule and search its compositions."""
 
     _model_kind = "indexed-tensor"
+    _vector = False
 
     def __init__(self, *, max_elements=1_000_000, shortlist=16, **kwargs):
         super().__init__(**kwargs)
@@ -146,14 +151,22 @@ class RecursiveTensorPySRRegressor(RecursivePySRRegressor):
             loss = []
             for inputs, expected in zip(V, target):
                 p = evaluate_tensor(
-                    tree, inputs, self.operator_library_, self.config["max_elements"]
+                    tree,
+                    inputs,
+                    self.operator_library_,
+                    self.config["max_elements"],
+                    vector=self._vector,
                 )
                 if p is None or p.shape != expected.shape:
                     return np.inf
                 loss.append(np.mean((p - expected) ** 2))
             for inputs, expected in zip(X, y):
                 p = evaluate_tensor(
-                    tree, inputs, self.operator_library_, self.config["max_elements"]
+                    tree,
+                    inputs,
+                    self.operator_library_,
+                    self.config["max_elements"],
+                    vector=self._vector,
                 )
                 if p is None or p.shape != expected.shape:
                     return np.inf
@@ -164,8 +177,8 @@ class RecursiveTensorPySRRegressor(RecursivePySRRegressor):
         with np.errstate(all="ignore"):
             return all(
                 np.array_equal(
-                    evaluate_tensor(source, row, trial, limit),
-                    evaluate_tensor(packed, row, trial, limit),
+                    evaluate_tensor(source, row, trial, limit, vector=self._vector),
+                    evaluate_tensor(packed, row, trial, limit, vector=self._vector),
                 )
                 for row in V
             )
@@ -178,6 +191,7 @@ class RecursiveTensorPySRRegressor(RecursivePySRRegressor):
                 inputs,
                 self.operator_library_,
                 self.config["max_elements"],
+                vector=self._vector,
             )
         if result is None:
             raise ValueError(
