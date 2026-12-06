@@ -516,3 +516,20 @@ This estimator assumes affine matrix operations and searches for their
 coefficients, feedback structure and lag orders. Operator invention uses the
 separate recursive symbolic backend. A nonlinear update, an unobserved reset
 state, or insufficient excitation can prevent accurate recovery.
+
+For vector updates with nonlinear input interactions, set
+`max_product_trials` on `VectorAffineHistoryRegressor`. Zero (the default)
+runs the original affine search. A positive limit additionally tries one
+product of raw input channels per candidate, enumerating unordered pairs
+with replacement in feature-index order. With two inputs and a limit of
+three, the alternatives are the first input squared, the cross-product,
+and the second input squared. For each alternative the ordinary lag search
+fits all coefficients, including the lagged effects of that product.
+The affine candidate always competes. Selection charges the ordinary
+coefficient penalty for every additional free weight and once for the
+multiplication. The saved equation identifies both operands explicitly.
+
+This option increases fitting work without querying the target again.
+A small trial cap favors early input columns. Each candidate contains at
+most one distinct product, and feedback remains linear. This is a bounded
+polynomial model family, separate from recursive symbolic operator discovery.

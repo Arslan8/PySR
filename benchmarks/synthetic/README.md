@@ -407,3 +407,31 @@ that paired fits saw identical query logs. [Equations and per-fit measurements](
 The checkpoint run completed 18 fits and passed the independent-process
 reload audit. The vector-history, recursive callable, recursive scalar, and
 finite-stream test suites passed together (49 tests).
+
+### Checkpoint 028 — optional input products in continuous vector updates
+
+Both arms allow full output feedback. On identical query transcripts, one
+arm searches affine recurrences and one additionally tries each of the three
+possible input products individually. Five synthetic families, three seeds,
+and the same reset, query and held-out replay protocol as checkpoint 027
+give 30 fits. Each fit saw 320 training and 128 selection calls. Each frozen
+model then predicted 1,152 held-out steps. Worst absolute held-out errors:
+
+| Synthetic update | Affine | Product trials enabled | Selected product over three seeds |
+|---|---:|---:|---|
+| Coupled affine | 6.66e-15 | 6.66e-15 | None in all three |
+| Independent affine | 7.11e-15 | 7.11e-15 | None in all three |
+| Input cross-product | 1.522 | 4.44e-15 | First × second in all three |
+| Squared second input | 0.792 | 3.28e-15 | Second squared in all three |
+| Sinusoidal first input | 1.538 | 1.586 | First squared twice, cross-product once |
+
+The sinusoidal control illustrates a false positive. Selection favored a
+product on every seed although the added term in the generator was a sine.
+An equation selected on sampled calls is a hypothesis about the function.
+Neither comparison used generator code, operand hints or test observations
+during fitting. The expanded search used more computation on the same calls.
+
+Run the two commands from checkpoint 027 with a fresh output directory and
+add `--compare-products` to both. A separate process reproduced all 30
+measurements from the saved models. The four scoped test suites passed
+(53 tests). [Per-fit equations, errors and timings](checkpoints/028/results.json)

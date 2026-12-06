@@ -55,3 +55,47 @@ def test_invalid_observation(tmp_path, second, error):
             selection=1,
             episode_length=2,
         )
+
+
+@pytest.mark.parametrize("pair", [(0, 0), (0, 1), (1, 1)])
+def test_product_trials(pair, tmp_path):
+    rng = np.random.default_rng(12)
+
+    def episode(length):
+        x = rng.normal(size=(length, 2))
+        y = x.copy()
+        lagged_product = x[:-1, pair[0]] * x[:-1, pair[1]]
+        y[1:, 0] += lagged_product
+        return x, y
+
+    model = VectorAffineHistoryRegressor(
+        max_input_lags=1, max_feedback_lags=0, max_product_trials=3
+    )
+    model.fit([episode(80)], validation_data=[episode(47)])
+    assert model.product_ == pair
+    model.save(tmp_path)
+    x, y = episode(93)
+    np.testing.assert_allclose(model.load(tmp_path).predict(x), y, atol=1e-12)
+    assert "z[t-1]" in model.format_model()
+    path = tmp_path / "vector_history.json"
+    data = json.loads(path.read_text())
+    data["product"] = [0, 2]
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="input product"):
+        model.load(tmp_path)
+
+
+def test_product_budget_and_legacy_reload(tmp_path):
+    x = np.random.default_rng(111).normal(size=(50, 2))
+    episodes = [(x, x)]
+    model = VectorAffineHistoryRegressor(max_product_trials=1, max_feedback_lags=0)
+    model.fit(episodes, validation_data=[(-x, -x)])
+    assert model.product_ is None
+    assert [r.get("product") for r in model.history_] == [None, [0, 0]]
+    model.save(tmp_path)
+    path = tmp_path / "vector_history.json"
+    data = json.loads(path.read_text())
+    data["schema"] = 1
+    del data["product"], data["config"]["max_product_trials"]
+    path.write_text(json.dumps(data))
+    assert np.array_equal(model.load(tmp_path).predict(x), model.predict(x))

@@ -28,19 +28,28 @@ def generator(seed, family):
         last[:] = c + b @ [u, v] + a @ last
         if family == "nonlinear":
             last[0] += u * v
+        elif family == "square":
+            last[1] -= 0.7 * v * v
+        elif family == "sinusoidal":
+            last[0] += np.sin(3 * u)
         return last
 
     return step, reset, (c, b, a)
 
 
-def evaluate(out, audit_only):
+def evaluate(out, audit_only, compare_products=False):
     if not audit_only:
         out.mkdir(parents=True, exist_ok=False)
     rows = []
+    families = ("coupled", "diagonal", "nonlinear")
+    if compare_products:
+        families += ("square", "sinusoidal")
     for seed in range(3):
-        for family in ("coupled", "diagonal", "nonlinear"):
-            for coupled in (False, True):
-                run = out / f"{family}-{seed}-{coupled}"
+        for family in families:
+            for extended in (False, True):
+                coupled = extended or compare_products
+                product_trials = 3 if compare_products and extended else 0
+                run = out / f"{family}-{seed}-{extended}"
                 step, reset, (c, b, a) = generator(seed, family)
                 if not audit_only:
                     start = time.monotonic()
@@ -53,7 +62,9 @@ def evaluate(out, audit_only):
                         training=20,
                         selection=8,
                         episode_length=16,
-                        estimator=VectorAffineHistoryRegressor(coupled=coupled),
+                        estimator=VectorAffineHistoryRegressor(
+                            coupled=coupled, max_product_trials=product_trials
+                        ),
                     )
                     (run / "elapsed.json").write_text(
                         json.dumps(time.monotonic() - start)
@@ -73,7 +84,8 @@ def evaluate(out, audit_only):
                 )
                 coef_error = None
                 if (
-                    family != "nonlinear"
+                    family in ("coupled", "diagonal")
+                    and frozen.product_ is None
                     and winner["feedback_lags"] == 1
                     and winner["input_lags"] == 0
                 ):
@@ -89,6 +101,11 @@ def evaluate(out, audit_only):
                         "seed": seed,
                         "family": family,
                         "coupled_search": coupled,
+                        **(
+                            {"max_product_trials": product_trials}
+                            if compare_products
+                            else {}
+                        ),
                         "selected": winner,
                         "test_steps": 1152,
                         "max_error": float(np.max(np.abs(err))),
@@ -98,7 +115,7 @@ def evaluate(out, audit_only):
                         "fit_seconds": json.loads((run / "elapsed.json").read_text()),
                     }
                 )
-                if coupled:
+                if extended:
                     assert (run / "queries.jsonl").read_bytes() == (
                         out / f"{family}-{seed}-False" / "queries.jsonl"
                     ).read_bytes()
@@ -113,5 +130,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("out", type=Path)
     p.add_argument("--audit-only", action="store_true")
+    p.add_argument("--compare-products", action="store_true")
     args = p.parse_args()
-    evaluate(args.out, args.audit_only)
+    evaluate(args.out, args.audit_only, args.compare_products)

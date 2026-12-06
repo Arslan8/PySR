@@ -1,6 +1,7 @@
 """Fit affine vector recurrences and select them by autonomous episode replay."""
 
 import json
+from itertools import chain, combinations_with_replacement, islice
 from pathlib import Path
 
 import numpy as np
@@ -48,12 +49,19 @@ class VectorAffineHistoryRegressor:
     """
 
     def __init__(
-        self, *, max_input_lags=0, max_feedback_lags=2, coupled=True, penalty=1e-7
+        self,
+        *,
+        max_input_lags=0,
+        max_feedback_lags=2,
+        coupled=True,
+        penalty=1e-7,
+        max_product_trials=0,
     ):
         if any(
-            type(v) is not int or v < 0 for v in (max_input_lags, max_feedback_lags)
+            type(v) is not int or v < 0
+            for v in (max_input_lags, max_feedback_lags, max_product_trials)
         ):
-            raise ValueError("lag bounds must be nonnegative integers")
+            raise ValueError("lag and trial bounds must be nonnegative integers")
         if type(coupled) is not bool or not np.isfinite(penalty) or penalty < 0:
             raise ValueError("invalid coupling or complexity penalty")
         self.config = {
@@ -61,6 +69,7 @@ class VectorAffineHistoryRegressor:
             "max_feedback_lags": max_feedback_lags,
             "coupled": coupled,
             "penalty": penalty,
+            "max_product_trials": max_product_trials,
         }
 
     def fit(self, episodes, *, validation_data):
@@ -71,6 +80,39 @@ class VectorAffineHistoryRegressor:
         targets = np.vstack([y for _, y in train])
         var = np.var(np.vstack([y for _, y in valid]), axis=0)
         scale = np.where(var > 0, var, 1.0)
+        pairs = islice(
+            combinations_with_replacement(range(nx), 2),
+            self.config["max_product_trials"],
+        )
+        best = None
+        history = []
+        for pair in chain((None,), pairs):
+            with np.errstate(over="ignore", invalid="ignore"):
+                tr = [(self._augment(x, pair), y) for x, y in train]
+                va = [(self._augment(x, pair), y) for x, y in valid]
+            if any(not np.isfinite(x).all() for x, _ in tr + va):
+                history.append({"product": list(pair), "status": "invalid_product"})
+                continue
+            winner, records = self._fit_orders(tr, va, targets, scale, pair)
+            history.extend(records)
+            if winner is not None and (best is None or winner[0] < best[0]):
+                best = (*winner, pair)
+        if best is None:
+            raise ValueError("no identifiable finite vector recurrence")
+        self.intercept_, self.input_weights_, self.feedback_weights_ = best[1]
+        self.product_ = best[2]
+        self.history_ = history
+        return self
+
+    @staticmethod
+    def _augment(x, pair):
+        if pair is None:
+            return x
+        i, j = pair
+        return np.column_stack((x, x[:, i] * x[:, j]))
+
+    def _fit_orders(self, train, valid, targets, scale, pair):
+        nx, ny = train[0][0].shape[1], targets.shape[1]
         best = None
         history = []
         for p in range(self.config["max_input_lags"] + 1):
@@ -98,6 +140,8 @@ class VectorAffineHistoryRegressor:
                         "feedback_lags": q,
                         "feedback": "full" if full else ("diagonal" if q else "none"),
                     }
+                    if pair is not None:
+                        entry["product"] = list(pair)
                     history.append(entry)
                     coefficients = np.zeros((design.shape[1], ny))
                     count = 0
@@ -128,7 +172,9 @@ class VectorAffineHistoryRegressor:
                         if not np.isfinite(error):
                             entry["status"] = "invalid_rollout"
                             continue
-                        score = error + self.config["penalty"] * count
+                        score = error + self.config["penalty"] * (
+                            count + int(pair is not None)
+                        )
                         entry.update(
                             normalized_mse=error, score=score, coefficients=count
                         )
@@ -136,11 +182,7 @@ class VectorAffineHistoryRegressor:
                             best = score, params
                         continue
                     entry["status"] = "underidentified"
-        if best is None:
-            raise ValueError("no identifiable finite vector recurrence")
-        self.intercept_, self.input_weights_, self.feedback_weights_ = best[1]
-        self.history_ = history
-        return self
+        return best, history
 
     @staticmethod
     def _rollout(x, intercept, inputs, feedback):
@@ -155,10 +197,13 @@ class VectorAffineHistoryRegressor:
 
     def predict(self, x):
         x = _inputs(x)
-        if x.shape[1] != self.input_weights_.shape[1]:
+        if x.shape[1] + int(self.product_ is not None) != self.input_weights_.shape[1]:
             raise ValueError("input width differs from fitted model")
         return self._rollout(
-            x, self.intercept_, self.input_weights_, self.feedback_weights_
+            self._augment(x, self.product_),
+            self.intercept_,
+            self.input_weights_,
+            self.feedback_weights_,
         )
 
     def format_model(self):
@@ -175,13 +220,18 @@ class VectorAffineHistoryRegressor:
                 f"{prefix}{k} = {matrix.T.tolist()}"
                 for k, matrix in enumerate(weights, start)
             )
+        if self.product_ is not None:
+            i, j = self.product_
+            lines[0] = lines[0].replace("@ x[", "@ z[")
+            lines.insert(1, f"z[t] = concat(x[t], x[t][{i}] * x[t][{j}])")
         return "\n".join(lines)
 
     def save(self, directory):
         path = Path(directory)
         path.mkdir(parents=True, exist_ok=True)
         data = {
-            "schema": 1,
+            "schema": 2,
+            "product": self.product_,
             "config": self.config,
             "intercept": self.intercept_.tolist(),
             "input_weights": self.input_weights_.tolist(),
@@ -195,7 +245,7 @@ class VectorAffineHistoryRegressor:
     @classmethod
     def load(cls, directory):
         data = json.loads((Path(directory) / "vector_history.json").read_text())
-        if data["schema"] != 1:
+        if data["schema"] not in (1, 2):
             raise ValueError("unsupported vector history schema")
         model = cls(**data["config"])
         c, b, a = (
@@ -225,6 +275,19 @@ class VectorAffineHistoryRegressor:
             or not all(np.isfinite(m).all() for m in (c, b, a))
         ):
             raise ValueError("invalid stored recurrence")
+        pair = data["product"] if data["schema"] == 2 else None
+        if pair is not None:
+            width = b.shape[1] - 1
+            if (
+                not isinstance(pair, list)
+                or len(pair) != 2
+                or any(type(i) is not int for i in pair)
+                or not 0 <= pair[0] <= pair[1] < width
+                or not model.config["max_product_trials"]
+            ):
+                raise ValueError("invalid stored input product")
+            pair = tuple(pair)
+        model.product_ = pair
         model.intercept_, model.input_weights_, model.feedback_weights_ = c, b, a
         model.history_ = data["search"]
         return model
