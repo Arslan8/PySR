@@ -5,19 +5,33 @@ from dataclasses import dataclass
 import numpy as np
 
 
+def _inputs(x):
+    x = np.asarray(x, dtype=float)
+    if x.ndim == 1:
+        x = x[:, None]
+    if x.ndim != 2 or not x.shape[1] or not np.isfinite(x).all():
+        raise ValueError("expected a finite time-by-input matrix or scalar sequence")
+    return x
+
+
+def _windows(x, width):
+    # Lag-major, newest first, then argument order within each time step.
+    windows = np.lib.stride_tricks.sliding_window_view(x, width, axis=0)
+    return windows[:, :, ::-1].transpose(0, 2, 1).reshape(len(windows), -1)
+
+
 def _episodes(episodes):
     result = []
     for x, y in episodes:
-        x, y = (np.asarray(v, dtype=float) for v in (x, y))
+        x, y = _inputs(x), np.asarray(y, dtype=float)
         if (
-            x.ndim != 1
-            or not x.size
-            or x.shape != y.shape
-            or not np.isfinite(x).all()
+            not len(x)
+            or y.shape != (len(x),)
+            or (result and x.shape[1] != result[0][0].shape[1])
             or not np.isfinite(y).all()
         ):
             raise ValueError(
-                "expected two finite scalar sequences of equal positive length"
+                "expected aligned inputs and scalar outputs with consistent input width"
             )
         result.append((x, y))
     if not result:
@@ -35,22 +49,29 @@ class InputHistoryModel:
 
     rules: tuple[tuple[float, ...], ...]
 
+    n_inputs: int = 1
+
     def __post_init__(self):
-        if not self.rules or any(
-            len(row) != i + 2 or not np.isfinite(row).all()
-            for i, row in enumerate(self.rules)
+        if (
+            type(self.n_inputs) is not int
+            or self.n_inputs < 1
+            or not self.rules
+            or any(
+                len(row) != 1 + self.n_inputs * (i + 1) or not np.isfinite(row).all()
+                for i, row in enumerate(self.rules)
+            )
         ):
             raise ValueError("invalid causal input-history rules")
 
     def predict(self, x):
-        x = np.asarray(x, dtype=float)
-        if x.ndim != 1 or not np.isfinite(x).all():
-            raise ValueError("expected a finite scalar sequence")
-        y = np.empty(x.size)
-        for i in range(x.size):
+        x = _inputs(x)
+        if x.shape[1] != self.n_inputs:
+            raise ValueError("input width differs from fitted model")
+        y = np.empty(len(x))
+        for i in range(len(x)):
             width = min(i + 1, len(self.rules))
             intercept, *weights = self.rules[width - 1]
-            y[i] = intercept + np.dot(weights, x[i + 1 - width : i + 1][::-1])
+            y[i] = intercept + np.dot(weights, x[i + 1 - width : i + 1][::-1].ravel())
         return y
 
 
@@ -75,7 +96,7 @@ def fit_input_history(training, *, validation_data, max_order=12, penalty=1e-7):
             for x, y in train:
                 if len(x) < width:
                     continue
-                windows = np.lib.stride_tricks.sliding_window_view(x, width)[:, ::-1]
+                windows = _windows(x, width)
                 count = len(windows) if width == order else 1
                 designs.append(windows[:count])
                 targets.append(y[width - 1 : width - 1 + count])
@@ -86,13 +107,13 @@ def fit_input_history(training, *, validation_data, max_order=12, penalty=1e-7):
             coefficients, _, rank, _ = np.linalg.lstsq(
                 A, np.concatenate(targets), rcond=None
             )
-            if rank != width + 1:
+            if rank != A.shape[1]:
                 break
             rules.append(tuple(coefficients.tolist()))
         if len(rules) != order:
             trace.append({"order": order, "status": "underidentified"})
             continue
-        model = InputHistoryModel(tuple(rules))
+        model = InputHistoryModel(tuple(rules), train[0][0].shape[1])
         mse = float(
             np.mean(np.concatenate([(model.predict(x) - y) ** 2 for x, y in valid]))
         )
@@ -118,23 +139,25 @@ class FeedbackHistoryModel:
 
     def __post_init__(self):
         if (
-            len(self.recurrence) != 2 * len(self.startup.rules) + 2
+            len(self.recurrence)
+            != 1
+            + (len(self.startup.rules) + 1) * self.startup.n_inputs
+            + len(self.startup.rules)
             or not np.isfinite(self.recurrence).all()
         ):
             raise ValueError("invalid feedback coefficients")
 
     def predict(self, x):
-        x = np.asarray(x, dtype=float)
-        if x.ndim != 1 or not np.isfinite(x).all():
-            raise ValueError("expected a finite scalar sequence")
+        x = _inputs(x)
         d = len(self.startup.rules)
+        split = 1 + (d + 1) * self.startup.n_inputs
         y = np.empty(len(x))
         y[:d] = self.startup.predict(x[:d])
         for i in range(d, len(x)):
             y[i] = (
                 self.recurrence[0]
-                + np.dot(self.recurrence[1 : d + 2], x[i - d : i + 1][::-1])
-                + np.dot(self.recurrence[d + 2 :], y[i - d : i][::-1])
+                + np.dot(self.recurrence[1:split], x[i - d : i + 1][::-1].ravel())
+                + np.dot(self.recurrence[split:], y[i - d : i][::-1])
             )
         return y
 
@@ -149,7 +172,7 @@ def fit_feedback_history(training, *, validation_data, max_order=4, penalty=1e-7
     scale = np.var(np.concatenate([y for _, y in valid])) or 1.0
     startup = []
     for d in range(1, max_order + 1):
-        prefixes = [(x[:d][::-1], y[d - 1]) for x, y in train if len(x) >= d]
+        prefixes = [(x[:d][::-1].ravel(), y[d - 1]) for x, y in train if len(x) >= d]
         if not prefixes:
             break
         history, targets = zip(*prefixes)
@@ -163,7 +186,7 @@ def fit_feedback_history(training, *, validation_data, max_order=4, penalty=1e-7
         for x, y in train:
             if len(x) <= d:
                 continue
-            inputs = np.lib.stride_tricks.sliding_window_view(x, d + 1)[:, ::-1]
+            inputs = _windows(x, d + 1)
             past = np.lib.stride_tricks.sliding_window_view(y[:-1], d)[:, ::-1]
             designs.append(np.column_stack((np.ones(len(inputs)), inputs, past)))
             outcomes.append(y[d:])
@@ -177,7 +200,7 @@ def fit_feedback_history(training, *, validation_data, max_order=4, penalty=1e-7
             entry["status"] = "underidentified"
             continue
         candidate = FeedbackHistoryModel(
-            InputHistoryModel(tuple(startup)), tuple(w.tolist())
+            InputHistoryModel(tuple(startup), train[0][0].shape[1]), tuple(w.tolist())
         )
         with np.errstate(all="ignore"):
             mse = float(
@@ -193,3 +216,17 @@ def fit_feedback_history(training, *, validation_data, max_order=4, penalty=1e-7
         if score < best_score:
             best, best_score = candidate, score
     return best, trace
+
+
+def load_history(path):
+    """Restore coefficients from a callable run's history.json, including scalar legacy files."""
+    import json
+    from pathlib import Path
+
+    data = json.loads(Path(path).read_text())
+    startup = InputHistoryModel(
+        tuple(tuple(row) for row in data["rules"]), data.get("n_inputs", 1)
+    )
+    if "recurrence" in data:
+        return FeedbackHistoryModel(startup, tuple(data["recurrence"]))
+    return startup

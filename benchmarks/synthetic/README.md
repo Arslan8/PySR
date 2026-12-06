@@ -57,3 +57,19 @@ path, formula seed or transferred operator was supplied. Thirty-three
 scalar, tensor, vector, indexed and callable regression tests passed.
 [Full equations and measurements](checkpoints/017/results.json) ·
 [Wheel audit](checkpoints/017/wheel-audit.json)
+
+## Checkpoint 018
+
+Run `python benchmarks/synthetic/stateful.py new-history-run` with this
+checkout installed. The evaluator repeatedly calls six anonymous stateful
+functions with three inputs. Each seed draws new coefficients. One task
+uses current and previous inputs, and the other also feeds back its last
+output. Both receive identical recovery settings, with no formula or hint.
+Each fit uses 32 training and 12 selection episodes of 24 steps. The runner
+reloads its selected model and scores 16 new episodes of 128 steps without
+supplying observed outputs during prediction.
+
+All six fits selected their generating model family. The largest absolute
+error across 12,288 held-out steps was 1.26e-14 (rounded up). These
+experiments cover noise-free affine dynamics with known reset boundaries.
+[Per-fit results](checkpoints/018/results.json)

@@ -23,14 +23,16 @@ def recover_callable(
     episode_length=32,
     max_order=12,
     estimator=None,
-    feedback=False,
+    feedback=None,
 ):
     """Probe a scalar callable. With reset, counts denote episodes of episode_length.
 
     Stateless targets receive one positional argument per bound. The resettable
-    input-history backend supports one scalar argument. Source may be a Path
+    input-history backend accepts one scalar argument per bound. Source may be a Path
     for native functions. A new run directory retains its queries and model.
     """
+    if feedback is None:
+        feedback = reset is not None
     bounds = np.asarray(bounds, dtype=float)
     if (
         bounds.ndim != 2
@@ -42,8 +44,8 @@ def recover_callable(
         raise ValueError("expected finite (lower, upper) bounds for each argument")
     if any(type(n) != int or n < 1 for n in (training, selection, episode_length)):
         raise ValueError("query counts must be positive integers")
-    if reset is not None and (len(bounds) != 1 or estimator is not None):
-        raise ValueError("resettable recovery uses the scalar input-history backend")
+    if reset is not None and estimator is not None:
+        raise ValueError("resettable recovery uses the input-history backend")
     if feedback and reset is None:
         raise ValueError("feedback requires a resettable callable")
     # Explicit source is provenance only. Builtins and opaque native callables
@@ -111,7 +113,7 @@ def recover_callable(
                 return np.vstack([x for x, y in episodes]), np.concatenate(
                     [y for x, y in episodes]
                 )
-            return [(x[:, 0], y) for x, y in episodes]
+            return episodes
 
         train = acquire("training", training)
         valid = acquire("selection", selection)
@@ -126,6 +128,7 @@ def recover_callable(
             payload = {"rules": model.startup.rules, "recurrence": model.recurrence}
         else:
             payload = {"rules": model.rules}
+        payload["n_inputs"] = len(bounds)
         payload["order_search"] = trace
         (output / "history.json").write_text(
             json.dumps(payload, indent=2, allow_nan=False) + "\n"

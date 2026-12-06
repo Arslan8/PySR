@@ -19,6 +19,16 @@ alongside automatically proposed components, within the active library
 budget. An incompatible definition gets a recorded rejection. Selection
 still uses complete-model performance and complexity.
 
+For a stateful scalar-output function, pass a reset callback and one bound
+per positional input. The history fitter compares affine rules over past
+and current inputs with affine rules that also use past predicted outputs.
+It selects the order and family by rolling out independent selection
+episodes. Set `feedback=False` to restrict this search to inputs. To replay
+a saved episode model, call `pysr.recursive.history.load_history(path)`
+with the saved `history.json`, then call `model.predict(X_episode)` with
+one row per time step and one column per input in argument order. Each
+prediction starts from reset.
+
 The synthetic portability benchmark supplies no source, workload checkpoints,
 target labels or fitted operator library to the learner. It checks an
 installed wheel on a live scalar function and on generated indexed

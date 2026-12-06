@@ -108,3 +108,34 @@ def test_opaque_callable_needs_no_source(tmp_path):
         json.loads((tmp_path / "opaque/manifest.json").read_text())["source_sha256"]
         is None
     )
+
+
+@pytest.mark.parametrize("decay", [0.0, -0.4])
+def test_multiple_input_histories(tmp_path, decay):
+    from pysr.recursive.history import FeedbackHistoryModel, load_history
+
+    state = []
+
+    def step(a, b):
+        y = a + 3 * b + (0 if not state else state[-1][0] + decay * state[-1][1])
+        state.append((a - 2 * b, y))
+        return y
+
+    out = tmp_path / "multichannel"
+    recover_callable(
+        step,
+        [(-1, 1)] * 2,
+        reset=state.clear,
+        output=out,
+        training=24,
+        selection=8,
+        episode_length=20,
+        max_order=3,
+    )
+    m = load_history(out / "history.json")
+    assert isinstance(m, FeedbackHistoryModel) == bool(decay)
+    x = np.random.default_rng(42).normal(size=(200, 2))
+    state.clear()
+    np.testing.assert_allclose(m.predict(x), [step(*row) for row in x], atol=1e-11)
+    with pytest.raises(ValueError, match="width"):
+        m.predict(x[:, 0])
