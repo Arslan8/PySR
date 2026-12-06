@@ -47,6 +47,10 @@ def generator(seed, family):
             last[1] += 0.4 * first - 0.35 * second + 0.8 * first * second
         elif family == "chirp":
             last[0] += np.cos(omega * u * u + phase)
+        elif family == "cross_phase":
+            last[1] += np.sin(other * u * v + phase) + 0.3 * u * v
+        elif family == "sum_phase":
+            last[0] += np.cos(omega * (u * u + v * v) + phase)
         return last
 
     return step, reset, (c, b, a)
@@ -59,13 +63,17 @@ def evaluate(
     compare_harmonics=False,
     compare_pairs=False,
     compare_interactions=False,
+    compare_product_phases=False,
 ):
     if not audit_only:
         out.mkdir(parents=True, exist_ok=False)
     rows = []
     families = ("coupled", "diagonal", "nonlinear")
+    compare_interactions = compare_interactions or compare_product_phases
     compare_pairs = compare_pairs or compare_interactions
-    if compare_interactions:
+    if compare_product_phases:
+        families = ("coupled", "periodic_product", "chirp", "cross_phase", "sum_phase")
+    elif compare_interactions:
         families = (
             "coupled",
             "distinct_frequencies",
@@ -103,7 +111,10 @@ def evaluate(
                     2 if compare_pairs or (compare_harmonics and extended) else 0
                 )
                 pair_trials = int(compare_interactions or (compare_pairs and extended))
-                interaction_trials = int(compare_interactions and extended)
+                interaction_trials = int(
+                    compare_product_phases or (compare_interactions and extended)
+                )
+                phase_trials = 3 if compare_product_phases and extended else 0
                 run = out / f"{family}-{seed}-{extended}"
                 step, reset, (c, b, a) = generator(seed, family)
                 if not audit_only:
@@ -123,6 +134,7 @@ def evaluate(
                             max_harmonic_trials=harmonic_trials,
                             max_harmonic_pair_trials=pair_trials,
                             max_interaction_trials=interaction_trials,
+                            max_product_phase_trials=phase_trials,
                         ),
                     )
                     (run / "elapsed.json").write_text(
@@ -134,6 +146,8 @@ def evaluate(
                     if compare_interactions
                     else (31800 if compare_pairs else 8000)
                 )
+                if compare_product_phases:
+                    test_seed = 178900
                 rng = np.random.default_rng(test_seed + seed)
                 errors = []
                 for _ in range(12):
@@ -174,6 +188,11 @@ def evaluate(
                             if compare_interactions
                             else {}
                         ),
+                        **(
+                            {"max_product_phase_trials": phase_trials}
+                            if compare_product_phases
+                            else {}
+                        ),
                         "max_harmonic_trials": harmonic_trials,
                         "max_product_trials": product_trials,
                         "challenge": challenge_callable(
@@ -182,7 +201,9 @@ def evaluate(
                             predict=frozen.predict,
                             bounds=[(-1, 1)] * 2,
                             seed=(
-                                114900
+                                162810
+                                if compare_product_phases
+                                else 114900
                                 if compare_interactions
                                 else (73100 if compare_pairs else 213400)
                             )
@@ -232,6 +253,7 @@ if __name__ == "__main__":
     group.add_argument("--compare-harmonics", action="store_true")
     group.add_argument("--compare-pairs", action="store_true")
     group.add_argument("--compare-interactions", action="store_true")
+    group.add_argument("--compare-product-phases", action="store_true")
     args = p.parse_args()
     evaluate(
         args.out,
@@ -240,4 +262,5 @@ if __name__ == "__main__":
         args.compare_harmonics,
         args.compare_pairs,
         args.compare_interactions,
+        args.compare_product_phases,
     )

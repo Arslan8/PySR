@@ -629,3 +629,24 @@ pair while reusing the same target calls. The model supports two distinct
 inputs with one constant angular frequency per input; varying-frequency
 signals can fall outside this family. The `interaction_` flag records the
 selected basis. Schema 5 can load earlier vector recurrence models.
+
+### Periodic functions of a derived input
+
+`max_product_phase_trials` lets the vector history estimator use an input
+product as the operand of its existing periodic fitter. Each trial chooses
+a pair `i <= j` in feature-index order, forms `q[t] = x[t][i] * x[t][j]`,
+and estimates an angular frequency in radians per unit of `q` from the
+training episodes. The design includes the original inputs, the derived
+input, and its sine and cosine at that frequency. The lag search and
+complete-model selection then run as usual. The score charges for the
+multiplication, shared periodic terms, and all fitted matrix weights.
+The pair cap is independent of the raw product and raw periodic trial caps;
+zero disables this option.
+
+For two inputs, `VectorAffineHistoryRegressor(max_product_phase_trials=3)`
+considers both squares and the cross-product. The fitted `product_` records
+the original operands; `harmonic_` points to the appended column holding
+their product. Model export prints the expression for that column. Schema 6
+preserves the binding and can read earlier saved vector-history models.
+This bounded composition covers a single product inside the phase. General
+symbolic expression search uses the recursive symbolic backend.

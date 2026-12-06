@@ -62,9 +62,11 @@ def _design(train, p, q):
     )
 
 
-def _harmonic_trials(train, targets, config):
+def _harmonic_trials(train, targets, config, channels=None):
     limit = min(config["max_harmonic_trials"], train[0][0].shape[1])
-    if not limit:
+    if channels is None:
+        channels = range(limit)
+    if not channels:
         return
     p, q = config["max_input_lags"], config["max_feedback_lags"]
     affine = _design(train, p, q)
@@ -99,7 +101,7 @@ def _harmonic_trials(train, targets, config):
         )
 
     singles = []
-    for channel in range(limit):
+    for channel in channels:
         with np.errstate(over="ignore"):
             if any(not np.isfinite(x[:, channel] * upper).all() for x, _ in train):
                 continue
@@ -140,6 +142,23 @@ def _harmonic_trials(train, targets, config):
         yield {"interacting_harmonics": tuple(zip(channels, map(float, frequencies)))}
 
 
+def _product_phase_trials(train, targets, config):
+    width = train[0][0].shape[1]
+    pairs = combinations_with_replacement(range(width), 2)
+    for pair in islice(pairs, config["max_product_phase_trials"]):
+        with np.errstate(over="ignore", invalid="ignore"):
+            augmented = [(_with_product(x, pair), y) for x, y in train]
+        if any(not np.isfinite(x).all() for x, _ in augmented):
+            continue
+        for feature in _harmonic_trials(augmented, targets, config, channels=(width,)):
+            yield {"product": pair, **feature}
+
+
+def _with_product(x, pair):
+    i, j = pair
+    return np.column_stack((x, x[:, i] * x[:, j]))
+
+
 def _periodic_columns(x, terms, interaction=False):
     columns = []
     for channel, frequency in terms:
@@ -176,6 +195,7 @@ class VectorAffineHistoryRegressor:
         max_frequency=16.0,
         max_harmonic_pair_trials=0,
         max_interaction_trials=0,
+        max_product_phase_trials=0,
     ):
         if any(
             type(v) is not int or v < 0
@@ -186,6 +206,7 @@ class VectorAffineHistoryRegressor:
                 max_harmonic_trials,
                 max_harmonic_pair_trials,
                 max_interaction_trials,
+                max_product_phase_trials,
             )
         ):
             raise ValueError("lag and trial bounds must be nonnegative integers")
@@ -203,6 +224,7 @@ class VectorAffineHistoryRegressor:
             "max_harmonic_pair_trials": max_harmonic_pair_trials,
             "max_frequency": float(max_frequency),
             "max_interaction_trials": max_interaction_trials,
+            "max_product_phase_trials": max_product_phase_trials,
         }
 
     def fit(self, episodes, *, validation_data):
@@ -223,6 +245,7 @@ class VectorAffineHistoryRegressor:
             ({},),
             ({"product": pair} for pair in pairs),
             _harmonic_trials(train, targets, self.config),
+            _product_phase_trials(train, targets, self.config),
         ):
             pair = feature.get("product")
             harmonics = _terms(feature)
@@ -259,12 +282,11 @@ class VectorAffineHistoryRegressor:
 
     @staticmethod
     def _augment(x, pair, harmonics, interaction):
+        if pair is not None:
+            x = _with_product(x, pair)
         if harmonics:
-            return np.column_stack((x, _periodic_columns(x, harmonics, interaction)))
-        if pair is None:
-            return x
-        i, j = pair
-        return np.column_stack((x, x[:, i] * x[:, j]))
+            x = np.column_stack((x, _periodic_columns(x, harmonics, interaction)))
+        return x
 
     def _fit_orders(self, train, valid, targets, scale, feature):
         nx, ny = train[0][0].shape[1], targets.shape[1]
@@ -372,7 +394,7 @@ class VectorAffineHistoryRegressor:
                 f"{prefix}{k} = {matrix.T.tolist()}"
                 for k, matrix in enumerate(weights, start)
             )
-        if self.product_ is not None:
+        if self.product_ is not None and not self.harmonics_:
             i, j = self.product_
             lines[0] = lines[0].replace("@ x[", "@ z[")
             lines.insert(1, f"z[t] = concat(x[t], x[t][{i}] * x[t][{j}])")
@@ -383,6 +405,11 @@ class VectorAffineHistoryRegressor:
                 for j, w in self.harmonics_
                 for fn in ("sin", "cos")
             ]
+            if self.product_ is not None:
+                i, j = self.product_
+                w = self.harmonics_[0][1]
+                expressions = ["q[t]", f"sin({w} * q[t])", f"cos({w} * q[t])"]
+                lines.insert(1, f"q[t] = x[t][{i}] * x[t][{j}]")
             if self.interaction_:
                 expressions.extend(
                     f"{a} * {b}" for a, b in product(expressions[:2], expressions[2:])
@@ -394,7 +421,7 @@ class VectorAffineHistoryRegressor:
         path = Path(directory)
         path.mkdir(parents=True, exist_ok=True)
         data = {
-            "schema": 5,
+            "schema": 6,
             "interaction": self.interaction_,
             "harmonics": self.harmonics_,
             "product": self.product_,
@@ -411,7 +438,7 @@ class VectorAffineHistoryRegressor:
     @classmethod
     def load(cls, directory):
         data = json.loads((Path(directory) / "vector_history.json").read_text())
-        if data["schema"] not in (1, 2, 3, 4, 5):
+        if data["schema"] not in (1, 2, 3, 4, 5, 6):
             raise ValueError("unsupported vector history schema")
         model = cls(**data["config"])
         c, b, a = (
@@ -442,17 +469,6 @@ class VectorAffineHistoryRegressor:
         ):
             raise ValueError("invalid stored recurrence")
         pair = data["product"] if data["schema"] >= 2 else None
-        if pair is not None:
-            width = b.shape[1] - 1
-            if (
-                not isinstance(pair, list)
-                or len(pair) != 2
-                or any(type(i) is not int for i in pair)
-                or not 0 <= pair[0] <= pair[1] < width
-                or not model.config["max_product_trials"]
-            ):
-                raise ValueError("invalid stored input product")
-            pair = tuple(pair)
         if data["schema"] >= 4:
             terms = data["harmonics"]
         elif data["schema"] == 3 and data["harmonic"] is not None:
@@ -465,7 +481,7 @@ class VectorAffineHistoryRegressor:
         if (
             not isinstance(terms, list)
             or len(terms) > 2
-            or (terms and pair is not None)
+            or (terms and pair is not None and (data["schema"] < 6 or len(terms) != 1))
             or (
                 interaction
                 and (len(terms) != 2 or not model.config["max_interaction_trials"])
@@ -478,13 +494,31 @@ class VectorAffineHistoryRegressor:
         ):
             raise ValueError("invalid stored harmonic list")
         width = b.shape[1] - 2 * len(terms) - 4 * int(interaction)
+        if pair is not None:
+            width -= 1
+            budget = "max_product_phase_trials" if terms else "max_product_trials"
+            if (
+                not isinstance(pair, list)
+                or len(pair) != 2
+                or any(type(i) is not int for i in pair)
+                or not 0 <= pair[0] <= pair[1] < width
+                or not model.config[budget]
+            ):
+                raise ValueError("invalid stored input product")
+            pair = tuple(pair)
         prior = -1
         for term in terms:
             if (
                 not isinstance(term, list)
                 or len(term) != 2
                 or type(term[0]) is not int
-                or not prior < term[0] < min(width, model.config["max_harmonic_trials"])
+                or (pair is not None and term[0] != width)
+                or (
+                    pair is None
+                    and not prior
+                    < term[0]
+                    < min(width, model.config["max_harmonic_trials"])
+                )
                 or type(term[1]) not in (float, int)
                 or not 0 < term[1] <= model.config["max_frequency"]
             ):

@@ -581,3 +581,38 @@ PYTHONPATH=. python benchmarks/synthetic/vector_history.py interaction-runs --co
 ```
 
 [Equations, timings, and counterexamples](checkpoints/032/results.json)
+
+### Checkpoint 033 — periodic functions of derived inputs
+
+The baseline includes the periodic interactions from checkpoint 032. The
+extended arm additionally tries applying the existing periodic fit to the
+three possible input products. Both arms see identical transcripts of 320
+training and 128 selection calls per fit. Frozen models predict 1,152
+independent uniform steps and face a separate 768-step challenge with
+absolute tolerance 1e-10 on [-1,1]². Each row covers four seeds.
+
+| Synthetic target | Worst uniform error, baseline | With derived operands | Challenge passes with derived operands |
+|---|---:|---:|---:|
+| Affine feedback | 7.99e-15 | 7.99e-15 | 4/4 |
+| Product of periodic signals | 7.55e-15 | 7.55e-15 | 4/4 |
+| Quadratic phase on first input | 1.44 | 3.33e-15 | 4/4 |
+| Phase depending on cross-product | 2.21 | 9.33e-15 | 4/4 |
+| Phase depending on sum of squares | 2.72 | 2.65 | 0/4 |
+
+Each quadratic-phase fit selected the first input squared. Every
+cross-product-phase fit selected the two distinct inputs. The latter
+workload also contained a linear contribution from that same product.
+The baseline failed the challenge on all eight of those workloads.
+One sum-of-squares run selected a cross-product phase and still failed
+the independent challenge. The search supplied the candidate operations;
+the operand choice and frequency used only numerical observations.
+
+```sh
+PYTHONPATH=. python benchmarks/synthetic/vector_history.py composed-runs --compare-product-phases
+PYTHONPATH=. python benchmarks/synthetic/vector_history.py composed-runs --compare-product-phases --audit-only
+```
+
+[Per-fit equations, timings and counterexamples](checkpoints/033/results.json)
+
+Fresh processes reproduced all 40 new records and all 40 archived
+checkpoint 032 records. The five scoped test suites passed (61 tests).

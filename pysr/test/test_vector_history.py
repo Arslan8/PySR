@@ -206,3 +206,36 @@ def test_lagged_periodic_interaction(tmp_path):
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError, match="stored harmonic"):
         model.load(tmp_path)
+
+
+def test_composed_periodic_operand(tmp_path):
+    rng = np.random.default_rng(779)
+
+    def episode(n):
+        x = rng.uniform(-1, 1, (n, 3))
+        q = x[:, 0] * x[:, 2]
+        y = x[:, :2].copy()
+        y[1:, 1] += np.cos(6.72 * q[:-1] + 0.39) + 0.4 * q[:-1]
+        return x, y
+
+    model = VectorAffineHistoryRegressor(
+        max_feedback_lags=0, max_input_lags=1, max_product_phase_trials=3
+    )
+    model.fit([episode(155)], validation_data=[episode(77)])
+    assert model.product_ == (0, 2)
+    assert model.harmonic_ == pytest.approx((3, 6.72), abs=1e-10)
+    assert {tuple(r["product"]) for r in model.history_ if "harmonic" in r} == {
+        (0, 0),
+        (0, 1),
+        (0, 2),
+    }
+    assert "q[t] = x[t][0] * x[t][2]" in model.format_model()
+    model.save(tmp_path)
+    x, y = episode(95)
+    np.testing.assert_allclose(model.load(tmp_path).predict(x), y, atol=1e-10, rtol=0.0)
+    path = tmp_path / "vector_history.json"
+    data = json.loads(path.read_text())
+    data["harmonics"][0][0] = 0
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="stored harmonic"):
+        model.load(tmp_path)
