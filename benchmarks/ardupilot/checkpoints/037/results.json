@@ -1,0 +1,58 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "member": {
+    "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+    "line": 720,
+    "end_line": 724,
+    "signature": "NavEKF2_core::calcFiltBaroOffset()",
+    "parse_error": false,
+    "body_hash": "047f8ec68b8026626613774ba14cba1682a68c432e42d02204c5030c21f5e07f"
+  },
+  "helper": {
+    "path": "libraries/AP_Math/AP_Math.cpp",
+    "line": 267,
+    "end_line": 288,
+    "signature": "constrain_value_line(const T amt, const T low, const T high, uint32_t line)",
+    "parse_error": false,
+    "body_hash": "91c44728c64c5e2f668bc2ee50a8f07e5c43f6d54b0ea873a506134ec97dbd7f"
+  },
+  "native_ftype_bits": 64,
+  "input_order": [
+    "delayed barometric height",
+    "down position",
+    "previous offset"
+  ],
+  "model": {
+    "weights": [
+      0.10000000149011605,
+      0.10000000149011613,
+      -0.10000000149011609
+    ],
+    "intercept": -1.8958409074142097e-18,
+    "baseline": 2,
+    "limits": [
+      -0.5000000074505806,
+      0.5000000074505806
+    ]
+  },
+  "training_calls": 512,
+  "selection_calls": 192,
+  "absolute_tolerance": 3e-06,
+  "integer_grid": {
+    "calls": 35937,
+    "max_error": 1.7763568394002505e-15,
+    "failures": 0
+  },
+  "random": {
+    "calls": 8192,
+    "max_error": 3.552713678800501e-15,
+    "failures": 0
+  },
+  "rollout": {
+    "episodes": 32,
+    "steps_per_episode": 128,
+    "max_error": 1.1546319456101628e-14,
+    "failures": 0
+  },
+  "affine_control_random_max_error": 0.8542663433054152
+}

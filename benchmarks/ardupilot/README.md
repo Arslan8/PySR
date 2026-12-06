@@ -8,24 +8,24 @@ vehicle and the earlier EKF flight-log experiment.
 
 ## Coverage ledger
 
-Through checkpoint 016, **49 of 21,986 indexed source definitions (0.223%)**
-have agreement evidence on a recorded domain. Of these, 42 have an exhaustive
+Through checkpoint 037, **50 of 21,986 indexed source definitions (0.227%)**
+have agreement evidence on a recorded domain. Of these, 43 have an exhaustive
 check on at least one specified finite domain and seven have source-comparison
 evidence only. One further definition has a source-only observation;
-21,936 remain unassessed. Some positive rows also have failures on other domains.
+21,935 remain unassessed. Some positive rows also have failures on other domains.
 
 | Source area | Definitions with agreement | Indexed definitions |
 |---|---:|---:|
 | AP_Math | 42 | 589 |
 | Filter | 3 | 131 |
-| AP_NavEKF2 | 3 | 222 |
+| AP_NavEKF2 | 4 | 222 |
 | AP_NavEKF3 | 1 | 283 |
 
 The inventory is for revision `2a3dc4b7bf2507120f7378a7b2fde73185e0c325`.
-Coverage of distinct algorithms is unknown. The three EKF2 library entries
+Coverage of distinct algorithms is unknown. The four EKF2 library entries
 cover isolated functions; full EKF2 recovery remains open. Later synthetic
 experiments exercise the generic learner and add no native coverage rows.
-[Cumulative counts](checkpoints/016/summary.json)
+[Cumulative counts](checkpoints/037/summary.json)
 
 | Task | Evidence at checkpoint 001 |
 |---|---|
@@ -649,3 +649,30 @@ PYTHONPATH=. python benchmarks/ardupilot/ekf2_velocity_replay.py logs/flight2.BI
 ```
 
 [Measurements and exact input hashes](checkpoints/036/velocity.json)
+
+### Checkpoint 037 — direct calls to EKF2's filtered barometer offset update
+
+This probe compiles the pinned member body and its upstream clamp helper
+after checking both against inventory hashes. A minimal C++ object supplies
+the three fields read by the member. The SITL board configuration here has
+64-bit ftype. Internal error reporting for NaNs is disabled; every test input
+is finite. This is an isolated member test, independent of vehicle simulation.
+
+The generic fitter tries an affine output or a clipped affine correction
+around zero or one of the inputs. It estimates the slopes on nested central
+subsets and the limits from training residuals. A preselected absolute
+tolerance of 3e-6 is used for verification. On 512 numerical training
+calls and 192 selection calls it chose the previous offset as baseline.
+The learned correction is approximately 0.1 times the sum of barometric
+height and down position minus 0.1 times the old offset, clipped to
+[-0.5,0.5]. There were zero failures on the complete 33³ integer grid,
+8,192 fresh random inputs, and 32 free rollouts of 128 updates each.
+The unconstrained affine control had worst random error 0.854. These
+checks cover the offset update used when switching height sources.
+Measurement selection, covariance fusion, and full-filter behavior remain open.
+
+```sh
+PYTHONPATH=. python benchmarks/ardupilot/baro_offset_input.py --source "$ARDUPILOT_SOURCE" --inventory ap-index --out baro-offset-run
+```
+
+[Source identity, fitted coefficients and results](checkpoints/037/results.json)

@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "037/results.json": "01e1aa40cc691f920b03e1c879d5ae83bf9e7889eb1606d3575b991dea2a07bb"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+        "line": 720,
+        "body_hash": "047f8ec68b8026626613774ba14cba1682a68c432e42d02204c5030c21f5e07f"
+      },
+      "artifact": "037/results.json",
+      "record": [
+        "integer_grid"
+      ],
+      "evidence": "exhaustive",
+      "domain": "all triples of integers in [-16,16] under absolute tolerance 3e-6"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+        "line": 720,
+        "body_hash": "047f8ec68b8026626613774ba14cba1682a68c432e42d02204c5030c21f5e07f"
+      },
+      "artifact": "037/results.json",
+      "record": [
+        "random"
+      ],
+      "evidence": "sampled",
+      "domain": "8192 Float32 input triples sampled over [-32,32]^3 under absolute tolerance 3e-6"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+        "line": 720,
+        "body_hash": "047f8ec68b8026626613774ba14cba1682a68c432e42d02204c5030c21f5e07f"
+      },
+      "artifact": "037/results.json",
+      "record": [
+        "rollout"
+      ],
+      "evidence": "sampled",
+      "domain": "32 independent 128-call episodes with random heights, positions and initial offsets in [-32,32], absolute tolerance 3e-6"
+    }
+  ]
+}
