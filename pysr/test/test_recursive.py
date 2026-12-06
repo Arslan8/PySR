@@ -174,6 +174,22 @@ print(model.predict([[2,3]])[0])"""
         [sys.executable, "-c", code, str(tmp_path)], text=True
     )
     assert float(out.strip().splitlines()[-1]) == 100
+
+    def suggest(definition, earlier):
+        if earlier:
+            assert earlier == ("sum_squares(a0, a1) = a0 * a0 + a1 * a1",)
+            assert "sum_squares(a0, a1) * a0" in definition
+        return "sum_squares"
+
+    named = model.format_model(name_operator=suggest)
+    assert named.splitlines()[-2:] == [
+        "f2(a0, a1) = sum_squares(a0, a1) * a0",
+        "y = f2(x0 * x0, x1)",
+    ]
+    for invalid in ("y", "abs", "x0", "f2", "class", "two words", None):
+        assert model.format_model(name_operator=lambda *_, label=invalid: label) == str(
+            model
+        )
     assert model.load(tmp_path).format_model() == model.format_model()
     data = json.loads((tmp_path / "model.json").read_text())
     assert data["splits"]["training"] != data["splits"]["selection"]

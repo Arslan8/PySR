@@ -28,6 +28,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+local-naming = ["llama-cpp-python>=0.3,<0.4"]
 docs = [
     "docstring-parser>=0.17.0",
     "pyyaml>=6.0.0",

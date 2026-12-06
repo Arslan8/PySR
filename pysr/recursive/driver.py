@@ -5,6 +5,8 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import keyword
+import re
 import time
 from importlib.metadata import version
 from pathlib import Path
@@ -370,7 +372,7 @@ class RecursivePySRRegressor:
             )
         return render(tree)
 
-    def format_model(self):
+    def format_model(self, *, name_operator=None):
         """Show the selected equation and the learned functions needed to evaluate it."""
         tree = self.equations_[0]["tree"]
         library = self.operator_library_
@@ -381,7 +383,21 @@ class RecursivePySRRegressor:
         for name in names:
             d = library[name]
             args = ", ".join(f"a{i}" for i in range(d.arity))
-            lines.append(f"{aliases[name]}({args}) = {render(d.body, aliases=aliases)}")
+            body = render(d.body, aliases=aliases)
+            if name_operator is not None:
+                proposal = name_operator(
+                    f"{aliases[name]}({args}) = {body}", tuple(lines)
+                )
+                if (
+                    isinstance(proposal, str)
+                    and re.fullmatch(r"[a-z][a-z0-9_]{0,39}", proposal)
+                    and not keyword.iskeyword(proposal)
+                    and not re.fullmatch(r"[afx][0-9]+|y", proposal)
+                    and proposal not in PRIMITIVES
+                    and proposal not in aliases.values()
+                ):
+                    aliases[name] = proposal
+            lines.append(f"{aliases[name]}({args}) = {body}")
         lines.append(f"y = {render(tree, aliases=aliases)}")
         return "\n".join(lines)
 

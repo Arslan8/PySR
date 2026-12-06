@@ -26,6 +26,24 @@ Training and selection require finite arrays of shapes `(n, p)` and `(n,)`. Omit
 
 `model.format_model()` returns the same text as `print(model)`. It gives the selected model’s learned functions short local names in dependency order. The registry and `export_model()` expose their stable IDs.
 
+## Naming the learned functions locally
+
+Install the optional dependency with `python -m pip install -e ".[local-naming]"` and supply a local chat-model GGUF file. The naming step runs after fitting and receives only the function equations. The same namer instance can format multiple models.
+
+```python
+from pysr.recursive.naming import GGUFOperatorNamer
+
+namer = GGUFOperatorNamer("/path/to/instruct-model.gguf")
+print(model.format_model(name_operator=namer))
+```
+
+On the saved nested example (seed 1), Qwen2.5-Coder-0.5B-Instruct Q4_K_M returned `square` for `a0 * a0` using llama-cpp-python 0.3.38 on CPU. The prompt contained the function body with its generic name. Suggested labels are descriptive guesses. The definition stays visible, and an invalid, reserved, or duplicate suggestion keeps its numbered alias. A custom callable may also take `(definition, earlier_definitions)` and return a name or `None`. [Model weights](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF)
+
+| Numbered output | Local LLM output |
+| --- | --- |
+| `f1(a0) = a0 * a0` | `square(a0) = a0 * a0` |
+| `y = f1(f1(x0 + f1(x0)) + f1(f1(x1) + x1))` | `y = square(square(x0 + square(x0)) + square(square(x1) + x1))` |
+
 ## What the miner sees
 
 The adapter reads the Pareto front and final population members directly from Julia trees. Each tree is copied into immutable Python nodes, translating transient operator indices **before** changing the grammar. The miner sees finite complete models from the current and earlier rounds. The archive deduplicates exact structure and always keeps the best outer score seen. Its other slots favor different compressed sizes and root operators, then quality. The default capacity is 40.
