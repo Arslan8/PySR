@@ -533,3 +533,32 @@ This option increases fitting work without querying the target again.
 A small trial cap favors early input columns. Each candidate contains at
 most one distinct product, and feedback remains linear. This is a bounded
 polynomial model family, separate from recursive symbolic operator discovery.
+
+### Challenging a frozen episode model
+
+```python
+from pysr.recursive import challenge_callable
+
+report = challenge_callable(
+    step, reset=reset, predict=restored.predict, bounds=[(-1, 1)] * 2,
+    seed=90300, episodes=12, length=64, atol=1e-10,
+)
+print(report["status"], report["witness"])
+```
+
+Use deterministic targets and a causal predictor that starts from reset on
+each episode. The target may return a finite scalar or fixed-width vector.
+The predictor receives a time-by-input matrix and returns time-aligned
+outputs. Each block of four episodes probes independent uniform inputs,
+a constant input, a step between two inputs, and randomly chosen corners.
+Choose an unused seed and freeze the model before calling. An audit uses
+exactly `episodes * length` target calls. Invalid target observations and
+output shape errors raise exceptions. Nonfinite predictions fail the check.
+
+For every output, the required tolerance is `atol + rtol * abs(observed)`.
+On a mismatch the report stores the shortest failing prefix observed among
+the sampled episodes. Replay it by resetting the function and calling each
+row of `witness["inputs"]` in order. The reported channel and values belong
+to the last row. A passing report establishes agreement at the tested
+points. Using audit observations for future fitting makes a fresh challenge
+necessary for an independent assessment.

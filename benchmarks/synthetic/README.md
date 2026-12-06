@@ -435,3 +435,37 @@ Run the two commands from checkpoint 027 with a fresh output directory and
 add `--compare-products` to both. A separate process reproduced all 30
 measurements from the saved models. The four scoped test suites passed
 (53 tests). [Per-fit equations, errors and timings](checkpoints/028/results.json)
+
+### Checkpoint 029 — counterexamples for frozen vector updates
+
+We challenged all 30 saved models from checkpoint 028 without refitting.
+Per model, we used 12 fresh episodes of 64 steps on [-1,1]² and required
+absolute error at most 1e-10 on both channels. Every model saw all four
+episode types (independent uniform, constant, step, and random corners).
+There were 23,040 target calls plus one replay per failing model.
+
+| Frozen model family | Affine arm passing | Optional-products arm passing |
+|---|---:|---:|
+| Coupled affine | 3/3 | 3/3 |
+| Independent affine | 3/3 | 3/3 |
+| Cross-product | 0/3 | 3/3 |
+| Squared input | 0/3 | 3/3 |
+| Sinusoidal | 0/3 | 0/3 |
+
+One input after reset was sufficient to falsify each of the 12 failing
+models. We replayed all 12 stored prefixes. For the seed-zero sinusoidal
+target, the product model predicted -0.014020 for channel zero at input
+(0.187632, 0.761763); the callable returned 0.285699.
+The 18 passing models have sampled evidence within this domain.
+
+After generating the checkpoint 028 `vector-runs` directory, run:
+
+```sh
+PYTHONPATH=. python benchmarks/synthetic/challenge_history.py vector-runs challenge.json
+```
+
+[Full inputs, tolerances and replay values](checkpoints/029/results.json)
+
+The challenge, vector history, recursive callable, recursive scalar and
+finite-stream test suites passed (56 tests). Repeating the challenge in a
+fresh process produced an identical JSON report.
