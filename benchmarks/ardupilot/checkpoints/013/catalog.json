@@ -1,0 +1,1221 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "001/results.json": "053056be87093884b3f1fd01a33c1da87d480ed3dace9e89b70f171ebcd1ee01",
+    "001/source-audit.json": "4db88f407ce5d186522875990652f496822224bf79417bdc50daaadc93e49cf5",
+    "002/scalar_grid.json": "aff79ff0acd9353d6706d56771c560b263e4d32f47d72f7bfe15d4402ef79b01",
+    "002/stream_eval.json": "06fd743ac19b8596a86bb280d7701fcab28f0109bf5ca09c272e2762df195a12",
+    "002/function-input.json": "a3c3acc72335ddc3c32c57e3368cf838818a19721e82d97234bded89f68cf81f",
+    "003/results.json": "dc6b2147efe8a8117704a197e00723a1b07a2303a9f5af9f5dd020bc407f5356",
+    "004/progress.jsonl": "9ab1987987151ef152ea32178e5480bf2fba6cfa82cf8b6e936062cfbf4ab3ea",
+    "005/progress.jsonl": "2144f22cbe4e6321a8c7393a91f1781ef750be829adb96abef67a0967bac20c9",
+    "006/results.json": "12d9080f71dd797942ccb087de4ea002193e1d0091f3b8e0bdbf514fb2ead2e4",
+    "007/results.json": "66f665c6571bef213637edb9b9f9b72d5f854dbaad02a3755d18752da9a30255",
+    "008/results.json": "b34a9eb5312cdfeb484a7aa99041ed63955c3e47cb6c63ad4d57a6f5349ba268",
+    "009/results.json": "855f2dd789d3d534707ac94078aca022583808ff8b7f62d30ad44c55a1ef8e4f",
+    "010/results.json": "76ee84610e58731ad1eb056ac42ea2864e15569c4e4dd2edf67819148225aa92",
+    "011/results.json": "d8bb90ac3e0cff8cd9e0123f4f599ff77909a101ab1767d5c4942bf7a840d742",
+    "012/results.json": "6d4cbd17b275c0e57a1c2d625982148ea36078ef41b3bd8af91bab2b1690a1b8",
+    "013/steps.json": "742d9f90fa4efcb08343f6053e351c972633d52a86974ab5f501eb605cd6b6d0"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/Filter/AverageFilter.h",
+        "line": 79,
+        "body_hash": "36ecf92b615935a2eead36414d3c949a9041723fc3b727d9f5ca894f8ddcef18"
+      },
+      "artifact": "001/results.json",
+      "record": [
+        0
+      ],
+      "evidence": "sampled",
+      "domain": "Float32 interpolation, wider-range and structured probes; average2"
+    },
+    {
+      "source": {
+        "path": "libraries/Filter/AverageFilter.h",
+        "line": 79,
+        "body_hash": "36ecf92b615935a2eead36414d3c949a9041723fc3b727d9f5ca894f8ddcef18"
+      },
+      "artifact": "001/results.json",
+      "record": [
+        1
+      ],
+      "evidence": "sampled",
+      "domain": "Float32 interpolation, wider-range and structured probes; average5"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/vector2.cpp",
+        "line": 57,
+        "body_hash": "f44ad0b16c4f4834016dc8ff355beb500ccd201b6174138f9ecd5731621af368"
+      },
+      "artifact": "001/results.json",
+      "record": [
+        2
+      ],
+      "evidence": "sampled",
+      "domain": "Float32 interpolation, wider-range and structured probes; cross2"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/vector2.cpp",
+        "line": 50,
+        "body_hash": "a0db378d54c4ac2a9b0da487ef06c39a1a411d2627c6316e3d53eda15728a6a0"
+      },
+      "artifact": "001/results.json",
+      "record": [
+        3
+      ],
+      "evidence": "sampled",
+      "domain": "Float32 interpolation, wider-range and structured probes; dot2"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/vector2.cpp",
+        "line": 24,
+        "body_hash": "2b79af23b8b38a98bd3a0940a73d04cb090a6ad3e5f320ad776b97808c138fde"
+      },
+      "artifact": "001/results.json",
+      "record": [
+        4
+      ],
+      "evidence": "sampled",
+      "domain": "Float32 interpolation, wider-range and structured probes; norm2"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/vector2.cpp",
+        "line": 24,
+        "body_hash": "2b79af23b8b38a98bd3a0940a73d04cb090a6ad3e5f320ad776b97808c138fde"
+      },
+      "artifact": "001/source-audit.json",
+      "record": [
+        0
+      ],
+      "evidence": "source_comparison",
+      "domain": "single-return Float32 arithmetic tree with commutative operand swaps"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/vector2.cpp",
+        "line": 50,
+        "body_hash": "a0db378d54c4ac2a9b0da487ef06c39a1a411d2627c6316e3d53eda15728a6a0"
+      },
+      "artifact": "001/source-audit.json",
+      "record": [
+        1
+      ],
+      "evidence": "source_comparison",
+      "domain": "single-return Float32 arithmetic tree with commutative operand swaps"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/vector2.cpp",
+        "line": 57,
+        "body_hash": "f44ad0b16c4f4834016dc8ff355beb500ccd201b6174138f9ecd5731621af368"
+      },
+      "artifact": "001/source-audit.json",
+      "record": [
+        2
+      ],
+      "evidence": "source_comparison",
+      "domain": "single-return Float32 arithmetic tree with commutative operand swaps"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/vector2.cpp",
+        "line": 24,
+        "body_hash": "2b79af23b8b38a98bd3a0940a73d04cb090a6ad3e5f320ad776b97808c138fde"
+      },
+      "artifact": "002/scalar_grid.json",
+      "record": [
+        "norm2"
+      ],
+      "evidence": "exhaustive",
+      "domain": "every input tuple over integers [-3,3]; norm2"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/vector2.cpp",
+        "line": 50,
+        "body_hash": "a0db378d54c4ac2a9b0da487ef06c39a1a411d2627c6316e3d53eda15728a6a0"
+      },
+      "artifact": "002/scalar_grid.json",
+      "record": [
+        "dot2"
+      ],
+      "evidence": "exhaustive",
+      "domain": "every input tuple over integers [-3,3]; dot2"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/vector2.cpp",
+        "line": 57,
+        "body_hash": "f44ad0b16c4f4834016dc8ff355beb500ccd201b6174138f9ecd5731621af368"
+      },
+      "artifact": "002/scalar_grid.json",
+      "record": [
+        "cross2"
+      ],
+      "evidence": "exhaustive",
+      "domain": "every input tuple over integers [-3,3]; cross2"
+    },
+    {
+      "source": {
+        "path": "libraries/Filter/AverageFilter.h",
+        "line": 79,
+        "body_hash": "36ecf92b615935a2eead36414d3c949a9041723fc3b727d9f5ca894f8ddcef18"
+      },
+      "artifact": "002/scalar_grid.json",
+      "record": [
+        "average2"
+      ],
+      "evidence": "exhaustive",
+      "domain": "every input tuple over integers [-3,3]; average2"
+    },
+    {
+      "source": {
+        "path": "libraries/Filter/AverageFilter.h",
+        "line": 79,
+        "body_hash": "36ecf92b615935a2eead36414d3c949a9041723fc3b727d9f5ca894f8ddcef18"
+      },
+      "artifact": "002/scalar_grid.json",
+      "record": [
+        "average5"
+      ],
+      "evidence": "exhaustive",
+      "domain": "every input tuple over integers [-3,3]; average5"
+    },
+    {
+      "source": {
+        "path": "libraries/Filter/AverageFilter.h",
+        "line": 79,
+        "body_hash": "36ecf92b615935a2eead36414d3c949a9041723fc3b727d9f5ca894f8ddcef18"
+      },
+      "artifact": "002/stream_eval.json",
+      "record": [],
+      "evidence": "exhaustive",
+      "domain": "from reset, every 8-sample ternary stream; additional long sampled streams"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/vector2.cpp",
+        "line": 24,
+        "body_hash": "2b79af23b8b38a98bd3a0940a73d04cb090a6ad3e5f320ad776b97808c138fde"
+      },
+      "artifact": "002/function-input.json",
+      "record": [
+        "norm2"
+      ],
+      "evidence": "exhaustive",
+      "domain": "7x7 integer grid"
+    },
+    {
+      "source": {
+        "path": "libraries/Filter/AverageFilter.h",
+        "line": 79,
+        "body_hash": "36ecf92b615935a2eead36414d3c949a9041723fc3b727d9f5ca894f8ddcef18"
+      },
+      "artifact": "002/function-input.json",
+      "record": [
+        "average"
+      ],
+      "evidence": "exhaustive",
+      "domain": "8-sample ternary streams from reset"
+    },
+    {
+      "source": {
+        "path": "libraries/Filter/LowPassFilter2p.cpp",
+        "line": 104,
+        "body_hash": "ec9c43ef57ea878a5a7670bad1a53988fee1617f07a3ca03cf0964fb615a4c44"
+      },
+      "artifact": "003/results.json",
+      "record": [
+        0
+      ],
+      "evidence": "exhaustive",
+      "domain": "8-sample ternary streams from reset at 100 Hz, requested cutoff 0 Hz, reported Float32 tolerance"
+    },
+    {
+      "source": {
+        "path": "libraries/Filter/LowPassFilter2p.cpp",
+        "line": 104,
+        "body_hash": "ec9c43ef57ea878a5a7670bad1a53988fee1617f07a3ca03cf0964fb615a4c44"
+      },
+      "artifact": "003/results.json",
+      "record": [
+        1
+      ],
+      "evidence": "exhaustive",
+      "domain": "8-sample ternary streams from reset at 100 Hz, requested cutoff 20 Hz, reported Float32 tolerance"
+    },
+    {
+      "source": {
+        "path": "libraries/Filter/LowPassFilter2p.cpp",
+        "line": 104,
+        "body_hash": "ec9c43ef57ea878a5a7670bad1a53988fee1617f07a3ca03cf0964fb615a4c44"
+      },
+      "artifact": "003/results.json",
+      "record": [
+        2
+      ],
+      "evidence": "exhaustive",
+      "domain": "8-sample ternary streams from reset at 100 Hz, requested cutoff 5 Hz, reported Float32 tolerance"
+    },
+    {
+      "source": {
+        "path": "libraries/Filter/LowPassFilter2p.cpp",
+        "line": 104,
+        "body_hash": "ec9c43ef57ea878a5a7670bad1a53988fee1617f07a3ca03cf0964fb615a4c44"
+      },
+      "artifact": "003/results.json",
+      "record": [
+        3
+      ],
+      "evidence": "exhaustive",
+      "domain": "8-sample ternary streams from reset at 100 Hz, requested cutoff 50 Hz, reported Float32 tolerance"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 83,
+        "body_hash": "0cac6b6fa332c606f409b108e1b87d3e1671e64dafc591f94895e5d8d014cddb"
+      },
+      "artifact": "004/progress.jsonl",
+      "record": [
+        0
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 96,
+        "body_hash": "11eb186ee8f664260acd05117a6ff9fc0959bbbfb6282500c85ac66834f74d26"
+      },
+      "artifact": "004/progress.jsonl",
+      "record": [
+        1
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 126,
+        "body_hash": "04f00149148324c1caef2bc86784952e1f2ae8f742173f750a7409284423702d"
+      },
+      "artifact": "004/progress.jsonl",
+      "record": [
+        2
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 138,
+        "body_hash": "8df3e7ba2beb6a0c3c1daf6e7fecc455d84989d685bbb9f280188884b7040a8e"
+      },
+      "artifact": "004/progress.jsonl",
+      "record": [
+        3
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 185,
+        "body_hash": "810173c16a373a1ae330de9c8a8c7c702cb6eb65da6a1daf80dd5d0b007a631b"
+      },
+      "artifact": "004/progress.jsonl",
+      "record": [
+        4
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 217,
+        "body_hash": "5b14235b2a21f447e30ea7c86e2deb11c68118010fd01bdeaca4d1651ad907ec"
+      },
+      "artifact": "004/progress.jsonl",
+      "record": [
+        5
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 614,
+        "body_hash": "f418513465a32922980cac15eb90da43cf5cd84d3abc3be4d9090d5cccd9973c"
+      },
+      "artifact": "004/progress.jsonl",
+      "record": [
+        6
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 484,
+        "body_hash": "b2b52ceefb2f0f9449dccbadc11362f61958073323997fb486e4659ad76eb59a"
+      },
+      "artifact": "004/progress.jsonl",
+      "record": [
+        7
+      ],
+      "evidence": "unrecovered",
+      "domain": "training prefixes with fixed wrapper parameters"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 249,
+        "body_hash": "9507d13fde3676894857f79026f3a503e9b21cba62eded20bc3bc649709e64e5"
+      },
+      "artifact": "004/progress.jsonl",
+      "record": [
+        8
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 499,
+        "body_hash": "bfecca7ff76fdcc14bc56c786c1e2b8b5b9e54839dc7948f5f24ec7224a3248a"
+      },
+      "artifact": "004/progress.jsonl",
+      "record": [
+        9
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 379,
+        "body_hash": "8b8a2bd34e2ed9c48e0240d57088d9f5535268f3b98d8e23c7149cf1ec6bace9"
+      },
+      "artifact": "004/progress.jsonl",
+      "record": [
+        10
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 388,
+        "body_hash": "4dec39b66bbfbac839573ae91624870d912d729e6e679382d3566b013514c8d6"
+      },
+      "artifact": "004/progress.jsonl",
+      "record": [
+        11
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 407,
+        "body_hash": "0b9bbd0038dda1cb4793eef116004ee72666b719a34d123099e41a9fab968394"
+      },
+      "artifact": "004/progress.jsonl",
+      "record": [
+        12
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 422,
+        "body_hash": "c36a0557b0d0db9c36357d4906e27603b8b019efecc54a8b66627ff62050719c"
+      },
+      "artifact": "004/progress.jsonl",
+      "record": [
+        13
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 603,
+        "body_hash": "7794422306748a63ec5cdf5cbb6576e01cf2b5c9a56afeecccc5a93c346daf58"
+      },
+      "artifact": "004/progress.jsonl",
+      "record": [
+        14
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 441,
+        "body_hash": "cf346c1c5c336412b321b65ec4ce37a7e4af18dfb364a0cba34681c0802a15b8"
+      },
+      "artifact": "004/progress.jsonl",
+      "record": [
+        15
+      ],
+      "evidence": "unrecovered",
+      "domain": "training prefixes with fixed wrapper parameters"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 308,
+        "body_hash": "8721d3605930a770711484693a431cd9d9e41159480a58fc4ea55a99c71d71ce"
+      },
+      "artifact": "004/progress.jsonl",
+      "record": [
+        16
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 318,
+        "body_hash": "9996334d2082a4a70aac62de0b3c37169680f69156c3aa1e609c16464c87c087"
+      },
+      "artifact": "004/progress.jsonl",
+      "record": [
+        17
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 464,
+        "body_hash": "742803c269b798beb8a7a5eee7a24be76cc573a02079189124388c8dc1ac9366"
+      },
+      "artifact": "004/progress.jsonl",
+      "record": [
+        18
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 83,
+        "body_hash": "0cac6b6fa332c606f409b108e1b87d3e1671e64dafc591f94895e5d8d014cddb"
+      },
+      "artifact": "005/progress.jsonl",
+      "record": [
+        0
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 96,
+        "body_hash": "11eb186ee8f664260acd05117a6ff9fc0959bbbfb6282500c85ac66834f74d26"
+      },
+      "artifact": "005/progress.jsonl",
+      "record": [
+        1
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 126,
+        "body_hash": "04f00149148324c1caef2bc86784952e1f2ae8f742173f750a7409284423702d"
+      },
+      "artifact": "005/progress.jsonl",
+      "record": [
+        2
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 138,
+        "body_hash": "8df3e7ba2beb6a0c3c1daf6e7fecc455d84989d685bbb9f280188884b7040a8e"
+      },
+      "artifact": "005/progress.jsonl",
+      "record": [
+        3
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 185,
+        "body_hash": "810173c16a373a1ae330de9c8a8c7c702cb6eb65da6a1daf80dd5d0b007a631b"
+      },
+      "artifact": "005/progress.jsonl",
+      "record": [
+        4
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 217,
+        "body_hash": "5b14235b2a21f447e30ea7c86e2deb11c68118010fd01bdeaca4d1651ad907ec"
+      },
+      "artifact": "005/progress.jsonl",
+      "record": [
+        5
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 614,
+        "body_hash": "f418513465a32922980cac15eb90da43cf5cd84d3abc3be4d9090d5cccd9973c"
+      },
+      "artifact": "005/progress.jsonl",
+      "record": [
+        6
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 484,
+        "body_hash": "b2b52ceefb2f0f9449dccbadc11362f61958073323997fb486e4659ad76eb59a"
+      },
+      "artifact": "005/progress.jsonl",
+      "record": [
+        7
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 249,
+        "body_hash": "9507d13fde3676894857f79026f3a503e9b21cba62eded20bc3bc649709e64e5"
+      },
+      "artifact": "005/progress.jsonl",
+      "record": [
+        8
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 499,
+        "body_hash": "bfecca7ff76fdcc14bc56c786c1e2b8b5b9e54839dc7948f5f24ec7224a3248a"
+      },
+      "artifact": "005/progress.jsonl",
+      "record": [
+        9
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 379,
+        "body_hash": "8b8a2bd34e2ed9c48e0240d57088d9f5535268f3b98d8e23c7149cf1ec6bace9"
+      },
+      "artifact": "005/progress.jsonl",
+      "record": [
+        10
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 388,
+        "body_hash": "4dec39b66bbfbac839573ae91624870d912d729e6e679382d3566b013514c8d6"
+      },
+      "artifact": "005/progress.jsonl",
+      "record": [
+        11
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 407,
+        "body_hash": "0b9bbd0038dda1cb4793eef116004ee72666b719a34d123099e41a9fab968394"
+      },
+      "artifact": "005/progress.jsonl",
+      "record": [
+        12
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 422,
+        "body_hash": "c36a0557b0d0db9c36357d4906e27603b8b019efecc54a8b66627ff62050719c"
+      },
+      "artifact": "005/progress.jsonl",
+      "record": [
+        13
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 603,
+        "body_hash": "7794422306748a63ec5cdf5cbb6576e01cf2b5c9a56afeecccc5a93c346daf58"
+      },
+      "artifact": "005/progress.jsonl",
+      "record": [
+        14
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 441,
+        "body_hash": "cf346c1c5c336412b321b65ec4ce37a7e4af18dfb364a0cba34681c0802a15b8"
+      },
+      "artifact": "005/progress.jsonl",
+      "record": [
+        15
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 308,
+        "body_hash": "8721d3605930a770711484693a431cd9d9e41159480a58fc4ea55a99c71d71ce"
+      },
+      "artifact": "005/progress.jsonl",
+      "record": [
+        16
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 318,
+        "body_hash": "9996334d2082a4a70aac62de0b3c37169680f69156c3aa1e609c16464c87c087"
+      },
+      "artifact": "005/progress.jsonl",
+      "record": [
+        17
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 464,
+        "body_hash": "742803c269b798beb8a7a5eee7a24be76cc573a02079189124388c8dc1ac9366"
+      },
+      "artifact": "005/progress.jsonl",
+      "record": [
+        18
+      ],
+      "evidence": "exhaustive",
+      "domain": "byte buffers of length 0 through 2 with fixed wrapper parameters; longer buffers sampled"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/matrix3.cpp",
+        "line": 167,
+        "body_hash": "58226a5b614d6ec71f3d8248a84330039439fb4b835fc2d39398d11e951b5f7b"
+      },
+      "artifact": "006/results.json",
+      "record": [
+        "results",
+        0
+      ],
+      "evidence": "exhaustive",
+      "domain": "3x3 Float32 matrix ABI, zero and signed coordinate vectors in each input; additional dense samples"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/matrix3.cpp",
+        "line": 141,
+        "body_hash": "be086aaf2356c3572d2dfd23c3626692914ab49a257e6dc049a0aad28749a89d"
+      },
+      "artifact": "006/results.json",
+      "record": [
+        "results",
+        1
+      ],
+      "evidence": "exhaustive",
+      "domain": "3x3 Float32 matrix ABI, zero and signed coordinate vectors in each input; additional dense samples"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/matrix3.cpp",
+        "line": 158,
+        "body_hash": "a3a9c2c68adef83f0bf15b86dd790b04fb1ea10fce77e2a08f635c9dcff4555a"
+      },
+      "artifact": "006/results.json",
+      "record": [
+        "results",
+        2
+      ],
+      "evidence": "exhaustive",
+      "domain": "3x3 Float32 matrix ABI, zero and signed coordinate vectors in each input; additional dense samples"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/matrix3.cpp",
+        "line": 150,
+        "body_hash": "1c59bd17667e2afacd6e5916e6364ed960b40891ebf6fb9427a9b2e9f02be131"
+      },
+      "artifact": "006/results.json",
+      "record": [
+        "consumer"
+      ],
+      "evidence": "exhaustive",
+      "domain": "matrix-vector inputs from signed basis plus zero; dense integer samples"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/vector3.cpp",
+        "line": 318,
+        "body_hash": "54fc62771a66b76b1c75a048e61a25cc813fdc9733b5363cc5cfb4836d14a6a8"
+      },
+      "artifact": "007/results.json",
+      "record": [
+        "results",
+        0
+      ],
+      "evidence": "exhaustive",
+      "domain": "all pairs with components in {-1,0,1}; additional dense samples"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/vector3.cpp",
+        "line": 310,
+        "body_hash": "dc15e7e229e48492a13e1e6b920047d8c149a92609d797ff96037778075e593b"
+      },
+      "artifact": "007/results.json",
+      "record": [
+        "results",
+        1
+      ],
+      "evidence": "exhaustive",
+      "domain": "all pairs with components in {-1,0,1}; additional dense samples"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/quaternion.cpp",
+        "line": 705,
+        "body_hash": "ef81d015e6c4ba34a8f5f0a29ff9ff19e9e7d4bd6532adc30536752f3d8be97c"
+      },
+      "artifact": "007/results.json",
+      "record": [
+        "results",
+        2
+      ],
+      "evidence": "exhaustive",
+      "domain": "all pairs with components in {-1,0,1}; additional dense samples"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/quaternion.cpp",
+        "line": 731,
+        "body_hash": "33570125773f931545801f82e90858be1bb5672059374cbd1e74a6bdc859a657"
+      },
+      "artifact": "007/results.json",
+      "record": [
+        "results",
+        3
+      ],
+      "evidence": "unrecovered",
+      "domain": "bilinear hypothesis failed integer validation"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/quaternion.cpp",
+        "line": 731,
+        "body_hash": "33570125773f931545801f82e90858be1bb5672059374cbd1e74a6bdc859a657"
+      },
+      "artifact": "008/results.json",
+      "record": [],
+      "evidence": "exhaustive",
+      "domain": "quaternion and vector components in {-1,0,1}"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/quaternion.cpp",
+        "line": 731,
+        "body_hash": "33570125773f931545801f82e90858be1bb5672059374cbd1e74a6bdc859a657"
+      },
+      "artifact": "008/results.json",
+      "record": [
+        "wide_float32"
+      ],
+      "evidence": "mismatch",
+      "domain": "dense Float32 inputs in [-8,8], absolute tolerance 3e-5"
+    },
+    {
+      "source": {
+        "path": "libraries/Filter/ModeFilter.cpp",
+        "line": 34,
+        "body_hash": "5b0339c7cb3244d287e8a4cf03225f73aecdee637ae5c12903937da5bba0bd40"
+      },
+      "artifact": "009/results.json",
+      "record": [
+        "results",
+        0
+      ],
+      "evidence": "source_comparison",
+      "domain": "int16 streams from construction; size 3, return rank 0; reachable-state verification and threshold argument in README"
+    },
+    {
+      "source": {
+        "path": "libraries/Filter/ModeFilter.cpp",
+        "line": 34,
+        "body_hash": "5b0339c7cb3244d287e8a4cf03225f73aecdee637ae5c12903937da5bba0bd40"
+      },
+      "artifact": "009/results.json",
+      "record": [
+        "results",
+        1
+      ],
+      "evidence": "source_comparison",
+      "domain": "int16 streams from construction; size 3, return rank 1; reachable-state verification and threshold argument in README"
+    },
+    {
+      "source": {
+        "path": "libraries/Filter/ModeFilter.cpp",
+        "line": 34,
+        "body_hash": "5b0339c7cb3244d287e8a4cf03225f73aecdee637ae5c12903937da5bba0bd40"
+      },
+      "artifact": "009/results.json",
+      "record": [
+        "results",
+        2
+      ],
+      "evidence": "source_comparison",
+      "domain": "int16 streams from construction; size 3, return rank 2; reachable-state verification and threshold argument in README"
+    },
+    {
+      "source": {
+        "path": "libraries/Filter/ModeFilter.cpp",
+        "line": 34,
+        "body_hash": "5b0339c7cb3244d287e8a4cf03225f73aecdee637ae5c12903937da5bba0bd40"
+      },
+      "artifact": "009/results.json",
+      "record": [
+        "results",
+        3
+      ],
+      "evidence": "source_comparison",
+      "domain": "int16 streams from construction; size 5, return rank 0; reachable-state verification and threshold argument in README"
+    },
+    {
+      "source": {
+        "path": "libraries/Filter/ModeFilter.cpp",
+        "line": 34,
+        "body_hash": "5b0339c7cb3244d287e8a4cf03225f73aecdee637ae5c12903937da5bba0bd40"
+      },
+      "artifact": "009/results.json",
+      "record": [
+        "results",
+        4
+      ],
+      "evidence": "source_comparison",
+      "domain": "int16 streams from construction; size 5, return rank 1; reachable-state verification and threshold argument in README"
+    },
+    {
+      "source": {
+        "path": "libraries/Filter/ModeFilter.cpp",
+        "line": 34,
+        "body_hash": "5b0339c7cb3244d287e8a4cf03225f73aecdee637ae5c12903937da5bba0bd40"
+      },
+      "artifact": "009/results.json",
+      "record": [
+        "results",
+        5
+      ],
+      "evidence": "source_comparison",
+      "domain": "int16 streams from construction; size 5, return rank 2; reachable-state verification and threshold argument in README"
+    },
+    {
+      "source": {
+        "path": "libraries/Filter/ModeFilter.cpp",
+        "line": 34,
+        "body_hash": "5b0339c7cb3244d287e8a4cf03225f73aecdee637ae5c12903937da5bba0bd40"
+      },
+      "artifact": "009/results.json",
+      "record": [
+        "results",
+        6
+      ],
+      "evidence": "source_comparison",
+      "domain": "int16 streams from construction; size 5, return rank 3; reachable-state verification and threshold argument in README"
+    },
+    {
+      "source": {
+        "path": "libraries/Filter/ModeFilter.cpp",
+        "line": 34,
+        "body_hash": "5b0339c7cb3244d287e8a4cf03225f73aecdee637ae5c12903937da5bba0bd40"
+      },
+      "artifact": "009/results.json",
+      "record": [
+        "results",
+        7
+      ],
+      "evidence": "source_comparison",
+      "domain": "int16 streams from construction; size 5, return rank 4; reachable-state verification and threshold argument in README"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/AP_Math.h",
+        "line": 269,
+        "body_hash": "9a4cb9e366f40442b031fe22e8a74b0fef75a432ec04a06b450d5be8f6ab1d3c"
+      },
+      "artifact": "010/results.json",
+      "record": [
+        "results",
+        0
+      ],
+      "evidence": "source_comparison",
+      "domain": "positive uint32 input, grammar and compiler-resolved unsigned constant"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/AP_Math.h",
+        "line": 274,
+        "body_hash": "9d6630fd0782051fcfe9353e315feff792bd36e57d192b7eeb8f170dd55f08fb"
+      },
+      "artifact": "010/results.json",
+      "record": [
+        "results",
+        1
+      ],
+      "evidence": "source_comparison",
+      "domain": "positive uint32 input, grammar and compiler-resolved unsigned constant"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/AP_Math.h",
+        "line": 279,
+        "body_hash": "b466131e433e8fb9d30ea22c62e7d3db27baa75a32cdf905236a9bd5ba6da2be"
+      },
+      "artifact": "010/results.json",
+      "record": [
+        "results",
+        2
+      ],
+      "evidence": "source_comparison",
+      "domain": "positive uint32 input, grammar and compiler-resolved unsigned constant"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/AP_Math.h",
+        "line": 284,
+        "body_hash": "7e020741e62ac6d4a12bc9984ae412e9e3f8de0138f3d4481319abe008563e16"
+      },
+      "artifact": "010/results.json",
+      "record": [
+        "results",
+        3
+      ],
+      "evidence": "source_comparison",
+      "domain": "positive uint32 input, grammar and compiler-resolved unsigned constant"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/AP_Math.h",
+        "line": 289,
+        "body_hash": "cdebc8047275f92873c78a8b0fc63f1920fc1e712523b80bf95740985cc52860"
+      },
+      "artifact": "010/results.json",
+      "record": [
+        "results",
+        4
+      ],
+      "evidence": "source_comparison",
+      "domain": "positive uint32 input, grammar and compiler-resolved unsigned constant"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/AP_Math.h",
+        "line": 294,
+        "body_hash": "e785e8a3db89c172bb4850f5dadd1489b4c2f40233d8ea0359ff397d7b909644"
+      },
+      "artifact": "010/results.json",
+      "record": [
+        "results",
+        5
+      ],
+      "evidence": "source_comparison",
+      "domain": "positive uint32 input, grammar and compiler-resolved unsigned constant"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 1471,
+        "body_hash": "2114e257c858f4990cf5359bdb51168283bd04f7989faeb409a67215b21efa95"
+      },
+      "artifact": "011/results.json",
+      "record": [
+        "results",
+        0
+      ],
+      "evidence": "exhaustive",
+      "domain": "24 active limits and all positive coordinate unit matrices, other operands zero"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 1471,
+        "body_hash": "2114e257c858f4990cf5359bdb51168283bd04f7989faeb409a67215b21efa95"
+      },
+      "artifact": "011/results.json",
+      "record": [
+        "results",
+        0,
+        "max_float32_mismatched_cells"
+      ],
+      "evidence": "mismatch",
+      "domain": "Float64 fit on all-maximum finite Float32 matrix"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 1485,
+        "body_hash": "0984583ee50e303237befbbb4f9dc3d89da35a8f51cc4ceb81cff4b089fc1a7f"
+      },
+      "artifact": "011/results.json",
+      "record": [
+        "results",
+        1
+      ],
+      "evidence": "exhaustive",
+      "domain": "24 active limits and all positive coordinate unit matrices, other operands zero"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF3/AP_NavEKF3_core.cpp",
+        "line": 1871,
+        "body_hash": "bf7075a8136143f7d2c3c2052e4a85be24a9e52ae18e6e3da9099a640119889c"
+      },
+      "artifact": "011/results.json",
+      "record": [
+        "version_comparison"
+      ],
+      "evidence": "source_only",
+      "domain": "identical EKF3 braced body; no native EKF3 fitting run"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 1471,
+        "body_hash": "2114e257c858f4990cf5359bdb51168283bd04f7989faeb409a67215b21efa95"
+      },
+      "artifact": "012/results.json",
+      "record": [
+        "results",
+        0,
+        "float32_verification"
+      ],
+      "evidence": "sampled",
+      "domain": "Float32 refinement, boundary pairs and random finite-word matrices at all 24 active limits"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 1485,
+        "body_hash": "0984583ee50e303237befbbb4f9dc3d89da35a8f51cc4ceb81cff4b089fc1a7f"
+      },
+      "artifact": "012/results.json",
+      "record": [
+        "results",
+        1,
+        "float32_verification"
+      ],
+      "evidence": "sampled",
+      "domain": "Float32 refinement, boundary pairs and random finite-word matrices at all 24 active limits"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 106,
+        "body_hash": "cbaf1b715132365951899d3d56a5a19b8c2c97f44d728722b0af416c1550b5c3"
+      },
+      "artifact": "013/steps.json",
+      "record": [
+        "results",
+        0
+      ],
+      "evidence": "exhaustive",
+      "domain": "every unsigned 8-bit state and 8-bit input byte"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/crc.cpp",
+        "line": 234,
+        "body_hash": "79bc49b4074237622144ebe66b52bea344e2c5621a159225d6ebf5e04743be50"
+      },
+      "artifact": "013/steps.json",
+      "record": [
+        "results",
+        1
+      ],
+      "evidence": "exhaustive",
+      "domain": "every unsigned 16-bit state and 8-bit input byte"
+    }
+  ]
+}

@@ -471,3 +471,36 @@ result for finite operands under the tested IEEE round-to-nearest mode.
 The scope is the pinned Float32 member bodies and finite input cells;
 NaN payloads, alternate rounding modes and the full estimator are outside
 this experiment. [Verification and frozen Float32 models](checkpoints/012/results.json)
+
+### Checkpoint 013 — cumulative coverage and transfer to two byte-step functions
+
+```bash
+python benchmarks/ardupilot/step_input.py --source "$ARDUPILOT_SOURCE" --out new-step-run
+python benchmarks/ardupilot/coverage_ledger.py --inventory ap-index --catalog benchmarks/ardupilot/checkpoints/013/catalog.json --out new-ledger
+```
+
+The frozen checkpoint 005 buffer models expose a transition from an unsigned
+state and one byte to the next state. The runner tries every library entry
+with the target's result width. It selects on 64 seeded state/byte pairs
+from the compiled scalar function. Distinct labels with identical transition
+coefficients share one candidate. The selected model is then checked against
+the native function on **every** representable state and byte. The XMODEM
+and CCITT entries have identical transitions here, so the experiment
+identifies their shared behavior while leaving both labels in the result.
+[Native step results](checkpoints/013/steps.json)
+
+The cumulative catalog links each reviewed checkpoint observation to the
+pinned path, line, and definition hash. The ledger builder verifies the
+inventory revision, evidence file hashes and record locations. It emits one
+row per indexed definition, including previously unassessed definitions.
+Rows retain all linked observations. For example, the failed wide-range
+rotation test remains visible alongside successful finite-domain tests.
+A source-only comparison has its own status. The summary counts a definition
+once when multiple parameter settings, model families, or checkpoints cover it.
+The resulting totals describe indexed definitions, and their domains vary.
+They do not estimate the proportion of ArduPilot algorithms recovered.
+
+To extend the ledger, add a reviewed catalog with the same source revision
+and pass another `--catalog` argument. Record both failures and successful
+domains. A changed evidence file or unresolved source identity fails the join.
+[Evidence catalog](checkpoints/013/catalog.json) · [Counts by source area](checkpoints/013/summary.json)

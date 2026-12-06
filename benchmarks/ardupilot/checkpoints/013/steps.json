@@ -1,0 +1,49 @@
+{
+  "source": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "library_sha256": "96f8d2abcd4942469a21b761d1baf50fe005704e333b218d263a3dce4f3b0960",
+  "results": [
+    {
+      "function": "crc8_dvb_s2",
+      "bits": 8,
+      "candidates": [
+        "crc8_dvb_s2_update",
+        "crc8_dvb_update",
+        "crc8_generic",
+        "crc8_maxim",
+        "crc8_sae",
+        "crc_crc8",
+        "crc_sum8_with_carry",
+        "crc_sum_of_bytes"
+      ],
+      "selected": [
+        "crc8_dvb_s2_update"
+      ],
+      "distinct_transitions": 1,
+      "calls": 65536,
+      "failures": 0,
+      "status": "exhaustive_agreement"
+    },
+    {
+      "function": "crc_xmodem_update",
+      "bits": 16,
+      "candidates": [
+        "calc_crc_modbus",
+        "crc16_ccitt",
+        "crc16_ccitt_GDL90",
+        "crc16_ccitt_r",
+        "crc_crc16_ibm",
+        "crc_fletcher16",
+        "crc_sum_of_bytes_16",
+        "crc_xmodem"
+      ],
+      "selected": [
+        "crc16_ccitt",
+        "crc_xmodem"
+      ],
+      "distinct_transitions": 1,
+      "calls": 16777216,
+      "failures": 0,
+      "status": "exhaustive_agreement"
+    }
+  ]
+}
