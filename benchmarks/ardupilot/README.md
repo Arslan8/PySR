@@ -239,3 +239,42 @@ python benchmarks/ardupilot/matrix_input.py --source "$ARDUPILOT_SOURCE" --out n
 ```
 
 [Search counts, models and verification results](checkpoints/006/results.json)
+
+### Checkpoint 007 — learned vector calls inside quaternion multiplication
+
+```bash
+python benchmarks/ardupilot/bilinear_input.py --source "$ARDUPILOT_SOURCE" --out new-bilinear-run
+```
+
+The runner compiles upstream `vector3.cpp` and `quaternion.cpp` and repeatedly
+calls the native overloads. The fitter gets the callable, two input lengths,
+and any previously selected operators. Its prior is a fixed-size bilinear map:
+each output component is a weighted sum of products of one left and one right
+component. Probing all pairs of unit vectors measures every coefficient.
+The fitter searches for exact signed copies of previous operators on
+contiguous input and output slices, trying larger bodies first. It checks
+the resulting executable equation on 16 separately generated dense integer
+pairs. Every accepted model is serialized and restored. Subsequent fitting
+can use its body and its dependencies. The run log uses upstream function
+labels for readability; these labels are unavailable to the fitter.
+
+The first two callables yielded 3D dot and cross products. The third,
+quaternion multiplication, used both definitions. Writing the operands as
+(s,u) and (t,v), where s and t are first components, its scalar output is
+s t − dot(u,v) and its three remaining outputs are s v + t u + cross(u,v).
+The executable model contains seven residual scalar products and two learned
+calls. Its fully expanded expression contains sixteen scalar products.
+
+Independent verification exhaustively crossed all inputs with components
+in {-1,0,1}, including non-unit quaternions. The two vector operations
+each matched exactly on 729 pairs and quaternion multiplication matched on
+6,561 pairs. Each also passed 512 dense Float32 input pairs in [-8,8] at
+absolute tolerance 3e-5. Native Float32 operations and the learned Float64
+evaluator can round differently. These checks establish the reported
+finite-domain equivalence and sampled floating-point errors.
+
+The fourth target, quaternion–vector rotation, failed validation. Its
+output includes terms quadratic in the quaternion components. The bilinear
+prior cannot represent the general rotation overload. This checkpoint uses
+source to bind the real functions and a standalone deterministic learner
+for the bilinear search. [Per-function results and frozen models](checkpoints/007/results.json)

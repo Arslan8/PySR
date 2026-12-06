@@ -1,0 +1,267 @@
+{
+  "source": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "results": [
+    {
+      "function": "vector_dot",
+      "status": "agreement",
+      "model": {
+        "shape": [
+          1,
+          3,
+          3
+        ],
+        "terms": [
+          [
+            0,
+            0,
+            0,
+            1.0
+          ],
+          [
+            0,
+            1,
+            1,
+            1.0
+          ],
+          [
+            0,
+            2,
+            2,
+            1.0
+          ]
+        ],
+        "calls": []
+      },
+      "dependencies": [],
+      "domain_calls": 729,
+      "failures": 0,
+      "dense_calls": 512,
+      "dense_max_error": 7.067692422424443e-06,
+      "dense_tolerance": 3e-05
+    },
+    {
+      "function": "vector_cross",
+      "status": "agreement",
+      "model": {
+        "shape": [
+          3,
+          3,
+          3
+        ],
+        "terms": [
+          [
+            2,
+            0,
+            1,
+            1.0
+          ],
+          [
+            1,
+            0,
+            2,
+            -1.0
+          ],
+          [
+            2,
+            1,
+            0,
+            -1.0
+          ],
+          [
+            0,
+            1,
+            2,
+            1.0
+          ],
+          [
+            1,
+            2,
+            0,
+            1.0
+          ],
+          [
+            0,
+            2,
+            1,
+            -1.0
+          ]
+        ],
+        "calls": []
+      },
+      "dependencies": [],
+      "domain_calls": 729,
+      "failures": 0,
+      "dense_calls": 512,
+      "dense_max_error": 6.413777327907155e-06,
+      "dense_tolerance": 3e-05
+    },
+    {
+      "function": "quaternion_product",
+      "status": "agreement",
+      "model": {
+        "shape": [
+          4,
+          4,
+          4
+        ],
+        "terms": [
+          [
+            0,
+            0,
+            0,
+            1.0
+          ],
+          [
+            1,
+            0,
+            1,
+            1.0
+          ],
+          [
+            2,
+            0,
+            2,
+            1.0
+          ],
+          [
+            3,
+            0,
+            3,
+            1.0
+          ],
+          [
+            1,
+            1,
+            0,
+            1.0
+          ],
+          [
+            2,
+            2,
+            0,
+            1.0
+          ],
+          [
+            3,
+            3,
+            0,
+            1.0
+          ]
+        ],
+        "calls": [
+          [
+            1,
+            1,
+            1,
+            1,
+            {
+              "shape": [
+                3,
+                3,
+                3
+              ],
+              "terms": [
+                [
+                  2,
+                  0,
+                  1,
+                  1.0
+                ],
+                [
+                  1,
+                  0,
+                  2,
+                  -1.0
+                ],
+                [
+                  2,
+                  1,
+                  0,
+                  -1.0
+                ],
+                [
+                  0,
+                  1,
+                  2,
+                  1.0
+                ],
+                [
+                  1,
+                  2,
+                  0,
+                  1.0
+                ],
+                [
+                  0,
+                  2,
+                  1,
+                  -1.0
+                ]
+              ],
+              "calls": []
+            }
+          ],
+          [
+            0,
+            1,
+            1,
+            -1,
+            {
+              "shape": [
+                1,
+                3,
+                3
+              ],
+              "terms": [
+                [
+                  0,
+                  0,
+                  0,
+                  1.0
+                ],
+                [
+                  0,
+                  1,
+                  1,
+                  1.0
+                ],
+                [
+                  0,
+                  2,
+                  2,
+                  1.0
+                ]
+              ],
+              "calls": []
+            }
+          ]
+        ]
+      },
+      "dependencies": [
+        {
+          "operator": "vector_cross",
+          "output_start": 1,
+          "left_start": 1,
+          "right_start": 1,
+          "sign": 1
+        },
+        {
+          "operator": "vector_dot",
+          "output_start": 0,
+          "left_start": 1,
+          "right_start": 1,
+          "sign": -1
+        }
+      ],
+      "domain_calls": 6561,
+      "failures": 0,
+      "dense_calls": 512,
+      "dense_max_error": 8.934540346672293e-06,
+      "dense_tolerance": 3e-05
+    },
+    {
+      "function": "quaternion_rotate",
+      "status": "unrecovered"
+    }
+  ]
+}

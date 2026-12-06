@@ -7,7 +7,7 @@ from pathlib import Path
 from run import SOURCE_REV, git
 
 
-def compile_library(source, out, implementation, wrapper):
+def compile_library(source, out, implementation, wrapper, *, extra_flags=()):
     if git(source, "rev-parse", "HEAD") != SOURCE_REV or git(
         source, "status", "--porcelain", "--", "libraries"
     ):
@@ -26,6 +26,7 @@ def compile_library(source, out, implementation, wrapper):
         "-DCONFIG_HAL_BOARD=3",
         "-DCONFIG_HAL_BOARD_SUBTYPE=-1",
         f"-I{paths}",
+        *extra_flags,
     ]
     obj = out / "implementation.o"
     subprocess.run(
