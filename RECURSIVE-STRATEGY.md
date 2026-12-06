@@ -86,13 +86,17 @@ describes a frozen definition and has no effect on evaluation.
 
 ## Current experimental decision
 
-Use a native callable as an external test oracle. In the compass experiment,
-the evaluator exposes a tilt-corrected field and declination. Search finds
-the heading equation from those numbers. A separate trial uses an earlier
-quaternion product to update stored attitudes. Report these as two different
-results: discovering an equation and selecting how to reuse a function.
-Neither establishes that recursion improved heading estimation. To test the
-next boundary, feed each trajectory timestamped arrivals and let it choose
-its own delayed observation before evaluating the downstream reset.
+Move the start of the native comparison one initialization boundary earlier
+at a time. Checkpoint 061 reached GPS aiding from independently initialized
+covariances, with supplied level attitude, output history and warmed readers.
+The next experiment starts at repeated accelerometer and IMU calls. Source
+inspection belongs in the external evaluator. Report every supplied state,
+derived feature and optional hint alongside the numeric search inputs.
+
+Track behavioral agreement and operator invention separately. The recursive
+selector at checkpoint 061 matched all 192 held-out decisions and selected
+zero learned calls. Publish the primitive and recursive startup equations
+and trace any selected learned call to its registration and later search.
+[Checkpoint 061 evidence](benchmarks/ardupilot/checkpoints/061/README.md)
 
 [Implementation and API](docs/src/recursive-discovery.md) · [Current EKF2 evidence and next 24 hours](benchmarks/ardupilot/EKF2-NEXT-DAY.md)

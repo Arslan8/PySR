@@ -1,6 +1,24 @@
 # ArduPilot EKF2 — next 24 hours of work
 
-## Next working day from checkpoint 057
+## Next working day from checkpoint 061
+
+The ledger records sampled agreement for **43 of 222 indexed EKF2 member
+definitions (19.37%)** on their stated domains. Three ground episodes
+matched within 1e-9 across 45,152 frames with supplied level attitude,
+output history and warmed readers. [Checkpoint report](checkpoints/061/README.md)
+
+The next day's deliverable is a reproducible verdict on startup from numeric
+accelerometer and IMU inputs through the first buffer-ready call. The time
+windows are engineering estimates.
+
+| Hours | Work | Evidence to publish |
+|---|---|---|
+| 0–5 | Bind the pinned native bootstrap and output-history reset. Drive fresh episodes with randomized readings. | Record initialized attitude, history and first ready call. Exercise nonlevel input, the acceleration cutoff and gaps in IMU emissions. Identify each supplied subcall result. |
+| 5–12 | Train primitive and recursive searches on identical numeric observations and total iteration budgets. Select on separate episodes. | Freeze both models. Publish equations, used definitions, proposal history, times, seeds and derived features. |
+| 12–20 | Test unseen sequences with independent native and fitted states. If startup passes, start navigation from each trajectory's own result. | Compare readiness and GPS transition frames exactly. Report peak errors against the existing 1e-9 rollout tolerance. Include a control advancing the buffer on every input and disclose any remaining prewarmed state. |
+| 20–24 | Replay in a clean process and publish on this branch. | Record commands, source revision, splits and coverage delta. If startup diverges, publish the first failing prefix and identify where the coupled trial stopped. |
+
+## Historical plan from checkpoint 057
 
 The published ledger has sampled behavioral agreement for **31 of 222
 indexed EKF2 definitions (13.96%)** on their recorded domains.
