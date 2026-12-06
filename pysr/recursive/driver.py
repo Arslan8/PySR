@@ -86,6 +86,7 @@ class RecursivePySRRegressor:
         archive_size=40,
         max_proposals=4,
         conditional_seed_pool=0,
+        conditional_branch_trials=0,
         conditional_seed_mutations=True,
         max_expanded_size=256,
         maxsize=24,
@@ -107,6 +108,7 @@ class RecursivePySRRegressor:
             "archive_size": archive_size,
             "max_proposals": max_proposals,
             "conditional_seed_pool": conditional_seed_pool,
+            "conditional_branch_trials": conditional_branch_trials,
             "conditional_seed_mutations": conditional_seed_mutations,
             "max_expanded_size": max_expanded_size,
             "maxsize": maxsize,
@@ -136,6 +138,8 @@ class RecursivePySRRegressor:
             < 1
             or type(conditional_seed_pool) is not int
             or conditional_seed_pool < 0
+            or type(conditional_branch_trials) is not int
+            or conditional_branch_trials < 0
             or type(conditional_seed_mutations) is not bool
             or max_learned_operators < 0
             or maxsize < 7

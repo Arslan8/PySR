@@ -206,3 +206,50 @@ workload-specific formula seed or a checkpoint from another fit.
 [Equations and measurements](checkpoints/022) include failed runs.
 The audit records backend evaluations, seed-search costs, description
 lengths and the rounds in which a proposed winner returned from search.
+
+## Checkpoint 023
+
+`conditional_branch_trials` lets a later search round build larger branch
+expressions using the configured primitives and fragments of prior models.
+Each candidate is scored against the training observations on the relevant
+side of each predicate. None of the expressions below were supplied as guesses.
+
+```bash
+python benchmarks/synthetic/conditional_transfer.py quadratic-run --branch-trials 768
+python benchmarks/synthetic/switching_history.py feedback-run
+python benchmarks/synthetic/conditional_audit.py quadratic-run
+python benchmarks/synthetic/conditional_audit.py feedback-run
+```
+
+| Target | Earlier conditional seeder | With branch trials |
+|---|---:|---:|
+| Return a difference or quadratic based on the sign of a product | 1/3 seeds exact | 3/3 seeds exact |
+| Switch between a product and a difference based on previous output | 2/3 seeds exact | 3/3 seeds exact |
+
+The first row compares seeds 3–5 against checkpoint 022 on identical
+queries and 512 held-out calls per fit. Every winning equation in the
+new arm returned from PySR in round two. The second row compares
+seeds 6–8 with matched resettable calls. The evaluator's update was
+`y[t] = b*(a+b) if y[t-1] > a else b-a`, initialized with zero.
+The learner received two inputs and one scalar return on each call.
+Each frozen model rolled forward independently over six continuous-input
+and six discrete-input episodes of 96 steps. “Exact” in the table means
+zero maximum absolute error on every held-out output. Each fit had 24
+PySR iterations. Branch refinement added up to 768 candidate evaluations
+per subsequent round. The measured total seeding time across rounds for
+the new arm was 0.060–0.123 seconds per fit.
+
+The evaluator also checked numerical equivalence for **every finite input
+sequence from reset** on a specified discrete domain. Each of the two
+arguments ranges over {-1, -0.5, 0, 0.5, 1}. The evaluator knows from
+the reference source and the saved model layout that the entire state
+of each system is its previous output. Starting at zero, it checks all
+25 next input pairs at each reachable pair of states, tracking the two
+outputs by float64 bit pattern. All three refined models matched on all
+325 transitions from the 13 reachable pairs. Before refinement, seed 8
+failed on the first call with inputs (-1, -1), returning 1.3655992096
+where the reference returned 2. This exhaustive check depends on the
+known state contract and the finite alphabet. The continuous-input
+result comes from sampled episodes.
+
+[Per-model equations, costs and finite-domain verdicts](checkpoints/023)

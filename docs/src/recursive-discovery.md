@@ -144,8 +144,17 @@ training error plus the model-and-library penalty enter the next round as
 guesses. A guess enters the archive only if the backend returns it and it
 passes normal complete-model selection. The round log records source model
 IDs, fragment and partition counts, training errors and elapsed time.
-This costs additional work between rounds, with at most quadratic scoring
-work in the fragment limit for each sampled row.
+The optional `conditional_branch_trials` budget allows larger candidate
+branches. Each trial applies a configured unary primitive to a non-leaf
+fragment, or a binary primitive to that fragment and an archived feature
+in either argument order. Each new branch can compete on both sides of
+every candidate test. The original best branch pair for each test also
+competes under the complete expression's size and complexity limits.
+The default of zero keeps the original fragment vocabulary. With a
+fragment pool of size P and up to B extra branch evaluations, scoring
+requires at most O(P × (P + B)) comparisons per sampled training row.
+The round log records B's actual consumption separately from backend
+search evaluations.
 
 A proposal must save expression tokens at a call site. Its ranking uses estimated savings times support, less the definition charge, followed by support, best source loss and a capped count of different source expressions. Up to `max_proposals` ranked proposals enter the history per round. One exploration slot can admit the highest eligible proposal even with negative estimated net savings. This gives a new grammar one trial before the operator has paid for itself. Both strict compression screening and bounded exploration can miss abstractions that become valuable only later.
 

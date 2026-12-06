@@ -1,0 +1,68 @@
+[
+  {
+    "seed": 6,
+    "branch_trials": 0,
+    "equation": "x2 = previous y (zero before reset)\ny = where_positive(x2 - x0, x1 * (x0 + x1), x1 - x0)",
+    "fit_seconds": 31.4538135828916,
+    "iterations": 24,
+    "test_steps": 1152,
+    "random_max_error": 0.0,
+    "grid_max_error": 0.0,
+    "mse": 0.0
+  },
+  {
+    "seed": 6,
+    "branch_trials": 768,
+    "equation": "x2 = previous y (zero before reset)\ny = where_positive(x2 - x0, (x1 + x0) * x1, x1 - x0)",
+    "fit_seconds": 7.730093518970534,
+    "iterations": 24,
+    "test_steps": 1152,
+    "random_max_error": 0.0,
+    "grid_max_error": 0.0,
+    "mse": 0.0
+  },
+  {
+    "seed": 7,
+    "branch_trials": 0,
+    "equation": "x2 = previous y (zero before reset)\ny = where_positive(x2 - x0, (x1 - (x1 - x1 - x0)) * x1, x1 - x0)",
+    "fit_seconds": 9.836134321987629,
+    "iterations": 24,
+    "test_steps": 1152,
+    "random_max_error": 0.0,
+    "grid_max_error": 0.0,
+    "mse": 0.0
+  },
+  {
+    "seed": 7,
+    "branch_trials": 768,
+    "equation": "x2 = previous y (zero before reset)\ny = where_positive(x2 - x0, (x1 + x0) * x1, x1 - x0)",
+    "fit_seconds": 8.238486879970878,
+    "iterations": 24,
+    "test_steps": 1152,
+    "random_max_error": 0.0,
+    "grid_max_error": 0.0,
+    "mse": 0.0
+  },
+  {
+    "seed": 8,
+    "branch_trials": 0,
+    "equation": "x2 = previous y (zero before reset)\nf1(a0) = a0 - 0.3655992095562361\ny = where_positive(x2 - x0, f1(x1) * x1, x1 - x0)",
+    "fit_seconds": 9.500539486994967,
+    "iterations": 24,
+    "test_steps": 1152,
+    "random_max_error": 2.7972014132994696,
+    "grid_max_error": 2.365599209556236,
+    "mse": 0.11048065882211303
+  },
+  {
+    "seed": 8,
+    "branch_trials": 768,
+    "equation": "x2 = previous y (zero before reset)\ny = where_positive(x2 - x0, (x0 + x1) * x1, x1 - x0)",
+    "fit_seconds": 7.55578707694076,
+    "iterations": 24,
+    "test_steps": 1152,
+    "random_max_error": 0.0,
+    "grid_max_error": 0.0,
+    "mse": 0.0
+  }
+]

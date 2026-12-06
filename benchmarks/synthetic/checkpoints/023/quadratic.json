@@ -1,0 +1,104 @@
+[
+  {
+    "seed": 3,
+    "pool": 0,
+    "conditional_branch_trials": 0,
+    "indices": [
+      2,
+      1,
+      0
+    ],
+    "equation": "y = where_positive(where_positive(x1, x0, x2 * x0), where_positive(x2, x1 * x2, where_positive(x1, x1, x2 - x0)), x1 - x0)",
+    "fit_seconds": 33.10113107901998,
+    "iterations": 24,
+    "test_calls": 512,
+    "mse": 0.1613340791313992,
+    "boundary_max_error": 1.552952048253987,
+    "max_absolute_error": 1.552952048253987
+  },
+  {
+    "seed": 3,
+    "pool": 96,
+    "conditional_branch_trials": 768,
+    "indices": [
+      2,
+      1,
+      0
+    ],
+    "equation": "y = where_positive(x2 * x1, x2 - x0, x0 * x0 + x1)",
+    "fit_seconds": 8.979922526981682,
+    "iterations": 24,
+    "test_calls": 512,
+    "mse": 0.0,
+    "boundary_max_error": 0.0,
+    "max_absolute_error": 0.0
+  },
+  {
+    "seed": 4,
+    "pool": 0,
+    "conditional_branch_trials": 0,
+    "indices": [
+      0,
+      1,
+      2
+    ],
+    "equation": "f1(a0) = where_positive(0.24567376250046016, a0, 0.18329845649894247)\ny = where_positive(x0 * x1, where_positive(x1, x0 * x0, x0) - f1(x2), x1 - f1(-0.3486651281403602))",
+    "fit_seconds": 9.273524997988716,
+    "iterations": 24,
+    "test_calls": 512,
+    "mse": 0.055927597688144294,
+    "boundary_max_error": 0.6266563059393887,
+    "max_absolute_error": 0.6493242202189382
+  },
+  {
+    "seed": 4,
+    "pool": 96,
+    "conditional_branch_trials": 768,
+    "indices": [
+      0,
+      1,
+      2
+    ],
+    "equation": "y = where_positive(x1 * x0, x0 - x2, x2 * x2 + x1)",
+    "fit_seconds": 6.225074426038191,
+    "iterations": 24,
+    "test_calls": 512,
+    "mse": 0.0,
+    "boundary_max_error": 0.0,
+    "max_absolute_error": 0.0
+  },
+  {
+    "seed": 5,
+    "pool": 0,
+    "conditional_branch_trials": 0,
+    "indices": [
+      1,
+      2,
+      0
+    ],
+    "equation": "y = x2 - x0 * where_positive(x0, (x1 + x1) * x2, 0.7788552277024323)",
+    "fit_seconds": 9.188131758011878,
+    "iterations": 24,
+    "test_calls": 512,
+    "mse": 0.15497556864120213,
+    "boundary_max_error": 1.3783529031705204,
+    "max_absolute_error": 1.4768003896648074
+  },
+  {
+    "seed": 5,
+    "pool": 96,
+    "conditional_branch_trials": 768,
+    "indices": [
+      1,
+      2,
+      0
+    ],
+    "equation": "y = where_positive(x2 * x1, x1 - x0, x0 * x0 + x2)",
+    "fit_seconds": 7.307700370904058,
+    "iterations": 24,
+    "test_calls": 512,
+    "mse": 0.0,
+    "boundary_max_error": 0.0,
+    "max_absolute_error": 0.0
+  }
+]

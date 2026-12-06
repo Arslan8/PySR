@@ -1,0 +1,44 @@
+{
+  "6-0": {
+    "status": "equivalent",
+    "reachable_pairs": 13,
+    "input_pairs": 25,
+    "transitions_checked": 325
+  },
+  "6-768": {
+    "status": "equivalent",
+    "reachable_pairs": 13,
+    "input_pairs": 25,
+    "transitions_checked": 325
+  },
+  "7-0": {
+    "status": "equivalent",
+    "reachable_pairs": 13,
+    "input_pairs": 25,
+    "transitions_checked": 325
+  },
+  "7-768": {
+    "status": "equivalent",
+    "reachable_pairs": 13,
+    "input_pairs": 25,
+    "transitions_checked": 325
+  },
+  "8-0": {
+    "status": "counterexample",
+    "inputs": [
+      [
+        -1.0,
+        -1.0
+      ]
+    ],
+    "reference": 2.0,
+    "prediction": 1.3655992095562361,
+    "transitions_checked": 1
+  },
+  "8-768": {
+    "status": "equivalent",
+    "reachable_pairs": 13,
+    "input_pairs": 25,
+    "transitions_checked": 325
+  }
+}

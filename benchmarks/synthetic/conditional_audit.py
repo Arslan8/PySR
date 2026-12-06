@@ -28,6 +28,7 @@ def audit(directory):
                 "backend_evaluations": sum(e["evaluations"] for e in history),
                 "seeder_seconds": sum(s["seconds"] for s in sections),
                 "fragment_evaluations": sum(s["fragments_evaluated"] for s in sections),
+                "branch_trials": sum(s.get("branch_trials", 0) for s in sections),
                 "partitions_scored": sum(s["partitions_evaluated"] for s in sections),
                 "proposals": sum(len(s["proposals"]) for s in sections),
                 "selected_id": winner["id"],

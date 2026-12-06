@@ -19,7 +19,7 @@ def make_step(indices):
     return step
 
 
-def evaluate(out):
+def evaluate(out, branch_trials=0):
     out.mkdir(parents=True, exist_ok=False)
     results = []
     for seed in (3, 4, 5):
@@ -30,6 +30,7 @@ def evaluate(out):
             estimator = RecursivePySRRegressor(
                 base_operators={2: ["+", "-", "*"], 3: ["where_positive"]},
                 conditional_seed_pool=pool,
+                conditional_branch_trials=branch_trials if pool else 0,
                 rounds=3,
                 total_search_budget=24,
                 random_state=seed,
@@ -57,6 +58,7 @@ def evaluate(out):
                 {
                     "seed": seed,
                     "pool": pool,
+                    "conditional_branch_trials": branch_trials if pool else 0,
                     "indices": indices.tolist(),
                     "equation": frozen.format_model(),
                     "fit_seconds": elapsed,
@@ -75,4 +77,6 @@ def evaluate(out):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("output", type=Path)
-    evaluate(p.parse_args().output)
+    p.add_argument("--branch-trials", type=int, default=0)
+    args = p.parse_args()
+    evaluate(args.output, args.branch_trials)

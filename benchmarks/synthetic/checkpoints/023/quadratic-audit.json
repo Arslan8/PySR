@@ -1,0 +1,101 @@
+[
+  {
+    "run": "3-0",
+    "backend_evaluations": 29534.0,
+    "seeder_seconds": 0,
+    "fragment_evaluations": 0,
+    "branch_trials": 0,
+    "partitions_scored": 0,
+    "proposals": 0,
+    "selected_id": "5aea5ad7c772515f8e823946b92ceb305cd82e6a078fa5f274d05e0c158ec02d",
+    "selected_origin": "front",
+    "selected_first_return_round": 2,
+    "selected_proposed_and_returned_rounds": [],
+    "description_length": 21,
+    "expanded_size": 21
+  },
+  {
+    "run": "3-96",
+    "backend_evaluations": 29549.0,
+    "seeder_seconds": 0.07048882194794714,
+    "fragment_evaluations": 192,
+    "branch_trials": 1536,
+    "partitions_scored": 141,
+    "proposals": 8,
+    "selected_id": "549677e2bdc1b3749a3b995ddfc4cfa21edbf2dfdee45b5cbeb7041b9550fb9b",
+    "selected_origin": "front",
+    "selected_first_return_round": 1,
+    "selected_proposed_and_returned_rounds": [
+      1,
+      2
+    ],
+    "description_length": 12,
+    "expanded_size": 12
+  },
+  {
+    "run": "4-0",
+    "backend_evaluations": 30831.0,
+    "seeder_seconds": 0,
+    "fragment_evaluations": 0,
+    "branch_trials": 0,
+    "partitions_scored": 0,
+    "proposals": 0,
+    "selected_id": "3bb9c1a80c1dc0550964bc199fe18f2b1e167c7cfe40a5720844ad2ed393b128",
+    "selected_origin": "front",
+    "selected_first_return_round": 2,
+    "selected_proposed_and_returned_rounds": [],
+    "description_length": 29,
+    "expanded_size": 21
+  },
+  {
+    "run": "4-96",
+    "backend_evaluations": 30434.0,
+    "seeder_seconds": 0.061280946014449,
+    "fragment_evaluations": 192,
+    "branch_trials": 1536,
+    "partitions_scored": 112,
+    "proposals": 8,
+    "selected_id": "83b885c096cb70ff310a95687e325f8d294a26c01758c6a6d837f93c168d0477",
+    "selected_origin": "front",
+    "selected_first_return_round": 1,
+    "selected_proposed_and_returned_rounds": [
+      1,
+      2
+    ],
+    "description_length": 12,
+    "expanded_size": 12
+  },
+  {
+    "run": "5-0",
+    "backend_evaluations": 31920.0,
+    "seeder_seconds": 0,
+    "fragment_evaluations": 0,
+    "branch_trials": 0,
+    "partitions_scored": 0,
+    "proposals": 0,
+    "selected_id": "f09492539e86830664026bce163dcf8e483ccc6cb7c3d203f76e91f7fc44542b",
+    "selected_origin": "front",
+    "selected_first_return_round": 2,
+    "selected_proposed_and_returned_rounds": [],
+    "description_length": 14,
+    "expanded_size": 12
+  },
+  {
+    "run": "5-96",
+    "backend_evaluations": 30251.0,
+    "seeder_seconds": 0.05970401898957789,
+    "fragment_evaluations": 192,
+    "branch_trials": 1536,
+    "partitions_scored": 118,
+    "proposals": 8,
+    "selected_id": "25a59c17a2f7ebce687cd8a5e2a7bb04810ef110fa6be8da85165fadc8e10d97",
+    "selected_origin": "front",
+    "selected_first_return_round": 1,
+    "selected_proposed_and_returned_rounds": [
+      1,
+      2
+    ],
+    "description_length": 12,
+    "expanded_size": 12
+  }
+]

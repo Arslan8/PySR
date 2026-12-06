@@ -412,3 +412,39 @@ def test_conditional_seed_requires_backend_return_to_enter_archive(monkeypatch):
         estimator.discovery_history_[1]["conditional_seeding"]["proposals"][0]["id"]
         == target.key
     )
+
+
+def test_conditional_branch_refinement_uses_configured_budget_and_grammar():
+    from pysr.recursive.conditional_seeds import conditional_seeds
+
+    X = np.random.default_rng(37).uniform(-1, 1, (170, 3))
+    x, y, z = (var(i) for i in range(3))
+    tree = call(
+        "where_positive",
+        call("*", x, y),
+        call("-", x, z),
+        call("+", call("*", z, z), y),
+    )
+    archive = [{"id": n.key, "tree": n} for n in (x, y, z)]
+    cfg = RecursivePySRRegressor(
+        base_operators={2: ["+", "-", "*"], 3: ["where_positive"]},
+        conditional_seed_pool=96,
+    ).config
+    target = evaluate(tree, X, {})
+
+    def run(**overrides):
+        return conditional_seeds(archive, X, target, [], {}, dict(cfg, **overrides), 0)
+
+    seeds, initial = run()
+    assert all(np.any(evaluate(t, X, {}) != target) for t in seeds)
+    assert not initial["branch_trials"]
+    _, limited = run(conditional_branch_trials=3)
+    assert limited["branch_trials"] == 3
+    seeds, stats = run(conditional_branch_trials=768)
+    np.testing.assert_array_equal(evaluate(seeds[0], X, {}), target)
+    assert initial["partitions_evaluated"] == stats["partitions_evaluated"]
+    assert 3 < stats["branch_trials"] <= 768
+    trial = stats["proposals"][0]["fragments"][2]
+    assert trial["kind"] == "branch_trial" and set(trial["sources"]) == {y.key, z.key}
+    compact, _ = run(conditional_branch_trials=768, max_expanded_size=9)
+    assert all(size(t, {}) <= 9 for t in compact)
