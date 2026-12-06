@@ -1,18 +1,20 @@
-// Height and quality projection of a prealigned receiver at its origin latitude/longitude.
+// Prealigned single-receiver data at an established geographic origin.
 #include <AP_Math/AP_Math.h>
 #include <AP_NavEKF/EKF_Buffer.h>
 #include <cstdio>
+#include <AP_Common/Location.h>
+@LOCATION@
 template<typename T>
 @CLAMP@
 struct AP_DAL_GPS {
     enum { GPS_OK_FIX_3D=3 };
     uint32_t stamp; int fix, sats; bool vv, has_s, has_h, has_v;
-    float lag, s, h, v; struct { int32_t alt; } loc;
+    float lag, s, h, v; Location loc{}; Vector3f vel{};
     uint8_t primary_sensor() const { return 0; }
     uint32_t last_message_time_ms(uint8_t) const { return stamp; }
     int status() const { return fix; }
     bool get_lag(float &x) const { x=lag; return true; }
-    Vector3f velocity() const { return {}; }
+    Vector3f velocity() const { return vel; }
     bool speed_accuracy(float &x) const { x=s; return has_s; }
     bool horizontal_accuracy(float &x) const { x=h; return has_h; }
     bool vertical_accuracy(float &x) const { x=v; return has_v; }
@@ -35,25 +37,28 @@ struct NavEKF2_core {
     ftype velTestRatio{},posTestRatio{}; double ekfGpsRefHgt{20.25};
     uint32_t lastTimeGpsReceived_ms{},imuSampleTime_ms{},lastGpsCheckTime_ms{},lastInnovFailTime_ms{},lastInnovPassTime_ms{};
     uint8_t localFilterTimeStep_ms{10}; enum { AID_ABSOLUTE=1 }; int PV_AidingMode{AID_ABSOLUTE};
-    struct {int32_t alt{2000};} EKF_origin{};
+    Location EKF_origin{};
     void readGpsData();
     void calcGpsGoodForFlight();
 };
 @QUALITY@
 @READ@
 
-extern "C" bool arrivals(const double *r,unsigned n,uint32_t start,double *out) {
+extern "C" bool arrivals(const double *r,unsigned n,uint32_t start,double *out,bool spatial,bool reset) {
     // Ring allocation is reused by its init() method between serial episodes.
     static NavEKF2_core c;
-    if (!c.storedGPS.init(4)) return false;
-    c.lastTimeGpsReceived_ms=start;
-    c.gpsSpdAccuracy=c.gpsPosAccuracy=c.gpsHgtAccuracy=c.gpsNoiseScaler=0;
-    c.sAccFilterState1=c.sAccFilterState2=0;
-    c.lastGpsCheckTime_ms=c.lastInnovFailTime_ms=c.lastInnovPassTime_ms=0;
-    c.gpsAccuracyGood=c.gpsSpdAccPass=c.ekfInnovationsPass=c.gpsCheckStatus.bad_fix=c.useGpsVertVel=false;
-    c.gpsNotAvailable=true; c.gpsDataNew={};
-    NavEKF2_core::Packet delayed{};
-    for(unsigned i=0;i<n;++i,r+=21,out+=20) {
+    static NavEKF2_core::Packet delayed{};
+    if (reset) {
+        if (!c.storedGPS.init(4)) return false;
+        c.lastTimeGpsReceived_ms=start;
+        c.gpsSpdAccuracy=c.gpsPosAccuracy=c.gpsHgtAccuracy=c.gpsNoiseScaler=0;
+        c.sAccFilterState1=c.sAccFilterState2=0;
+        c.lastGpsCheckTime_ms=c.lastInnovFailTime_ms=c.lastInnovPassTime_ms=0;
+        c.gpsAccuracyGood=c.gpsSpdAccPass=c.ekfInnovationsPass=c.gpsCheckStatus.bad_fix=c.useGpsVertVel=false;
+        c.gpsNotAvailable=true; c.gpsDataNew={};
+        delayed={};
+    }
+    for(unsigned i=0;i<n;++i,r+=(spatial?28:21),out+=(spatial?25:20)) {
         auto &g=c.dal.receiver;
         c.imuSampleTime_ms=uint32_t(r[0]); c.imuDataDelayed.time_ms=uint32_t(r[1]);
         g.stamp=uint32_t(r[2]); g.fix=int(r[3]); g.lag=float(r[4]); g.loc.alt=int32_t(r[5]);
@@ -62,6 +67,11 @@ extern "C" bool arrivals(const double *r,unsigned n,uint32_t start,double *out) 
         g.has_h=r[12]; g.h=float(r[13]); g.has_v=r[14]; g.v=float(r[15]);
         c.params._gpsHorizVelNoise=float(r[16]); c.params._gpsHorizPosNoise=float(r[17]);
         c.velTestRatio=r[18]; c.posTestRatio=r[19];
+        c.EKF_origin.alt=2000;
+        if (spatial) {
+            c.EKF_origin.lat=int32_t(r[21]); c.EKF_origin.lng=int32_t(r[22]);
+            g.loc.lat=int32_t(r[23]); g.loc.lng=int32_t(r[24]); g.vel=Vector3f(r[25],r[26],r[27]);
+        }
         c.readGpsData();
         bool ready=r[20] && c.storedGPS.recall(delayed,c.imuDataDelayed.time_ms);
         double values[]={double(c.lastTimeGpsReceived_ms),double(c.gpsCheckStatus.bad_fix),
@@ -71,6 +81,10 @@ extern "C" bool arrivals(const double *r,unsigned n,uint32_t start,double *out) 
             double(c.lastGpsCheckTime_ms),double(c.lastInnovPassTime_ms),double(c.lastInnovFailTime_ms),
             double(ready),double(delayed.time_ms),delayed.hgt};
         std::copy(values,values+20,out);
+        if (spatial) {
+            out[20]=delayed.vel.x; out[21]=delayed.vel.y; out[22]=delayed.vel.z;
+            out[23]=delayed.pos.x; out[24]=delayed.pos.y;
+        }
     }
     return true;
 }

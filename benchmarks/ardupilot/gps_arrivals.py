@@ -7,6 +7,7 @@ import json
 from collections import deque
 from pathlib import Path
 
+import gps_geometry
 import numpy as np
 from baro_arrivals import MOD
 from covariance_input import definition
@@ -21,7 +22,7 @@ EXACT = [0, 1, 2, 8, 11, 12, 13, 14, 15, 16, 17, 18]
 ATOL = 1e-9
 
 
-def oracle(source, inventory, out):
+def oracle(source, inventory, out, *, spatial=False):
     with gzip.open(inventory / "functions.jsonl.gz", "rt") as stream:
         entries = list(map(json.loads, stream))
 
@@ -37,14 +38,13 @@ def oracle(source, inventory, out):
         return "\n".join(lines[lo - gps["line"] : hi - gps["line"] + 1])
 
     # Keep the measurement/accuracy code and height conversion verbatim.
-    # The pressure/GPS height comparison uses a valid origin and fixed horizontal position.
+    # Origin establishment and prealignment checks precede this measured domain.
     read = "\n".join(
         (
             section(491, 577),
             section(582, 583),
             "const auto &gpsloc=gps.loc;",
-            section(640, 641),
-            section(643, 659),
+            section(640, 659),
         )
     )
     (clamp,) = [
@@ -62,6 +62,10 @@ def oracle(source, inventory, out):
         .replace("@CLAMP@", definition(source, clamp).decode())
         .replace("@QUALITY@", body)
         .replace("@READ@", read)
+        .replace(
+            "@LOCATION@",
+            "\n".join(gps_geometry.location_definitions(lambda sig: member(sig)[1])),
+        )
     )
     bind = compile_library(
         source,
@@ -74,14 +78,16 @@ def oracle(source, inventory, out):
         ),
     )
     arr = np.ctypeslib.ndpointer(np.float64, ndim=2, flags="C_CONTIGUOUS")
-    fn = bind("arrivals", ct.c_bool, arr, ct.c_uint, ct.c_uint32, arr)
+    fn = bind(
+        "arrivals", ct.c_bool, arr, ct.c_uint, ct.c_uint32, arr, ct.c_bool, ct.c_bool
+    )
 
-    def run(rows, start):
+    def run(rows, start, *, reset=True):
         rows = np.ascontiguousarray(rows, dtype=float)
-        if rows.ndim != 2 or rows.shape[1] != 21:
-            raise ValueError("expected 21 GPS input fields")
-        y = np.empty((len(rows), 20))
-        if not fn(rows, len(rows), start, y):
+        if rows.ndim != 2 or rows.shape[1] != (28 if spatial else 21):
+            raise ValueError("incorrect receiver input width")
+        y = np.empty((len(rows), 25 if spatial else 20))
+        if not fn(rows, len(rows), start, y, spatial, reset):
             raise MemoryError("native GPS FIFO")
         return y
 
@@ -201,13 +207,12 @@ def fit(run):
     }
 
 
-def predict(rows, start, model, accuracy_tree=None):
+def predicted_packets(rows, start, model, accuracy_tree=None, geometry_model=None):
     last = start
     bad = stamp = height = spd = pos = vert = scale = vv = lpf = peak = 0
     spass = ipass = good = check = passed = failed = 0
     fifo = deque(maxlen=4)
-    delayed = (0, 0)
-    out = []
+    delayed = (0,) * (7 if geometry_model is not None else 2)
     for r in rows:
         now, horizon, msg = map(int, r[:3])
         dt = (msg - last) % MOD
@@ -221,7 +226,13 @@ def predict(rows, start, model, accuracy_tree=None):
                     if not r[7]
                     else 0.01 * (int(r[5]) - 2000)
                 )
-                fifo.append((stamp, height))
+                packet = (stamp, height)
+                if geometry_model is not None:
+                    packet += (
+                        *r[25:28].astype(np.float32).astype(float),
+                        *gps_geometry.project_location(r[21:25], geometry_model),
+                    )
+                fifo.append(packet)
                 config = model["accuracy"]
                 alpha = min(float(F(config["rate_per_ms"]) * F(dt)), 1.0)
                 previous = np.array([spd, pos, vert])
@@ -282,7 +293,7 @@ def predict(rows, start, model, accuracy_tree=None):
             if age < 100:
                 delayed = packet
                 ready = True
-        out.append(
+        yield np.array(
             [
                 last,
                 bad,
@@ -305,7 +316,10 @@ def predict(rows, start, model, accuracy_tree=None):
                 *delayed,
             ]
         )
-    return np.array(out)
+
+
+def predict(rows, start, model, accuracy_tree=None):
+    return np.asarray(list(predicted_packets(rows, start, model, accuracy_tree)))
 
 
 def stream(rng, n, start):

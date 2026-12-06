@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "053/results.json": "cb0c25f8d043e00740da00177c738429bef0f69a3f6255cf7573911e631f1665"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_PosVelFusion.cpp",
+        "line": 314,
+        "body_hash": "e3042e25e013bbfa9b350ead8776a5030352f2c1fff92f18352f2ba766c33b6f"
+      },
+      "artifact": "053/results.json",
+      "record": [
+        "failed"
+      ],
+      "evidence": "sampled",
+      "domain": "Complete GPS antenna offset member with single receiver, variable orientation, body offsets, delayed angular increments, positive intervals, and both velocity modes. 4096 held-out calls and 31 numeric boundary probes, including a separate comparison of mixed state and covariance updates."
+    }
+  ]
+}

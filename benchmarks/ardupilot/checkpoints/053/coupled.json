@@ -1,0 +1,127 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "native_hashes": [
+    "f4bc64767c56f75e4a416700bf3f4ec3f5257f680392cf853b5a4ec099c7e90d",
+    "acfed0cf28063da264b0110d846224a2a8bb811e1cab9a4efec74d0f58d949e6",
+    "a7eaa91d991cac8ff85507d181069b4e7205f29b7fa6a33f44d55faa86f09e89",
+    "9501826d46986fb3b9b1315f5715fb025bcc8cde1920bd0ead18d2793bbe7210",
+    "f6640823f13d580d8ca0e3212b0ed420eb91e78cbe8a6a95e2fbffb302d9dc40"
+  ],
+  "seed": 5304,
+  "antenna_sha256": "e3042e25e013bbfa9b350ead8776a5030352f2c1fff92f18352f2ba766c33b6f",
+  "observation_example": {
+    "episode": 0,
+    "scheduled_update": 6,
+    "delayed_stamp": 4294967262,
+    "delayed_velocity_ne_position": [
+      0.870568037033081,
+      -1.792640209197998,
+      1.567732810974121,
+      -0.256033344194293,
+      0.014430196171786725
+    ],
+    "native_corrected_velocity_ne_down": [
+      2.9832346260527056,
+      5.520915286568128,
+      6.806157359189559,
+      0.14344677469122702,
+      0.15701258701566578,
+      2.099824433675291
+    ],
+    "fitted_corrected_velocity_ne_down": [
+      2.9832346260526736,
+      5.520915286568125,
+      6.806157359189548,
+      0.14344677469122757,
+      0.15701258701566748,
+      2.099824433675291
+    ],
+    "previous_velocity_position_innovation_ratios": [
+      0.0,
+      0.0
+    ]
+  },
+  "two_three_component_velocity_tests": [
+    101,
+    44
+  ],
+  "max_receiver_geometry_feedback_error": 5.5289106626332796e-12,
+  "nonzero_innovation_feedback_updates": 2518,
+  "gps_projection_sha256": "458cf2c4301e139e90919dafea9e09d47d6deae035fc3942f87524fee17b0196",
+  "quality_sha256": "70d957e008b32e4e1920f4244816f8b29c4434342d1a5f13e3ed1be9731c21c2",
+  "receiver_mismatches": 0,
+  "quality_good": 940,
+  "gps_recalls": 242,
+  "selection_member_sha256": "204dd3e6eb511faefc313a49dc2edabac875fbad54630e008700236f1280a217",
+  "selection_failures": 0,
+  "baro_gps_by_skip_fuse": [
+    [
+      1850,
+      288
+    ],
+    [
+      714,
+      50
+    ]
+  ],
+  "episodes": 32,
+  "frames": 8192,
+  "filter_updates": 2902,
+  "example": {
+    "episode": 0,
+    "frame": 11,
+    "now_ms": 4294967262,
+    "delayed_ms": 4294967213,
+    "native_quat_velocity_position": [
+      -0.17580961339288462,
+      -0.40555318639235804,
+      0.786457620357221,
+      0.431395415167694,
+      1.5341867173731796,
+      -1.3563367023779072,
+      2.2408894004003055,
+      0.5098760839752412,
+      0.12304457532317431,
+      1.832645713537341
+    ],
+    "fitted_quat_velocity_position": [
+      -0.17580961339288556,
+      -0.40555318639235705,
+      0.786457620357222,
+      0.43139541516769286,
+      1.5341867173731794,
+      -1.356336702377907,
+      2.240889400400307,
+      0.5098760839752411,
+      0.12304457532317434,
+      1.832645713537341
+    ]
+  },
+  "ignore_antenna_control": {
+    "frames": 1024,
+    "current_output_failures": 933,
+    "max_abs_current_output": 0.8446836758133787
+  },
+  "forced_updates": 552,
+  "group_masks": [
+    2402,
+    0,
+    128,
+    45,
+    258,
+    0,
+    58,
+    11
+  ],
+  "absolute_tolerance": 1e-09,
+  "failed_frames": 0,
+  "first_failure": null,
+  "max_abs_imu_delayed_state_current_output_observer_memory_fusion_increment_consistency": [
+    4.2674197509029455e-14,
+    1.290612061666252e-11,
+    1.6715517858756357e-12,
+    2.7640112421067897e-11,
+    1.1596057447604835e-11,
+    4.773959005888173e-15
+  ]
+}

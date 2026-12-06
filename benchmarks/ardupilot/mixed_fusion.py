@@ -23,7 +23,9 @@ def covariance_caps(caps, average):
     return adjusted
 
 
-def oracle(source, inventory, out, *, motion=False, dynamic_dt=False):
+def oracle(
+    source, inventory, out, *, motion=False, dynamic_dt=False, receiver_modes=False
+):
     if dynamic_dt and not motion:
         raise ValueError("variable period expects acceleration input")
     extension = Path(__file__).with_suffix(".cpp.in").read_text()
@@ -33,6 +35,14 @@ def oracle(source, inventory, out, *, motion=False, dynamic_dt=False):
     extension = extension.replace(
         "@PERIOD@", "    c.dtEkfAvg=noise[5];\n" if dynamic_dt else ""
     )
+    if receiver_modes:
+        extension = extension.replace(
+            "c.FuseVelPosNED();",
+            """
+    c.config._fusionModeGPS = (mode & 128) ? 1 : 0;
+    c.config._altSource = (mode & 256) ? 2 : 0;
+    c.FuseVelPosNED();""",
+        )
     bind, digest = build_member(source, inventory, out, extension)
     ptr = np.ctypeslib.ndpointer(np.float64, flags="C_CONTIGUOUS")
     step = bind("mixed", None, ptr, ptr, ptr, ptr, ct.c_uint, ptr)
@@ -138,14 +148,15 @@ class MixedCorrection:
         checks[:3] = 0.25 + (float(np.float32(0.05)) * acceleration) ** 2
         prior = p.diagonal()[idx] + checks
         bad = bool(mode & 16)
-        if mode & 1 and mode & 8:
+        if mode & 1 and mode & 8 and not mode & 256:
             bad = bool(
                 innovation[2] * innovation[5] > 0
                 and all(innovation[i] ** 2 > 9 * prior[i] for i in (2, 5))
             )
         d[18] = bad
         active = np.zeros(6, dtype=bool)
-        for group, indices in enumerate(([0, 1, 2], [3, 4], [5])):
+        velocity_gate = [0, 1] if mode & 128 else [0, 1, 2]
+        for group, indices in enumerate((velocity_gate, [3, 4], [5])):
             if mode & (1 << group):
                 d[6 + np.array(indices)] = prior[indices]
                 if group:
@@ -157,7 +168,7 @@ class MixedCorrection:
                 if bad or ratio < 1:
                     active[indices] = True
                     d[15 + group] = 1
-        active[2] &= bool(mode & 8)
+        active[2] = bool(active[0] and mode & 8)
         variances[:5] *= scale**2
         for i in wiring["order"]:
             if active[i]:

@@ -159,3 +159,10 @@ brings sampled coverage to 15/222. The GPS reader still assumes an established
 origin. The next integration boundary is geographic position and velocity
 from the receiver through mixed fusion and back into the quality test.
 [Measured scope and outputs](checkpoints/052/README.md)
+
+**Checkpoint 053 outcome.** Geographic fixes and three-component receiver
+velocities now drive mixed fusion with delayed antenna correction. Each
+trajectory supplies its own innovation ratios to the next receiver quality
+check. All 8,192 coupled frames passed. Sampled coverage reached 16/222.
+The next missing receiver boundary is qualification before alignment and
+establishment of a usable origin. [Evidence and replay](checkpoints/053/README.md)

@@ -7,6 +7,8 @@ from pathlib import Path
 import baro_arrivals
 import covariance_prediction as cov
 import gps_arrivals
+import gps_geometry
+import gps_mixed
 import height_selection
 import imu_schedule
 import mixed_fusion
@@ -69,9 +71,13 @@ def trajectory(
             covariance_input = np.r_[x[24:], packet[:7], x[9:16], x[5], avg]
             p, height = covariance(covariance_input, p, height)
             z, variance, mode = measurements[i], noise[i].copy(), int(fuse_mode[i])
-            if selector is not None:
+            if isinstance(selector, gps_mixed.MixedSelector):
+                z, variance, mode = selector.measurement(i, packet, x[8], s[:9])
+            elif selector is not None:
                 z, variance[2], mode = selector(i, packet[8], x[8])
             x, p, d = fuse(x, p, z, np.r_[variance, s[20], avg], mode)
+            if isinstance(selector, gps_mixed.MixedSelector):
+                selector.feedback(d, mode)
         now = int(raw[8])
         delay = (now - int(packet[8])) % 2**32
         current = np.r_[
@@ -133,12 +139,18 @@ def evaluate(
     learned_noise=False,
     gps=False,
     symbolic_gps=False,
+    spatial=False,
 ):
     imu, h1 = imu_schedule.oracle(source, inventory, out / "imu", feedback=True)
     prop, h2 = strapdown.oracle(source, inventory, out / "strapdown", dynamic_dt=True)
     covariance, h3 = cov.oracle(source, inventory, out / "covariance", dynamic_dt=True)
     fuse, h4 = mixed_fusion.oracle(
-        source, inventory, out / "fusion", motion=True, dynamic_dt=True
+        source,
+        inventory,
+        out / "fusion",
+        motion=True,
+        dynamic_dt=True,
+        receiver_modes=spatial,
     )
     observer, h5 = output_observer.oracle(
         source, inventory, out / "observer", dynamic_dt=True
@@ -159,7 +171,7 @@ def evaluate(
     )
     if gps:
         gps_read, quality_hash, gps_hash = gps_arrivals.oracle(
-            source, inventory, out / "gps"
+            source, inventory, out / "gps", spatial=spatial
         )
         gps_model = frozen("052")
         accuracy_tree = (
@@ -170,6 +182,16 @@ def evaluate(
             else None
         )
         gps_errors = recalls = quality_good = 0
+        if spatial:
+            geometry_model = frozen("053")
+            geometry_native, antenna_hash = gps_geometry.oracle(
+                source, inventory, out / "geometry"
+            )
+            geometry_fit = gps_geometry.predictor(geometry_model)
+            geometry_max = 0.0
+            innovation_feedback = 0
+            spatial_example = None
+            velocity_dimensions = np.zeros(2, int)
     if barometer:
         native_baro, baro_hash = baro_arrivals.oracle(source, inventory, out / "baro")
         baro_model = frozen("050")
@@ -189,7 +211,7 @@ def evaluate(
     control_max = 0.0
     seed = 5103 if learned_noise else 5102 if selection else 5002 if barometer else 4900
     if gps:
-        seed = 5208 if symbolic_gps else 5204
+        seed = 5304 if spatial else 5208 if symbolic_gps else 5204
     rng = np.random.default_rng(seed)
     worst = np.zeros(6)
     first = None
@@ -252,7 +274,7 @@ def evaluate(
         if selection:
             arrivals = height_selection.coupled_inputs(rng, rows[:, 10])
             native_arrivals = fitted_arrivals = control_arrivals = arrivals
-            if gps:
+            if gps and not spatial:
                 receiver = gps_arrivals.receiver_episode(rng, rows[:, 10])
                 ref_times = imu(rows.copy(), 4, lambda *_: None)
                 fit_times = schedule(rows.copy(), 4, lambda *_: None)
@@ -271,16 +293,16 @@ def evaluate(
                 recalls += int(ref_gps[:, 17].sum())
                 quality_good += int(ref_gps[:, 13].sum())
             native_select = height_selection.CoupledSelector(
-                native_arrivals, select_run
+                native_arrivals.copy(), select_run
             )
             fit_select = height_selection.CoupledSelector(
-                fitted_arrivals,
+                fitted_arrivals.copy(),
                 lambda *args: height_selection.predict(
                     *args, select_model, baro_model, variance_tree=variance_tree
                 ),
             )
             wrong_select = height_selection.CoupledSelector(
-                control_arrivals,
+                control_arrivals.copy(),
                 lambda *args: height_selection.predict(
                     *args,
                     select_model,
@@ -289,6 +311,18 @@ def evaluate(
                     variance_tree=variance_tree,
                 ),
             )
+            if spatial:
+                data = gps_mixed.episode(rng, rows[:, 10])
+                models = (gps_model, accuracy_tree, geometry_model)
+                native_select = gps_mixed.MixedSelector(
+                    data, native_select, geometry_native, reader=gps_read
+                )
+                fit_select = gps_mixed.MixedSelector(
+                    data, fit_select, geometry_fit, models=models
+                )
+                wrong_select = gps_mixed.MixedSelector(
+                    data, wrong_select, geometry_fit, models=models, ignore_offset=True
+                )
         native = trajectory(
             initial,
             native_inputs,
@@ -311,7 +345,39 @@ def evaluate(
                 ((left[:, 0] == 2).astype(int), left[:, 6].astype(int)),
                 1,
             )
-        if barometer or gps:
+        if spatial:
+            a, b = np.array(native_select.log), np.array(fit_select.log)
+            errs = np.max(np.abs(a - b), axis=1)
+            exact = [*gps_arrivals.EXACT, -1]
+            gps_errors += int(
+                np.sum((errs > ATOL) | np.any(a[:, exact] != b[:, exact], axis=1))
+            )
+            modes = a[:, -1].astype(int)
+            velocity_updates = (modes & 1) != 0
+            np.add.at(
+                velocity_dimensions,
+                ((modes[velocity_updates] & 128) == 0).astype(int),
+                1,
+            )
+            usable = np.flatnonzero((a[:, 17] == 1) & velocity_updates)
+            if spatial_example is None and len(usable):
+                j = int(usable[0])
+                spatial_example = {
+                    "episode": episode,
+                    "scheduled_update": j,
+                    "delayed_stamp": int(a[j, 18]),
+                    "delayed_velocity_ne_position": a[j, 20:25].tolist(),
+                    "native_corrected_velocity_ne_down": a[j, 25:31].tolist(),
+                    "fitted_corrected_velocity_ne_down": b[j, 25:31].tolist(),
+                    "previous_velocity_position_innovation_ratios": a[
+                        j, -3:-1
+                    ].tolist(),
+                }
+            geometry_max = max(geometry_max, float(errs.max()))
+            recalls += int(a[:, 17].sum())
+            quality_good += int(a[:, 13].sum())
+            innovation_feedback += int(np.any(a[:, -3:-1] != 0, axis=1).sum())
+        if barometer or (gps and not spatial):
             for pre, actual in ((ref_times, native[0]), (fit_times, fitted[0])):
                 if not np.array_equal(pre[:, [0, 23]], actual[:, [0, 23]]):
                     raise RuntimeError("feedback changed barometer request timing")
@@ -365,6 +431,17 @@ def evaluate(
         "seed": seed,
         **(
             {
+                "antenna_sha256": antenna_hash,
+                "observation_example": spatial_example,
+                "two_three_component_velocity_tests": velocity_dimensions.tolist(),
+                "max_receiver_geometry_feedback_error": geometry_max,
+                "nonzero_innovation_feedback_updates": innovation_feedback,
+            }
+            if spatial
+            else {}
+        ),
+        **(
+            {
                 "gps_projection_sha256": gps_hash,
                 "quality_sha256": quality_hash,
                 "receiver_mismatches": gps_errors,
@@ -397,7 +474,9 @@ def evaluate(
         "filter_updates": updates,
         "example": example,
         (
-            "fix_only_control"
+            "ignore_antenna_control"
+            if spatial
+            else "fix_only_control"
             if gps
             else "memoryless_source_control"
             if selection
@@ -427,8 +506,9 @@ if __name__ == "__main__":
     mode.add_argument("--learned-height-noise", action="store_true")
     mode.add_argument("--gps-arrivals", action="store_true")
     mode.add_argument("--symbolic-gps", action="store_true")
+    mode.add_argument("--spatial-gps", action="store_true")
     args = p.parse_args()
-    gps = args.gps_arrivals or args.symbolic_gps
+    gps = args.gps_arrivals or args.symbolic_gps or args.spatial_gps
     result = evaluate(
         args.source,
         args.inventory,
@@ -437,7 +517,8 @@ if __name__ == "__main__":
         selection=args.height_selection or args.learned_height_noise or gps,
         learned_noise=args.learned_height_noise or gps,
         gps=gps,
-        symbolic_gps=args.symbolic_gps,
+        symbolic_gps=args.symbolic_gps or args.spatial_gps,
+        spatial=args.spatial_gps,
     )
     path = args.out / "results.json"
     if args.replay:

@@ -1,0 +1,36 @@
+#include <AP_Common/Location.h>
+#include <AP_Math/AP_Math.h>
+#include <cstring>
+@LOCATION@
+
+struct NavEKF2_core {
+    struct gps_elements {Vector3F vel; Vector2F pos; ftype hgt; uint8_t sensor_idx;};
+    struct Receiver {Vector3f offset; Vector3f get_antenna_offset(uint8_t) const {return offset;}};
+    struct { Receiver receiver; const Receiver &gps() const {return receiver;} } dal{};
+    gps_elements gpsDataDelayed{};
+    Vector3F accelPosOffset{};
+    Matrix3F prevTnb{};
+    struct {Vector3F delAng; ftype delAngDT;} imuDataDelayed{};
+    bool fuseVelData{};
+    void CorrectGPSForAntennaOffset(gps_elements &gps_data) const;
+};
+@ANTENNA@
+
+extern "C" void geometry(const double *u,double *out,const double *stored) {
+    Location origin{}, fix{};
+    origin.lat=int32_t(u[0]); origin.lng=int32_t(u[1]);
+    fix.lat=int32_t(u[2]); fix.lng=int32_t(u[3]);
+    NavEKF2_core core;
+    auto &obs=core.gpsDataDelayed;
+    obs.pos=stored[0] ? Vector2F(stored[1],stored[2]) : origin.get_distance_NE_ftype(fix);
+    obs.vel=Vector3f(u[4],u[5],u[6]).toftype(); obs.hgt=u[7];
+    core.dal.receiver.offset=Vector3f(u[8],u[9],u[10]);
+    core.accelPosOffset=Vector3F(u[11],u[12],u[13]);
+    core.imuDataDelayed.delAng=Vector3F(u[14],u[15],u[16]);
+    core.imuDataDelayed.delAngDT=u[17]; core.fuseVelData=bool(u[18]);
+    core.prevTnb=Matrix3F(Vector3F(u[19],u[20],u[21]),Vector3F(u[22],u[23],u[24]),Vector3F(u[25],u[26],u[27]));
+    out[6]=obs.pos.x; out[7]=obs.pos.y;
+    core.CorrectGPSForAntennaOffset(obs);
+    out[0]=obs.vel.x; out[1]=obs.vel.y; out[2]=obs.vel.z;
+    out[3]=obs.pos.x; out[4]=obs.pos.y; out[5]=-obs.hgt;
+}
