@@ -278,3 +278,44 @@ output includes terms quadratic in the quaternion components. The bilinear
 prior cannot represent the general rotation overload. This checkpoint uses
 source to bind the real functions and a standalone deterministic learner
 for the bilinear search. [Per-function results and frozen models](checkpoints/007/results.json)
+
+### Checkpoint 008 — nested calls in quaternion–vector rotation
+
+```bash
+OPENBLAS_NUM_THREADS=1 python benchmarks/ardupilot/composition_input.py --source "$ARDUPILOT_SOURCE" --out new-composition-run
+```
+
+This experiment retries the failed rotation overload from checkpoint 007.
+It loads the three independently fitted bilinear maps from that checkpoint
+and compiles the native rotation callable. Starting from contiguous slices
+of the two inputs, the search tries shape-compatible learned calls and
+scalar multiplication through total degree three. It ranks candidate terms
+by correlation with the current residual, refits the selected coefficients
+jointly, and checks a sparse sum on fresh calls. It allows 20,000 attempted
+compositions and eight terms. Terms giving the same values up to sign on
+training probes share a representative. This can discard distinct functions;
+exact agreement on fresh probes is still only finite-domain evidence.
+
+The learner receives 96 training calls on integer components in [-3,3].
+A fitted model must match 24 further integer probes exactly. The source
+adapter supplies the buffer lengths. The search receives neither the native
+formula nor a guessed ordering of quaternion components. The runner separately
+repeats the search with an empty library, the same training inputs and the
+same bounds.
+
+With q = (s,u) and input vector v, the recovered equation simplifies to
+
+```text
+c = vector_cross(u, v)
+output = v + 2*s*c + 2*vector_cross(u, c)
+```
+
+Here vector_cross is the executable map from checkpoint 007. This experiment
+uses a deterministic bounded search and sparse regression in Python.
+Verification reloads the saved expression and checks every pair of inputs
+with components in {-1,0,1}. Two additional sets of 512 Float32 calls use
+component ranges [-1,1] and [-8,8]. These include non-unit quaternions and
+test the native function as implemented. The learner evaluates in Float64.
+The wider range magnifies absolute rounding differences. The ledger records
+the number exceeding each specified tolerance.
+[Equations, control outcome and errors](checkpoints/008/results.json)
