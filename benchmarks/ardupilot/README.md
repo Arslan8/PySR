@@ -438,3 +438,36 @@ in Float64 and can differ from Float32 addition followed by halving on
 extreme inputs. A separate source comparison checks whether the complete
 ForceSymmetry body also occurs in EKF3.
 [Source identities, learned models and results](checkpoints/011/results.json)
+
+### Checkpoint 012 — recover Float32 execution order
+
+The checkpoint 011 command also runs `refine_float32_update`. This stage
+starts with the fitted real-valued equation and queries the same isolated
+member body with signed zeros, subnormals, and large finite operands. It
+compares output bits. Candidate programs try a sum of individually scaled
+reads or a single multiplication after adding equally weighted reads.
+The active region can exclude one index predicate. A unit coefficient
+copies the input directly. Sixteen calls choose the first surviving
+program and sixteen fresh calls check it. The query logs store input and
+output Float32 bit patterns as unsigned integers.
+
+For ForceSymmetry the chosen rule copies diagonal and inactive cells.
+At each active off-diagonal cell it adds the two transposed entries in
+Float32, then multiplies the rounded sum by 0.5 in Float32.
+CopyCovariances selects a direct read for both regions. These programs
+preserve the signs of copied zeros. Finite operands can produce an infinite
+output when their intermediate sum overflows. Checkpoint 011's Float64
+model and its counterexample remain in the runner for comparison.
+
+Each restored model was compared with native output bit for bit on 576
+matrices of random finite Float32 encodings. Another 4,704 calls per method
+covered every ordered pair from 14 boundary encodings arranged across
+the two triangles, at each active limit from 0 through 23. The separate
+all-maximum test replays the original failure. Both models passed all three
+checks. The EKF2 source loop visits each off-diagonal pair once and writes
+the computed average to both cells. Computing that same ordered pair of
+arithmetic operations independently for each orientation produces the same
+result for finite operands under the tested IEEE round-to-nearest mode.
+The scope is the pinned Float32 member bodies and finite input cells;
+NaN payloads, alternate rounding modes and the full estimator are outside
+this experiment. [Verification and frozen Float32 models](checkpoints/012/results.json)

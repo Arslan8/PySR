@@ -5,13 +5,19 @@ import ctypes as ct
 import gzip
 import hashlib
 import json
+from itertools import product
 from pathlib import Path
 
 import numpy as np
 from native import compile_library
 from run import SOURCE_REV
 
-from pysr.recursive.matrix_update import MatrixUpdate, fit_matrix_update
+from pysr.recursive.matrix_update import (
+    Float32MatrixUpdate,
+    MatrixUpdate,
+    fit_matrix_update,
+    refine_float32_update,
+)
 
 SOURCE = "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp"
 METHODS = {"ForceSymmetry": 1, "CopyCovariances": 2}
@@ -23,6 +29,39 @@ def definition(source, entry):
     if entry["parse_error"] or hashlib.sha256(body).hexdigest() != entry["body_hash"]:
         raise ValueError("definition does not match pinned inventory")
     return body
+
+
+def boundary_pairs(predict, native, arity):
+    # Cross both sides of a transposed read, fill the second operand with
+    # the opposite pattern, and include a diagonal throughout the active range.
+    finfo = np.finfo(np.float32)
+    positive = np.array(
+        [
+            0,
+            finfo.smallest_subnormal,
+            finfo.tiny,
+            np.nextafter(np.float32(1), np.float32(0)),
+            1,
+            np.nextafter(np.float32(1), np.float32(2)),
+            finfo.max,
+        ],
+        dtype=np.float32,
+    )
+    values = np.concatenate([positive, -positive])
+    lower = np.tri(24, dtype=bool)
+    failures = calls = 0
+    for a, b in product(values, repeat=2):
+        matrices = (np.where(lower, a, b), np.where(lower, b, a))[:arity]
+        for k in range(24):
+            expected = native(matrices, k).view(np.uint32)
+            actual = predict(matrices, k).view(np.uint32)
+            failures += int(not np.array_equal(actual, expected))
+            calls += 1
+    return {
+        "values_u32": values.view(np.uint32).tolist(),
+        "calls": calls,
+        "failed_calls": failures,
+    }
 
 
 def run(source, inventory, out):
@@ -113,6 +152,46 @@ def run(source, inventory, out):
                 model(extreme, 23).astype(np.float32) != oracle(extreme, 23)
             )
         )
+        with gzip.open(out / (name + "-refinement.jsonl.gz"), "wt") as stream:
+            refined = refine_float32_update(
+                oracle, model, 24, log=lambda r: print(json.dumps(r), file=stream)
+            )
+        row["float32_model"] = None if refined is None else refined.pack()
+        if refined is not None:
+            refined = Float32MatrixUpdate.unpack(
+                json.loads(json.dumps(row["float32_model"]))
+            )
+            stress_rng = np.random.default_rng(731)
+            failed = 0
+            for k in range(24):
+                for _ in range(24):
+                    # Draw arbitrary finite Float32 encodings, including both signs.
+                    operands = []
+                    for _operand in range(arity):
+                        magnitude = stress_rng.integers(
+                            0, 0x7F800000, (24, 24), dtype=np.uint32
+                        )
+                        sign = (
+                            stress_rng.integers(2, size=(24, 24), dtype=np.uint32) << 31
+                        )
+                        operands.append((magnitude | sign).view(np.float32))
+                    failed += int(
+                        not np.array_equal(
+                            refined(operands, k).view(np.uint32),
+                            oracle(operands, k).view(np.uint32),
+                        )
+                    )
+            row["float32_verification"] = {
+                "boundary_pairs": boundary_pairs(refined, oracle, arity),
+                "finite_word_calls": 576,
+                "failed_calls": failed,
+                "max_float32_mismatched_cells": int(
+                    np.count_nonzero(
+                        refined(extreme, 23).view(np.uint32)
+                        != oracle(extreme, 23).view(np.uint32)
+                    )
+                ),
+            }
         row.update(
             status="bounded_agreement"
             if grid_failed == dense_failed == 0
