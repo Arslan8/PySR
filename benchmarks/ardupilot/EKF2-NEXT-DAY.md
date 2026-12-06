@@ -68,3 +68,9 @@ The bounded feedback test applied 1,881 corrections; the stress test exercised
 1,975 covariance vetoes. The next integration target is the complete
 `FuseVelPosNED()` member with the same seeded inputs and diagnostic state,
 including timeout-triggered resets. [Domain and replay](checkpoints/042/README.md)
+
+**Checkpoint 043 outcome.** The full pinned fusion member and native timeout
+reset now run on isolated storage for height-only observations. Measured
+coverage advanced to **6/222 (2.70%)** on recorded domains. Mixed velocity,
+position and height fusion and coupling to covariance prediction remain open.
+[Domain, results, and ledger](checkpoints/043/README.md)

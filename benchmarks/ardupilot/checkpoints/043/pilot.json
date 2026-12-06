@@ -1,0 +1,63 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "wrapper_sha256": "ec04780cfdc76dcf99e406966c2caee6ebb3ad9ced53960939b881dc3d55c454",
+  "atol": 1e-09,
+  "one_step": {
+    "seed": 4300,
+    "episodes": 2048,
+    "steps": 1,
+    "timeouts": 1008,
+    "gate_veto": 293,
+    "covariance_veto": 0,
+    "applied": 1755,
+    "failures": 710,
+    "worst_state_quat_cov_diagnostics_exact": [
+      1.3855583347321954e-13,
+      4.2521541843143495e-14,
+      7.105427357601002e-14,
+      1.0832139718530698e-07,
+      0.0
+    ],
+    "first_failure": {
+      "episode": 2,
+      "step": 0,
+      "mode": 11,
+      "errors": [
+        1.0658141036401503e-14,
+        0.0,
+        3.552713678800501e-15,
+        7.066159990465337e-09,
+        0.0
+      ]
+    }
+  },
+  "rollout": {
+    "seed": 4301,
+    "episodes": 32,
+    "steps": 128,
+    "timeouts": 2138,
+    "gate_veto": 661,
+    "covariance_veto": 6,
+    "applied": 3429,
+    "failures": 1805,
+    "worst_state_quat_cov_diagnostics_exact": [
+      5.5067062021407764e-14,
+      8.243405957841787e-15,
+      2.842170943040401e-14,
+      1.825951443379381e-07,
+      0.0
+    ],
+    "first_failure": {
+      "episode": 0,
+      "step": 3,
+      "mode": 35,
+      "errors": [
+        1.7763568394002505e-14,
+        1.1102230246251565e-15,
+        3.9968028886505635e-15,
+        1.6850544959368108e-08,
+        0.0
+      ]
+    }
+  }
+}

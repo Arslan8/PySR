@@ -1,0 +1,82 @@
+// Isolated numerical storage for the complete pinned member bodies below.
+#include <AP_Math/AP_Math.h>
+#include <cstring>
+#include <cstdlib>
+@LIMIT@
+@MATH@
+struct NavEKF2_core {
+    using Matrix24 = ftype[24][24];
+    using Vector6 = ftype[6];
+    enum {AID_NONE, AID_ABSOLUTE, HGT_SOURCE_BARO=0};
+    unsigned PV_AidingMode=AID_ABSOLUTE,activeHgtSource=HGT_SOURCE_BARO;
+    struct Config {
+        float gpsPosVarAccScale=.05f, gpsNEVelVarAccScale=.05f,gpsDVelVarAccScale=.07f,
+              extNavVelVarAccScale=.05f,_gpsVertVelNoise=.5f,_gpsHorizVelNoise=.5f,
+              _gpsHorizPosNoise=.5f,_noaidHorizNoise=1;
+        int16_t _hgtInnovGate=300,_gpsPosInnovGate=300,_gpsVelInnovGate=300;
+        int8_t _altSource=0,_fusionModeGPS=0,_gpsGlitchRadiusMax=25;
+    } config;
+    Config *frontend=&config;
+    struct Dal {
+        bool touchdown=false;
+        bool get_touchdown_expected() const { return touchdown; }
+        const Dal& gps() const {return *this;}
+        bool have_vertical_velocity() const {return true;}
+    } dal;
+    @STATE_LAYOUT@
+    union {state_elements stateStruct; ftype statesArray[28];};
+    NavEKF2_core():stateStruct{} {}
+    static_assert(sizeof(state_elements)==28*sizeof(double));
+    static constexpr uint8_t stateIndexLim=23,imu_buffer_length=3;
+    bool fuseHgtData=true,fuseVelData=false,fusePosData=false,tiltAlignComplete=false,
+         motorsArmed=false,extNavVelToFuse=false,extNavUsedForPos=false,useGpsVertVel=false,
+         badIMUdata=false,posTimeout=false,velTimeout=false,useExtNavVel=false,
+         onGround=false,hgtTimeout=false,inhibitMagStates=false,inhibitWindStates=false,
+         inFlight=true,gpsNotAvailable=true;
+    struct {bool bad_nvel,bad_evel,bad_dvel,bad_npos,bad_epos,bad_dpos;} faultStatus{};
+    Matrix24 P{},KHP{};
+    ftype Kfusion[28]{},innovVelPos[6]{},varInnovVelPos[6]{},velPosObs[6]{};
+    Vector3F tiltErrVec;
+    ftype accNavMag=0,gpsSpdAccuracy=0,gpsPosAccuracy=0,posDownObsNoise=0,
+          posTestRatio=0,velTestRatio=0,hgtTestRatio=0,hgtInnovFiltState=0,
+          gpsNoiseScaler=1,dtEkfAvg=.01,posResetD=0,hgtMea=0,terrainState=0,rngOnGnd=.2;
+    uint32_t lastPosPassTime_ms=0,lastVelPassTime_ms=0,lastHgtPassTime_ms=0,
+             imuSampleTime_ms=0,lastPosResetD_ms=0;
+    struct {ftype posErr;} extNavDataDelayed{};
+    struct {ftype err; Vector3F vel;} extNavVelDelayed{},extNavVelNew{},gpsDataNew{};
+    struct {Vector3F position,velocity;} outputDataNew{},outputDataDelayed{},storedOutput[3]{};
+    struct {ftype pos,vel;} vertCompFiltState{};
+    void FuseVelPosNED(); void ResetHeight(); void ForceSymmetry(); void ConstrainVariances();
+    void zeroRows(Matrix24&,uint8_t,uint8_t); void zeroCols(Matrix24&,uint8_t,uint8_t);
+    @ZERO_RANGE@
+    void ResetPosition(){std::abort();} void ResetVelocity(){std::abort();}
+};
+@MEMBERS@
+extern "C" void step(double *x,double *p,const double *obs,unsigned mode,uint32_t now,
+                     double *d) {
+    NavEKF2_core c;
+    memcpy(c.statesArray,x,sizeof(c.statesArray));
+    memcpy(c.P,p,sizeof(c.P));
+    c.velPosObs[5]=obs[0]; c.hgtMea=-obs[0]; c.posDownObsNoise=obs[1];
+    c.config._hgtInnovGate=int16_t(obs[2]); c.extNavVelNew.vel.z=obs[3];
+    c.extNavVelNew.err=obs[4]; c.gpsDataNew.vel.z=obs[5];
+    c.onGround=mode&1; c.inFlight=!c.onGround; c.hgtTimeout=mode&2;
+    c.badIMUdata=mode&4; c.inhibitMagStates=mode&8; c.inhibitWindStates=mode&16;
+    c.gpsNotAvailable=!(mode&32); c.useExtNavVel=mode&64;
+    c.imuSampleTime_ms=now;
+    c.lastHgtPassTime_ms=uint32_t(d[0]); c.lastPosResetD_ms=uint32_t(d[1]);
+    c.hgtInnovFiltState=d[2]; c.terrainState=d[3]; c.posResetD=d[4];
+    c.faultStatus.bad_dpos=d[5];
+    for(int i=0;i<3;++i){c.storedOutput[i].position.z=d[6+i];c.storedOutput[i].velocity.z=d[9+i];}
+    c.outputDataNew.position.z=d[12]; c.outputDataDelayed.position.z=d[13];
+    c.vertCompFiltState.pos=d[14]; c.outputDataNew.velocity.z=d[15];
+    c.outputDataDelayed.velocity.z=d[16]; c.vertCompFiltState.vel=d[17];
+    c.FuseVelPosNED();
+    memcpy(x,c.statesArray,sizeof(c.statesArray)); memcpy(p,c.P,sizeof(c.P));
+    d[0]=c.lastHgtPassTime_ms; d[1]=c.lastPosResetD_ms; d[2]=c.hgtInnovFiltState;
+    d[3]=c.terrainState; d[4]=c.posResetD; d[5]=c.faultStatus.bad_dpos;
+    for(int i=0;i<3;++i){d[6+i]=c.storedOutput[i].position.z;d[9+i]=c.storedOutput[i].velocity.z;}
+    d[12]=c.outputDataNew.position.z;d[13]=c.outputDataDelayed.position.z;d[14]=c.vertCompFiltState.pos;
+    d[15]=c.outputDataNew.velocity.z;d[16]=c.outputDataDelayed.velocity.z;d[17]=c.vertCompFiltState.vel;
+    d[18]=c.hgtTestRatio; d[19]=c.hgtTimeout; d[20]=c.innovVelPos[5];d[21]=c.varInnovVelPos[5];
+}

@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "043/pilot.json": "dab26f38ca8b0c605842ce2f260ff22c87c5b0973d89bc72192d656f4def472d",
+    "043/results.json": "56b40f4298d0dbd70b1c1330ed2b10e7d10f74e9d923b12caf2623ba96ff143f"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_PosVelFusion.cpp",
+        "line": 560,
+        "body_hash": "afb918c9bf9945d04a3240157780a3701cdde5a99c2188f3024d33fc4e6f002e"
+      },
+      "artifact": "043/pilot.json",
+      "record": [
+        "rollout"
+      ],
+      "evidence": "mismatch",
+      "domain": "Ground height diagnostic pilot with elapsed milliseconds multiplied at float64 precision."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_PosVelFusion.cpp",
+        "line": 560,
+        "body_hash": "afb918c9bf9945d04a3240157780a3701cdde5a99c2188f3024d33fc4e6f002e"
+      },
+      "artifact": "043/results.json",
+      "record": [
+        "one_step"
+      ],
+      "evidence": "sampled",
+      "domain": "Complete unedited member on isolated double storage: aided height-only, ground and airborne, 3 stored output slots, no touchdown; gates, GPS/ext-nav/no vertical reset source and timeout interventions. 28 state/quaternion slots, 576 covariance entries and 22 diagnostics."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_PosVelFusion.cpp",
+        "line": 560,
+        "body_hash": "afb918c9bf9945d04a3240157780a3701cdde5a99c2188f3024d33fc4e6f002e"
+      },
+      "artifact": "043/results.json",
+      "record": [
+        "rollout"
+      ],
+      "evidence": "sampled",
+      "domain": "32 independent 128-step episodes across unsigned clock wrap. Carry state, covariance, quaternion, reset outputs and filter diagnostics without a prediction step. Absolute tolerance 1e-9, exact flags and timestamps."
+    }
+  ]
+}

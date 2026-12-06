@@ -1,0 +1,41 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "wrapper_sha256": "ec04780cfdc76dcf99e406966c2caee6ebb3ad9ced53960939b881dc3d55c454",
+  "atol": 1e-09,
+  "one_step": {
+    "seed": 4302,
+    "episodes": 2048,
+    "steps": 1,
+    "timeouts": 1022,
+    "gate_veto": 301,
+    "covariance_veto": 0,
+    "applied": 1747,
+    "failures": 0,
+    "worst_state_quat_cov_diagnostics_exact": [
+      1.7053025658242404e-13,
+      4.909961326404755e-14,
+      5.684341886080802e-14,
+      1.7763568394002505e-15,
+      0.0
+    ],
+    "first_failure": null
+  },
+  "rollout": {
+    "seed": 4303,
+    "episodes": 32,
+    "steps": 128,
+    "timeouts": 2008,
+    "gate_veto": 717,
+    "covariance_veto": 1,
+    "applied": 3378,
+    "failures": 0,
+    "worst_state_quat_cov_diagnostics_exact": [
+      6.750155989720952e-14,
+      3.4416913763379853e-15,
+      2.842170943040401e-14,
+      1.0913936421275139e-11,
+      0.0
+    ],
+    "first_failure": null
+  }
+}
