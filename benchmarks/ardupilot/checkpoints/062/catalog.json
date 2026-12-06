@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "062/history.json": "1dd265b475899498686c15d0af00cf87c64ca5c3bbd215f43dec50d529f0066e"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 1433,
+        "body_hash": "274bae9276861513dc8015f286921daa6375cf9c2f31238aaf4d77c5f72cfff6"
+      },
+      "artifact": "062/history.json",
+      "record": [
+        "failures"
+      ],
+      "evidence": "sampled",
+      "domain": "4096 native output resets with arbitrary numeric quaternion, velocity, position, previous outputs and vertical position and velocity. Ring depths 1, 2, 4, 13, 31 and 255. All copied outputs observed and compared exactly."
+    }
+  ]
+}

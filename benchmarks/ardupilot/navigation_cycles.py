@@ -7,6 +7,7 @@ from pathlib import Path
 import aiding_cycles
 import aiding_reset
 import attitude_readiness
+import bootstrap
 import cold_receiver
 import covariance_prediction
 import gps_alignment
@@ -185,6 +186,14 @@ def experiment(args):
         barometer, _ = height_selection.oracle(
             args.source, args.inventory, args.out / "barometer"
         )
+    startup_events = []
+    if args.bootstrap:
+        start_native, _ = bootstrap.oracle(
+            args.source, args.inventory, args.out / "bootstrap"
+        )
+        startup_model = cold_receiver.frozen("062", "startup.json")
+        startup_slots = cold_receiver.frozen("062", "history.json")["slots"]
+        imu_model = cold_receiver.frozen("048", "model.json")
     worst = np.zeros(7)
     alignment_error = 0.0
     if args.reference_stage == "heading":
@@ -220,7 +229,7 @@ def experiment(args):
         alignment[:, 12] = ep % 3
         if magnetic:
             alignment[:, 9:12] = 1
-        if not args.aligned_start:
+        if not args.aligned_start and not args.cold_readers:
             for k, step in enumerate(aligners):
                 for _ in range(506):
                     a = step(alignment[k : k + 1])[0]
@@ -268,6 +277,51 @@ def experiment(args):
             ]
             for _ in range(2)
         ]
+        if args.bootstrap:
+            startup_rng = np.random.default_rng([seed, ep, 62])
+            raw = bootstrap.stream(startup_rng, 96)
+            acceleration = np.r_[startup_rng.uniform(-0.7, 0.7, 2), -9.8]
+            acceleration *= 9.8 / np.linalg.norm(acceleration)
+            raw[:, 18:21] = acceleration
+            raw[:, 21:27] = 0  # numerical velocity/position reset results on the ground
+            raw[:, 14:17] = 1
+            raw[:, 11:14] = raw[:, 17:18] = 0
+            raw[:, :3] = 0
+            raw[:, 3:6] = raw[:, 7:8] * acceleration
+            ref = start_native(raw, 4)
+            got = bootstrap.predict(
+                raw,
+                4,
+                startup_model["fits"][2:],
+                startup_model["cutoff"],
+                startup_slots,
+                imu_model,
+            )
+            first_ready = []
+            for lane, history in enumerate((ref, got)):
+                calls = np.flatnonzero(history[:, 0])
+                if not len(calls):
+                    raise ValueError("startup never ready")
+                t = int(calls[0])
+                first_ready.append(t)
+                current, aux_, buf_, mem_ = states[lane][:4]
+                row = history[t]
+                buf_[:] = row[6:].reshape(buf_.shape)
+                current[24:] = buf_[0, :4]
+                current[3:9] = buf_[0, 4:]
+                aux_[:9] = (
+                    post_reset.strapdown.qbasis(current[24:]) @ machinery.attitude
+                )
+                mem_[1:3] = row[[5, 4]]
+            startup_events.append(
+                {
+                    "episode": ep,
+                    "first_ready": first_ready,
+                    "acceleration": acceleration.tolist(),
+                    "max_error": float(np.max(np.abs(ref - got))),
+                    "quaternion": ref[first_ready[0], 6:10].tolist(),
+                }
+            )
         if args.initial_covariance:
             # Vary configured noise independently without perturbing the arrival generator.
             config = np.r_[
@@ -277,7 +331,11 @@ def experiment(args):
             states[1][4], _ = initial_covariance.predict(config, init_model)
         all_fitted = fitted_rows
         if magnetic:
-            magnetic.start(x, ep)
+            magnetic.start(states[0][0], ep)
+            if args.bootstrap:
+                magnetic.memory[1][14:18] = magnetic.memory[1][18:22] = states[1][0][
+                    24:
+                ]
             if args.compass_arrivals:
                 arrivals, initial_stamp = mag_arrivals.generate(
                     rows[:, 0].astype(np.int64), ep, seed, challenge=False
@@ -300,6 +358,7 @@ def experiment(args):
                     np.any(native_packets != fitted_packets, axis=1).sum()
                 )
                 compass_recalls += int(native_packets[:, 9].sum())
+        if magnetic and not args.cold_readers:
             warm = np.repeat(rows[:1], 64, axis=0)
             warm[:, 0:3] = ((int(rows[0, 0]) - np.arange(64, 0, -1) * 250) % 2**32)[
                 :, None
@@ -318,14 +377,17 @@ def experiment(args):
             harmonic=harmonic,
             unaided=lambda states=states: states[1][5][14] != 0,
         )
-        if magnetic:
+        if magnetic and not args.cold_readers:
             for _ in warm:
                 next(fitted)
         successes = 0
         events = []
         gyro_blocked_after_loss = 0
         increments = rng.normal(0, 0.0001, (n, 6))
-        increments[:, 5] -= 0.098
+        if args.bootstrap:
+            increments[:, 3:6] += acceleration * 0.01
+        else:
+            increments[:, 5] -= 0.098
         for j in range(n):
             saved = []
             observer_trace = []
@@ -349,7 +411,7 @@ def experiment(args):
                     rx = reader(
                         row[None, :],
                         start,
-                        reset=j == 0 and not magnetic,
+                        reset=j == 0 and (not magnetic or args.cold_readers),
                         latest=True,
                         unaided=mode != 0,
                     )[0]
@@ -667,6 +729,10 @@ def experiment(args):
         report["started_from_covariance_init"] = True
         report["gyro_bias_qualified_frames"] = bias_qualified
         report["minimum_maximum_gyro_bias_variance"] = min_worst_bias_var
+    if args.cold_readers:
+        report["receiver_and_tilt_warmup_calls"] = 0
+    if args.bootstrap:
+        report["startup"] = startup_events
     if args.omit_growth_guard:
         report["omit_fitted_covariance_guard"] = True
     if args.omit_ground_position:
@@ -695,6 +761,7 @@ def experiment(args):
     print(json.dumps(report))
     if (
         bad
+        or any(not (e["max_error"] <= 1e-9) for e in startup_events)
         or (
             args.yaw_fusion
             and (np.any(yaw_counts == 0) or not np.array_equal(*yaw_counts))
@@ -712,6 +779,16 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("source", "inventory", "out"):
         p.add_argument(name, type=Path)
+    p.add_argument(
+        "--bootstrap",
+        action="store_true",
+        help="Initialize from native and fitted accelerometer startup sequences",
+    )
+    p.add_argument(
+        "--cold-readers",
+        action="store_true",
+        help="Skip the GPS and tilt warmup before bootstrap navigation",
+    )
     p.add_argument("--seed", type=int, default=5718)
     p.add_argument("--episodes", type=int, default=24)
     modes = p.add_mutually_exclusive_group()
@@ -774,6 +851,10 @@ if __name__ == "__main__":
         help="control suppressing unaided horizontal observations on both trajectories",
     )
     args = p.parse_args()
+    if args.cold_readers and not args.bootstrap:
+        p.error("cold readers requires a bootstrap trial")
+    if args.bootstrap and not args.ground_frames:
+        p.error("bootstrap requires a ground navigation trial")
     if args.omit_ground_position and not args.ground_frames:
         p.error("omission control requires a ground trial")
     if args.ground_frames and (

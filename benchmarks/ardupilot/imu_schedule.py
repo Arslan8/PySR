@@ -18,7 +18,7 @@ from run import SOURCE_REV
 from strapdown import ATOL, qbasis
 
 
-def oracle(source, inventory, out, *, feedback=False):
+def build_oracle(source, inventory, out, *, feedback=False, bootstrap=False):
     if json.loads((inventory / "inventory.json").read_text())["commit"] != SOURCE_REV:
         raise ValueError("unexpected inventory revision")
     with gzip.open(inventory / "functions.jsonl.gz", "rt") as f:
@@ -32,6 +32,8 @@ def oracle(source, inventory, out, *, feedback=False):
         "correctDeltaAngle(Vector3F &delAng, ftype delAngDT, uint8_t gyro_index)",
         "correctDeltaVelocity(Vector3F &delVel, ftype delVelDT, uint8_t accel_index)",
     ]
+    if bootstrap:
+        names += ["InitialiseFilterBootstrap(void)", "StoreOutputReset()"]
     members = []
     for sig in ["NavEKF2_core::" + n for n in names] + [
         "wrap_PI(const ftype radian)",
@@ -49,7 +51,29 @@ def oracle(source, inventory, out, *, feedback=False):
     header = (root / "AP_NavEKF2/AP_NavEKF2_core.h").read_text().splitlines()
     timing = (root / "AP_NavEKF/AP_Nav_Common.h").read_text().splitlines()
     text = Path(__file__).with_suffix(".cpp.in").read_text()
+    extra = {}
+    if bootstrap:
+        parts = (
+            Path(__file__)
+            .with_name("bootstrap.cpp.in")
+            .read_text()
+            .split("// SECTION\n")
+        )
+        extra = dict(zip(("PREAMBLE", "DAL", "CORE", "SEQUENCE"), parts, strict=True))
+        extra["RESET"] = (
+            "void reset_history(const imu_elements &e){ekf_imu_buffer::reset_history(&e); }\n"
+        )
+        extra["CORE"] += (
+            "\n".join(header[419:424])
+            + """
+            output_elements storedOutput[255], outputDataNew, outputDataDelayed;
+        """
+        )
     for k, v in {
+        **{
+            key: extra.get(key, "")
+            for key in ("PREAMBLE", "DAL", "CORE", "SEQUENCE", "RESET")
+        },
         "CALLBACK_ARG": ",bool (*after)(unsigned)" if feedback else "",
         "AFTER_SAMPLE": "\n        if(!after(j))return false;" if feedback else "",
         "MEMBERS": "\n".join(members),
@@ -76,6 +100,11 @@ def oracle(source, inventory, out, *, feedback=False):
             "-DAPM_BUILD_DIRECTORY=APM_BUILD_ArduCopter",
         ),
     )
+    return bind, hashlib.sha256(text.encode()).hexdigest()
+
+
+def oracle(source, inventory, out, *, feedback=False):
+    bind, digest = build_oracle(source, inventory, out, feedback=feedback)
     ptr = np.ctypeslib.ndpointer(np.float64, ndim=2, flags="C_CONTIGUOUS")
     callback = ct.CFUNCTYPE(ct.c_bool, ct.c_uint)
     fn = bind(
@@ -111,7 +140,7 @@ def oracle(source, inventory, out, *, feedback=False):
             raise MemoryError("native ring allocation")
         return y
 
-    return observe, hashlib.sha256(text.encode()).hexdigest()
+    return observe, digest
 
 
 def stream(rng, n):

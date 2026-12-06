@@ -302,3 +302,12 @@ reached 43/222. The next startup boundary is deriving attitude and output
 history from accelerometer readings and waiting for native IMU-buffer readiness
 instead of supplying a level state and a prequalified reader.
 [Equations, matched controls and scope](checkpoints/061/README.md)
+
+**Checkpoint 062 outcome.** Two nonlevel ground episodes entered GPS aiding
+from measured startup attitude, buffer readiness and zero GPS/tilt warmup.
+All 12,768 coupled frames passed the 1e-9 tolerance. Isolated output-history
+reset testing raised sampled coverage to 44/222. The next handoff to test
+carries the native and fitted delayed IMU packets and their timing into
+navigation. Startup still has supplied reset-service results. The symbolic
+angle comparisons and pole failures are recorded separately from the
+source-guided numerical repair. [Evidence and replay](checkpoints/062/README.md)

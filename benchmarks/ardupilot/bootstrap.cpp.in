@@ -1,0 +1,82 @@
+#include <cstdio>
+struct AP_DAL_GPS { enum { GPS_OK_FIX_3D = 3 }; };
+// SECTION
+const DAL& gps() const {return *this;}
+unsigned primary_sensor() const {return 0;}
+unsigned status(unsigned) const {return 3;}
+static constexpr auto snprintf = &std::snprintf;
+struct Home {int32_t lat;};
+Home get_home() const {return {};}
+Vector3f get_accel(unsigned) const {return {float(u[18]),float(u[19]),float(u[20])};}
+// SECTION
+bool statesInitialised=false;
+bool assume_zero_sideslip() const {return false;}
+char prearm_fail_string[64]{};
+uint8_t imu_buffer_length=0;
+Vector3F earthRateNED;
+struct {ftype pos, vel;} vertCompFiltState{};
+bool InitialiseFilterBootstrap();
+void StoreOutputReset();
+// External service boundaries for fresh stationary-start tests.
+void InitialiseVariables(){storedIMU.reset();}
+void readMagData(){}
+void readBaroData(){}
+void readGpsData(){}
+void ResetVelocity(){stateStruct.velocity={dal.u[21],dal.u[22],dal.u[23]};}
+void ResetPosition(){stateStruct.position.x=dal.u[24];stateStruct.position.y=dal.u[25];}
+void ResetHeight(){stateStruct.position.z=dal.u[26];}
+void calcEarthRateNED(Vector3F&,int32_t){}
+void CovarianceInit(){}
+// SECTION
+static void write_output(double *&d,const NavEKF2_core::output_elements &s){
+    for(unsigned i=0;i<4;i++)*d++=s.quat[i];
+    for(unsigned i=0;i<3;i++)*d++=s.velocity[i];
+    for(unsigned i=0;i<3;i++)*d++=s.position[i];
+}
+extern "C" bool startup(const double *inputs,unsigned n,unsigned depth,double *d){
+    NavEKF2_core c{};
+    if(!c.storedIMU.init(depth))return false;
+    c.imu_buffer_length=depth;
+    for(unsigned j=0;j<n;j++){
+        c.dal.u=inputs+27*j;
+        c.startPredictEnabled=c.dal.u[9];
+        c.imuSampleTime_ms=uint32_t(c.dal.u[10]);
+        *d++=c.InitialiseFilterBootstrap();
+        *d++=c.statesInitialised;
+        *d++=c.runUpdates;
+        *d++=c.storedIMU.is_filled();
+        *d++=c.vertCompFiltState.pos;
+        *d++=c.vertCompFiltState.vel;
+        write_output(d,c.outputDataNew);
+        write_output(d,c.outputDataDelayed);
+        for(unsigned k=0;k<depth;k++)write_output(d,c.storedOutput[k]);
+    }
+    return true;
+}
+// Probe the complete reset with arbitrary current and previous output state.
+extern "C" void reset_output(const double *u,unsigned depth,double *d){
+    NavEKF2_core c{};
+    c.imu_buffer_length=depth;
+    for(unsigned i=0;i<4;i++)c.stateStruct.quat[i]=u[i];
+    for(unsigned i=0;i<3;i++){
+        c.stateStruct.velocity[i]=u[4+i];
+        c.stateStruct.position[i]=u[7+i];
+    }
+    auto fill=[&](NavEKF2_core::output_elements &o){
+        for(unsigned i=0;i<4;i++)o.quat[i]=*u++;
+        for(unsigned i=0;i<3;i++)o.velocity[i]=*u++;
+        for(unsigned i=0;i<3;i++)o.position[i]=*u++;
+    };
+    u+=10;
+    fill(c.outputDataNew);
+    fill(c.outputDataDelayed);
+    for(unsigned k=0;k<depth;k++)fill(c.storedOutput[k]);
+    c.vertCompFiltState.pos=*u++;
+    c.vertCompFiltState.vel=*u;
+    c.StoreOutputReset();
+    *d++=c.vertCompFiltState.pos;
+    *d++=c.vertCompFiltState.vel;
+    write_output(d,c.outputDataNew);
+    write_output(d,c.outputDataDelayed);
+    for(unsigned k=0;k<depth;k++)write_output(d,c.storedOutput[k]);
+}
