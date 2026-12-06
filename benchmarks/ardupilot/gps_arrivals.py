@@ -208,7 +208,14 @@ def fit(run):
 
 
 def predicted_packets(
-    rows, start, model, accuracy_tree=None, geometry_model=None, alignment=None
+    rows,
+    start,
+    model,
+    accuracy_tree=None,
+    geometry_model=None,
+    alignment=None,
+    *,
+    unaided=False,
 ):
     last = start
     bad = stamp = height = spd = pos = vert = scale = vv = lpf = peak = 0
@@ -248,7 +255,12 @@ def predicted_packets(
                         config["caps"],
                     )
                 spd, pos, vert = np.where(r[[10, 12, 14]], values, 0.0)
-                scale = 1 if r[9] >= 6 else float(F(1.4)) if r[9] == 5 else 2
+                scale = 2
+                if not unaided:
+                    if r[9] >= 6:
+                        scale = 1
+                    elif r[9] == 5:
+                        scale = float(F(1.4))
                 vv = bool(r[8] and r[6] == 0)
                 elapsed = (now - (check or now)) % MOD
                 check = now

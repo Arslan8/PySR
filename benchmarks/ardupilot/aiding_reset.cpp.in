@@ -1,0 +1,97 @@
+// ABI storage around pinned numerical members; GCS text is outside this probe.
+#include <AP_Math/AP_Math.h>
+#include <AP_Param/AP_Param.h>
+#include <cstring>
+#include <cstdlib>
+#define GCS_SEND_TEXT(...) ((void)0)
+@FLOW@
+@CLAMP@
+struct NavEKF2_core {
+    @ENUM@
+    using Matrix24 = ftype[24][24];
+    struct { AP_Float _gpsHorizVelNoise, _gpsHorizPosNoise; int _fusionModeGPS=0,_flowUse=0;
+             uint16_t tiltDriftTimeMax_ms=10000,posRetryTimeNoVel_ms=7000,posRetryTimeUseVel_ms=10000; } config, *frontend=&config;
+    struct gps_elements {Vector3F vel; Vector2F pos; ftype hgt; uint8_t sensor_idx; uint32_t time_ms;};
+    struct ext_nav_elements {Vector3F pos; ftype posErr; uint32_t time_ms;};
+    struct Output {Vector3F velocity,position;};
+    Output stateStruct{},storedOutput[4]{},outputDataNew{},outputDataDelayed{};
+    static constexpr unsigned imu_buffer_length=4;
+    Matrix24 P{};
+    struct {Vector3f offset; const auto &gps() const {return *this;}
+            Vector3f get_antenna_offset(uint8_t) const {return offset;} } dal{};
+    gps_elements gpsDataNew{},gpsDataDelayed{};
+    Vector3F accelPosOffset{},receiverPos{}; Matrix3F prevTnb{};
+    struct {Vector3F delAng; ftype delAngDT; uint32_t time_ms;} imuDataDelayed{};
+    struct {Vector3F vel; ftype err;} extNavVelDelayed{};
+    ext_nav_elements extNavDataDelayed{};
+    Vector2F velResetNE{},posResetNE{},lastKnownPositionNE{};
+    ftype receiverPosCov[2][2]{},gpsPosAccuracy{},gpsSpdAccuracy{};
+    uint8_t last_gps_idx{};
+    uint32_t lastTimeGpsReceived_ms{},extNavVelMeasTime_ms{},rngBcnLast3DmeasTime_ms{},imuSampleTime_ms{},
+        lastVelPassTime_ms{},lastPosPassTime_ms{},lastRngBcnPassTime_ms{},lastPosReset_ms{},lastVelReset_ms{},
+        flowValidMeaTime_ms{},prevFlowFuseTime_ms{},lastTasPassTime_ms{},lastExtNavPassTime_ms{},rngValidMeaTime_ms{},flowMeaTime_ms{};
+    bool fuseVelData{},posTimeout{},velTimeout{},rngBcnTimeout{},tasTimeout{},gpsNotAvailable{},gyro{},
+        validOrigin{},tiltAlignComplete{},yawAlignComplete{},gpsGoodToAlign{},gpsDataToFuse{},
+        rngBcnGoodToAlign{},rngBcnDataToFuse{},extNavDataToFuse{},extNavYawResetRequest{};
+    ftype velTestRatio{},posTestRatio{},meaHgtAtTakeOff{},hgtMea{},posDownObsNoise{};
+    struct {ftype hgt;} baroDataDelayed{};
+    AidingMode PV_AidingMode=AID_NONE,PV_AidingModePrev=AID_NONE;
+    ftype dtEkfAvg{}; bool delAngBiasLearned{}, compass{};
+    bool checkGyroCalStatus(void);
+    bool use_compass() const {return compass;}
+    void ResetHeight(){std::abort();} void controlMagYawReset(){std::abort();}
+    void setAidingMode();
+    bool readyToUseGPS(void) const; bool readyToUseRangeBeacon(void) const;
+    bool readyToUseExtNav(void) const; bool optFlowDataPresent(void) const;
+    void ResetVelocity(void); void ResetPosition(void);
+    void CorrectGPSForAntennaOffset(gps_elements&) const;
+    void CorrectExtNavForSensorOffset(Vector3F&) const;
+    void zeroRows(Matrix24&,uint8_t,uint8_t); void zeroCols(Matrix24&,uint8_t,uint8_t);
+    @ZERO@
+};
+@MEMBERS@
+static Vector3F vec(const double *x){return Vector3F(x[0],x[1],x[2]);}
+extern "C" void reset(const double *r,const double *g,double *s,double *p,double *d,
+                      const double *gate,bool controller) {
+    NavEKF2_core c;
+    c.imuSampleTime_ms=r[0]; c.PV_AidingMode=NavEKF2_core::AidingMode(int(r[1]));
+    c.lastTimeGpsReceived_ms=r[2]; c.extNavVelMeasTime_ms=r[3]; c.rngBcnLast3DmeasTime_ms=r[4];
+    c.extNavDataDelayed.time_ms=r[5]; c.imuDataDelayed.time_ms=r[6]; c.gpsDataNew.time_ms=r[7];
+    c.config._gpsHorizVelNoise.set(r[8]); c.config._gpsHorizPosNoise.set(r[9]); c.gpsSpdAccuracy=r[10]; c.gpsPosAccuracy=r[11];
+    c.lastKnownPositionNE={r[12],r[13]}; c.extNavVelDelayed.vel=vec(r+14); c.extNavVelDelayed.err=r[17];
+    c.receiverPos=vec(r+18); c.receiverPosCov[0][0]=r[21]; c.receiverPosCov[1][1]=r[22];
+    c.extNavDataDelayed.pos=vec(r+23); c.extNavDataDelayed.posErr=r[26];
+    c.gpsDataNew.sensor_idx=r[27]; c.gpsDataNew.pos={r[28],r[29]};
+    c.gpsDataNew.vel=vec(g+4).tofloat().toftype(); c.dal.offset=vec(g+8).tofloat();
+    c.accelPosOffset=vec(g+11); c.imuDataDelayed.delAng=vec(g+14); c.imuDataDelayed.delAngDT=g[17];
+    c.fuseVelData=g[18]; c.prevTnb=Matrix3F(vec(g+19),vec(g+22),vec(g+25));
+    NavEKF2_core::Output *outputs[]={&c.stateStruct,&c.outputDataNew,&c.outputDataDelayed,&c.storedOutput[0],&c.storedOutput[1],&c.storedOutput[2],&c.storedOutput[3]};
+    for(unsigned i=0;i<7;i++){outputs[i]->velocity=vec(s+6*i); outputs[i]->position=vec(s+6*i+3);}
+    memcpy(c.P,p,sizeof(c.P));
+    c.last_gps_idx=d[4]; c.velTimeout=d[5]; c.posTimeout=d[6]; c.rngBcnTimeout=d[7];
+    c.lastVelPassTime_ms=d[8]; c.lastPosPassTime_ms=d[9]; c.lastRngBcnPassTime_ms=d[10];
+    c.lastVelReset_ms=d[11]; c.lastPosReset_ms=d[12]; c.lastExtNavPassTime_ms=d[13];
+    c.velResetNE={d[0],d[1]}; c.posResetNE={d[2],d[3]};
+    c.delAngBiasLearned=d[15]; c.PV_AidingModePrev=NavEKF2_core::AidingMode(int(d[16]));
+    if(controller){
+        c.validOrigin=gate[0]; c.tiltAlignComplete=gate[1]; c.yawAlignComplete=gate[2];
+        c.gpsGoodToAlign=gate[3]; c.gpsDataToFuse=gate[4]; c.config._fusionModeGPS=gate[5]; c.dtEkfAvg=gate[9]; c.compass=gate[10];
+        c.setAidingMode();
+    } else {c.ResetVelocity(); c.ResetPosition();}
+    for(unsigned i=0;i<7;i++)for(unsigned j=0;j<3;j++){
+        s[i*6+j]=outputs[i]->velocity[j]; s[i*6+3+j]=outputs[i]->position[j];
+    }
+    memcpy(p,c.P,sizeof(c.P));
+    d[0]=c.velResetNE.x;d[1]=c.velResetNE.y;d[2]=c.posResetNE.x;d[3]=c.posResetNE.y;
+    d[4]=c.last_gps_idx; d[5]=c.velTimeout; d[6]=c.posTimeout; d[7]=c.rngBcnTimeout;
+    d[8]=c.lastVelPassTime_ms; d[9]=c.lastPosPassTime_ms;d[10]=c.lastRngBcnPassTime_ms;
+    d[11]=c.lastVelReset_ms; d[12]=c.lastPosReset_ms; d[13]=c.lastExtNavPassTime_ms;d[14]=int(c.PV_AidingMode);
+    d[15]=c.delAngBiasLearned;d[16]=int(c.PV_AidingModePrev);
+}
+
+extern "C" bool gyro_status(const double *diag, const double *rot, double dt, bool compass) {
+    NavEKF2_core c;
+    for(unsigned i=0;i<3;i++) c.P[9+i][9+i]=diag[i];
+    c.prevTnb=Matrix3F(vec(rot),vec(rot+3),vec(rot+6)); c.dtEkfAvg=dt; c.compass=compass;
+    return c.checkGyroCalStatus();
+}

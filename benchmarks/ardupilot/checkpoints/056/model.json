@@ -1,0 +1,11 @@
+{
+  "first_stale_ms": [
+    250,
+    250,
+    250,
+    250
+  ],
+  "unavailable_vel_variance": 625.0,
+  "time_gain": 0.0010000000474974513,
+  "gyro_bound_at_one_second": 6.853892489899346e-06
+}

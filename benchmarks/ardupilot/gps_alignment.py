@@ -103,15 +103,23 @@ def oracle(source, inventory, out, *, cold=False):
     arr = np.ctypeslib.ndpointer(np.float64, ndim=2, flags="C_CONTIGUOUS")
     if cold:
         fn = bind(
-            "cold_sequence", ct.c_bool, arr, ct.c_uint, ct.c_uint32, arr, ct.c_bool
+            "cold_sequence",
+            ct.c_bool,
+            arr,
+            ct.c_uint,
+            ct.c_uint32,
+            arr,
+            ct.c_bool,
+            ct.c_bool,
+            ct.c_bool,
         )
 
-        def read(rows, start, *, reset=True):
+        def read(rows, start, *, reset=True, latest=False, unaided=False):
             rows = np.ascontiguousarray(rows, dtype=float)
             if rows.ndim != 2 or rows.shape[1] != 39:
                 raise ValueError("expected 39 cold receiver fields")
-            output = np.empty((len(rows), 38))
-            if not fn(rows, len(rows), start, output, reset):
+            output = np.empty((len(rows), 43 if latest else 38))
+            if not fn(rows, len(rows), start, output, reset, latest, unaided):
                 raise MemoryError("GPS ring allocation")
             return output
 

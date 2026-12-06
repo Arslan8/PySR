@@ -209,3 +209,11 @@ the correct entry frame in all 32 cold-receiver trials. Coverage reached
 25/222. The next target is to execute the position and velocity resets on
 that frame and compare the resulting covariance and output history.
 [Equations, caller tests and domain](checkpoints/055/README.md)
+
+**Checkpoint 056 outcome.** A cold receiver and covariance-based gyro check
+now drive the complete native mode controller through its position and
+velocity resets. Forty-eight entry episodes and 4,608 subsequent IMU frames
+matched on the recorded domain. Coverage reached 29/222. The next control
+boundary is loss of absolute aiding and recovery, including resets and the
+independent pass timers that trigger a mode change.
+[Entry outputs, assumptions and replay](checkpoints/056/README.md)

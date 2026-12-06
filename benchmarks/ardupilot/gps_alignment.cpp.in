@@ -140,14 +140,14 @@ extern "C" void sequence(const double *r, unsigned n,double *out) {
 
 // Complete receiver on one lane. The FIFO is owned separately so an episode
 // reset releases its old allocation through the upstream init() method.
-extern "C" bool cold_sequence(const double *r,unsigned n,uint32_t start,double *out,bool reset) {
+extern "C" bool cold_sequence(const double *r,unsigned n,uint32_t start,double *out,bool reset,bool latest,bool unaided) {
     static NavEKF2_core c; static NavEKF2 front; static EKF_obs_buffer_t<NavEKF2_core::Packet> ring;
     if(reset) {
         if(!ring.init(4)) return false;
         c=NavEKF2_core{};front=NavEKF2{};c.frontend=&front;c.storedGPS.ring=&ring;
-        c.PV_AidingMode=c.AID_ABSOLUTE;c.lastTimeGpsReceived_ms=start;
+        c.PV_AidingMode=unaided ? 0 : c.AID_ABSOLUTE;c.lastTimeGpsReceived_ms=start;
     }
-    for(unsigned i=0;i<n;++i,r+=39,out+=38) {
+    for(unsigned i=0;i<n;++i,r+=39,out+=(latest ? 43 : 38)) {
         auto &g=c.dal.rx;
         c.imuSampleTime_ms=uint32_t(r[0]);c.imuDataDelayed.time_ms=uint32_t(r[1]);
         g.stamp=uint32_t(r[2]);g.fix=int(r[3]);g.lag=float(r[4]);g.loc.alt=int32_t(r[5]);
@@ -178,6 +178,11 @@ extern "C" bool cold_sequence(const double *r,unsigned n,uint32_t start,double *
             c.earthRateNED.x,c.earthRateNED.y,c.earthRateNED.z,double(c.gpsGoodToAlign),double(c.lastGpsVelFail_ms),
             double(c.lastGpsVelPass_ms),double(c.gpsNotAvailable)};
         std::copy(values,values+38,out);
+        if(latest) {
+            const auto &fix=c.gpsDataNew;
+            out[38]=fix.vel.x;out[39]=fix.vel.y;out[40]=fix.vel.z;
+            out[41]=fix.pos.x;out[42]=fix.pos.y;
+        }
     }
     return true;
 }

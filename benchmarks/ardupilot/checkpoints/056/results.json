@@ -1,0 +1,31 @@
+{
+  "gyro": {
+    "random_calls": 4096,
+    "adjacent_threshold_calls": 18,
+    "random_passes": 1099,
+    "wrong": 0
+  },
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "members": {
+    "NavEKF2_core::ResetVelocity(void)": "58a778718cde59c849997733874f90478a86f7968dec30d5ddaab38a0098457a",
+    "NavEKF2_core::ResetPosition(void)": "b1e07b9fcd804514359358cc4d29fcea018d532c3b03e400f29aee1514371489",
+    "NavEKF2_core::setAidingMode()": "f685b057b516b4042cbb8b96032a9630af2cd743c32d5b46213ac2ab575c5857",
+    "NavEKF2_core::checkGyroCalStatus(void)": "bdf6628c54c0b33ecfa04f73084a74622120aeead709bb69dd340c05f2bdb54d",
+    "NavEKF2_core::CorrectGPSForAntennaOffset(gps_elements &gps_data) const": "e3042e25e013bbfa9b350ead8776a5030352f2c1fff92f18352f2ba766c33b6f",
+    "NavEKF2_core::CorrectExtNavForSensorOffset(Vector3F &ext_position) const": "0b541baa8f646c39f8097d0fcd741eb82a9054cb4029b4ef7df7bbd918e3e6e2",
+    "NavEKF2_core::readyToUseGPS(void) const": "401eabe5b2324245f0da2d20e756fa076e17bc3241b6fceb75bb0f9768695587",
+    "NavEKF2_core::readyToUseRangeBeacon(void) const": "7ce1958565f6b2685f2659b2ee2e431445c3476db121bf00dcf2dc84feed9eba",
+    "NavEKF2_core::readyToUseExtNav(void) const": "81a6d8a3d1fb8e8cc1c4b1e4f06dff3ff27bbe42672bd7b34e0103b4ae6b492c",
+    "NavEKF2_core::optFlowDataPresent(void) const": "3d4d8ff047fbc5b41e5dcc7f9cd181baaef4069f22428ca4d455668e7071b130",
+    "NavEKF2_core::zeroRows(Matrix24 &covMat, uint8_t first, uint8_t last)": "15422abff6cb459680886a14db5e9aa8e940e1c773d5499f70060ad5e26f77dc",
+    "NavEKF2_core::zeroCols(Matrix24 &covMat, uint8_t first, uint8_t last)": "dbf614cee99755447885a46d04583c8d2fb8733702c7d4c1e8e02542b202863f"
+  },
+  "cases": 4096,
+  "failures": 0,
+  "worst": [
+    0.0,
+    8.881784197001252e-16,
+    0.0
+  ],
+  "first": null
+}

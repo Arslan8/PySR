@@ -1,0 +1,76 @@
+[
+  {
+    "discovery": false,
+    "equation": "y = x0 + x2 * x1",
+    "tree": [
+      "primitive",
+      "+",
+      [
+        [
+          "variable",
+          0,
+          []
+        ],
+        [
+          "primitive",
+          "*",
+          [
+            [
+              "variable",
+              2,
+              []
+            ],
+            [
+              "variable",
+              1,
+              []
+            ]
+          ]
+        ]
+      ]
+    ],
+    "selected_calls": 0,
+    "max_error": 0.0,
+    "failures": 0,
+    "evaluations": 36842.0,
+    "iterations": 30,
+    "seconds": 21.84906472521834
+  },
+  {
+    "discovery": true,
+    "equation": "y = x0 + x2 * x1",
+    "tree": [
+      "primitive",
+      "+",
+      [
+        [
+          "variable",
+          0,
+          []
+        ],
+        [
+          "primitive",
+          "*",
+          [
+            [
+              "variable",
+              2,
+              []
+            ],
+            [
+              "variable",
+              1,
+              []
+            ]
+          ]
+        ]
+      ]
+    ],
+    "selected_calls": 0,
+    "max_error": 0.0,
+    "failures": 0,
+    "evaluations": 34453.0,
+    "iterations": 30,
+    "seconds": 7.076642392901704
+  }
+]

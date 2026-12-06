@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "056/results.json": "0dd0ca6a04bcb18c9fd214a050b72aa006cbec8000a9e69f32e88434c268ba18",
+    "056/coupled.json": "1e776fdf2f6ddbdbd18f662f54ab96481d5a16f960175af4b87be3f4d30141c6"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_PosVelFusion.cpp",
+        "line": 15,
+        "body_hash": "58a778718cde59c849997733874f90478a86f7968dec30d5ddaab38a0098457a"
+      },
+      "artifact": "056/results.json",
+      "record": [
+        "failures"
+      ],
+      "evidence": "sampled",
+      "domain": "4096 random resets in the three aiding modes, fresh and stale GPS and external velocity, mixed receiver/accelerometer offsets, bounded positive variances and full covariance. Four stored output samples plus current and delayed outputs."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_PosVelFusion.cpp",
+        "line": 73,
+        "body_hash": "b1e07b9fcd804514359358cc4d29fcea018d532c3b03e400f29aee1514371489"
+      },
+      "artifact": "056/results.json",
+      "record": [
+        "failures"
+      ],
+      "evidence": "sampled",
+      "domain": "Same 4096 reset pairs including range beacon, external position with visual-odometry offsets disabled, stale observations, GPS horizon projection at float clock precision."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Control.cpp",
+        "line": 470,
+        "body_hash": "bdf6628c54c0b33ecfa04f73084a74622120aeead709bb69dd340c05f2bdb54d"
+      },
+      "artifact": "056/results.json",
+      "record": [
+        "gyro",
+        "wrong"
+      ],
+      "evidence": "sampled",
+      "domain": "Random orientation, three positive diagonal variances, compass on and off, variable dt; 4096 calls plus 18 adjacent or exact threshold probes."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Control.cpp",
+        "line": 152,
+        "body_hash": "f685b057b516b4042cbb8b96032a9630af2cd743c32d5b46213ac2ab575c5857"
+      },
+      "artifact": "056/coupled.json",
+      "record": [
+        "failures"
+      ],
+      "evidence": "sampled",
+      "domain": "Full native member from no aiding through first absolute GPS entry, including both resets and gyro learned state. 48 cold receiver sequences, no competing aid, prescribed tilt/yaw readiness and bias covariance schedule. Diagnostic text excluded. Other modes remain open."
+    }
+  ]
+}
