@@ -1,5 +1,24 @@
 # ArduPilot EKF2 — next 24 hours of work
 
+## Next working day, starting at checkpoint 039
+
+The next target is the vertical position correction for one accepted barometer
+observation in native `FuseVelPosNED()`. The [frozen origin-height model](checkpoints/039/results.json)
+passed its mixed-mode challenge. Current coverage is **5 of 222 indexed
+definitions (2.25%)** on recorded domains.
+
+| Engineering time | Work | Deliverable |
+|---|---|---|
+| 0–5 h | Pin the same native revision and isolate one vertical observation. Identify the probe boundaries, precision, enabled states, and whether covariance cleanup and attitude correction execute. | Reproducible native transition with prior state and covariance, measurement, gain, health decision and posterior values. |
+| 5–11 h | Generate random states, positive-semidefinite covariances with varying off-diagonal entries, and positive measurement variances. Fit from repeated calls with disjoint training and selection seeds. | Frozen equations, supplied model-family assumptions, observed fields and optional hints. All ArduPilot adapters stay in the benchmark. |
+| 11–19 h | Evaluate held-out calls for ordinary accepted observations and inhibited states. Exercise rejection separately if reachable. Compare each observed state, gain and covariance entry. | Tolerances fixed before testing, counts by regime, worst errors and replayable failures. |
+| 19–24 h | Reload the frozen model in a fresh process and replay the verdict. Publish the probe, equations, configuration and results on this branch. | A checkpoint recording the native code exercised and the coverage delta. An extracted-block test adds zero whole-member recoveries. |
+
+If the native probe fails to reproduce the transition, checkpoint the failing
+case and build details. The one-day deliverable is a verdict on this update.
+
+## Previous plan and outcome
+
 Plan baseline: checkpoint 038, ArduCopter 4.5.7, source revision
 `2a3dc4b7bf2507120f7378a7b2fde73185e0c325`. The day’s deliverable is a
 reproducible verdict on the GPS origin-height correction across acceptance,
