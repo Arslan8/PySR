@@ -83,3 +83,18 @@ This checkout declares PySR 2.7.3 and SymbolicRegression.jl ~2.7.2. The adapter 
 The evidence is predictive. A useful library can differ from the generating formula, and observations of a final output do not identify a unique internal implementation. Corpus-based abstraction and iterative library learning have precedents in [Stitch](https://arxiv.org/abs/2211.16605) and [DreamCoder](https://arxiv.org/abs/2006.08381). Here the corpus comes from symbolic regression searches.
 
 The [benchmark report](../../benchmarks/recursive_results/README.md) includes the observed hierarchy, held-out errors, reproduction commands, and saved search histories.
+
+## Can scalar observations reveal a matrix layout?
+
+Run `python examples/matrix_discovery.py --output matrix-run`. Each observation supplies eight shuffled real-valued features and four scalar output channels. Only the generator knows how to reshape the features into two matrices. Four independent PySR fits use addition and multiplication, with 150 iterations per channel. In the recorded run all four winners were primitive expressions.
+
+A separate recognizer examines the frozen equations. It groups inputs that feed identical sets of outputs, tries row and column assignments, and requires every product term in every output to agree on the same inner-index pairing. If the equations fail that check it reports a null layout. This tests a matrix-product hypothesis after search. Multiplication by matrices of arbitrary shape and tensor-valued operators inside the search grammar remain open.
+
+With 320 training pairs, 128 selection pairs and 512 fresh test pairs, the four scalar predictors gave a combined MSE of 7.68e-33. The recovered layout was:
+
+```text
+[[y0, y1],    [[x0, x6],    [[x4, x5],
+ [y2, y3]] =   [x3, x7]] @   [x1, x2]]
+```
+
+Using NumPy matrix multiplication with that layout reproduced all test entries exactly. The observations admit equivalent layouts, including simultaneous permutations of the contracted index. They support a structured interpretation of the features without identifying an original memory layout. [Recorded experiment](../../benchmarks/recursive_results/matrix-2x2.json)

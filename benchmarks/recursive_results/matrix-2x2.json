@@ -1,0 +1,111 @@
+{
+  "layout_max_test_error": 0.0,
+  "equations": [
+    "x0 * x4 + x1 * x6",
+    "x5 * x0 + x2 * x6",
+    "x4 * x3 + x1 * x7",
+    "x3 * x5 + x7 * x2"
+  ],
+  "shared_inputs": [
+    {
+      "inputs": [
+        0,
+        6
+      ],
+      "outputs": [
+        0,
+        1
+      ]
+    },
+    {
+      "inputs": [
+        1,
+        4
+      ],
+      "outputs": [
+        0,
+        2
+      ]
+    },
+    {
+      "inputs": [
+        2,
+        5
+      ],
+      "outputs": [
+        1,
+        3
+      ]
+    },
+    {
+      "inputs": [
+        3,
+        7
+      ],
+      "outputs": [
+        2,
+        3
+      ]
+    }
+  ],
+  "inferred_layout": {
+    "left_features": [
+      [
+        0,
+        6
+      ],
+      [
+        3,
+        7
+      ]
+    ],
+    "right_features": [
+      [
+        4,
+        5
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "output_channels": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        3
+      ]
+    ]
+  },
+  "mse": 7.682163621836637e-33,
+  "per_channel_max_error": [
+    8.881784197001252e-16,
+    8.881784197001252e-16,
+    4.440892098500626e-16,
+    4.440892098500626e-16
+  ],
+  "test_examples": 512,
+  "feature_permutation": [
+    0,
+    6,
+    7,
+    2,
+    4,
+    5,
+    1,
+    3
+  ],
+  "iterations": 600,
+  "evaluations": 724919.0,
+  "fit_seconds": 60.06437087175436,
+  "versions": {
+    "pysr": "2.7.3",
+    "numpy": "2.5.5",
+    "juliacall": "0.9.36",
+    "julia": "1.11.9",
+    "SymbolicRegression": "2.7.2"
+  }
+}
