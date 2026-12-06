@@ -1,6 +1,10 @@
 """Active finite-alphabet identification of deterministic resettable streams."""
 
+import json
+from collections import deque
 from dataclasses import dataclass
+from itertools import chain, count, islice, product
+from pathlib import Path
 
 import numpy as np
 
@@ -9,6 +13,42 @@ import numpy as np
 class StreamMachine:
     alphabet: tuple
     transitions: tuple  # state zero is initial; cells hold (next state, output)
+
+    @classmethod
+    def load(cls, directory):
+        """Restore a scalar stream table from a completed callable run."""
+        path = Path(directory)
+        manifest = json.loads((path / "manifest.json").read_text())
+        if manifest.get("schema") != 1 or manifest.get("kind") != "discrete_stream":
+            raise ValueError("unsupported discrete stream manifest")
+        model = cls.unpack(json.loads((path / "stream.json").read_text()))
+        if (
+            list(model.alphabet) != manifest["alphabet"]
+            or not model.alphabet
+            or len(set(model.alphabet)) != len(model.alphabet)
+            or not model.transitions
+        ):
+            raise ValueError("invalid stored stream alphabet or table")
+        for row in model.transitions:
+            if len(row) != len(model.alphabet):
+                raise ValueError("invalid stored transition row")
+            for dest, output in row:
+                if type(dest) is not int or not 0 <= dest < len(model.transitions):
+                    raise ValueError("invalid stored destination")
+                _scalar(output)
+        return model
+
+    def format_model(self):
+        """Render the learned transition and output for each input in alphabet order."""
+        lines = [
+            "initial state = 0",
+            "state | " + " | ".join(f"input {s!r}" for s in self.alphabet),
+        ]
+        for i, row in enumerate(self.transitions):
+            cells = [f"{dest} / {output!r}" for dest, output in row]
+            lines.append(f"{i} | " + " | ".join(cells))
+        lines.append("cell = next state / output")
+        return "\n".join(lines)
 
     def predict(self, word):
         symbols = {s: i for i, s in enumerate(self.alphabet)}
@@ -55,13 +95,80 @@ class StreamMachine:
         )
 
 
+def _systematic_words(model, suffixes):
+    """Extend a shortest access word to each reachable state, then probe its outputs."""
+    access = {0: ()}
+    queue = deque([0])
+    while queue:
+        state = queue.popleft()
+        for symbol, (dest, _) in zip(model.alphabet, model.transitions[state]):
+            if dest not in access:
+                access[dest] = access[state] + (symbol,)
+                queue.append(dest)
+    seen = set()
+    for depth in count():
+        for middle in product(model.alphabet, repeat=depth):
+            for prefix in access.values():
+                for suffix in suffixes:
+                    word = prefix + middle + suffix
+                    if word not in seen:
+                        seen.add(word)
+                        yield word
+
+
+def _window_words(alphabet, max_length, allowance):
+    """Split a de Bruijn cycle into overlapping reset-delimited episodes."""
+    if not allowance:
+        return
+    base = len(alphabet)
+    if base == 1:
+        yield alphabet * min(allowance, max_length)
+        return
+    if allowance < base:
+        for i in range(0, allowance, max_length):
+            yield alphabet[i : min(i + max_length, allowance)]
+        return
+
+    # Each graph edge represents one length-order window. Account for the
+    # overlap needed after every reset before allocating the graph.
+    order, edges = 1, base
+    while order < max_length:
+        next_edges = edges * base
+        stride = max_length - order
+        chunks = (next_edges + stride - 1) // stride
+        if next_edges + chunks * order > allowance:
+            break
+        order, edges = order + 1, next_edges
+    vertices = edges // base
+    next_symbol = [0] * vertices
+    stack = [(0, None)]
+    reverse_cycle = []
+    while stack:
+        vertex, incoming = stack[-1]
+        symbol = next_symbol[vertex]
+        if symbol < base:
+            next_symbol[vertex] += 1
+            stack.append(((vertex * base + symbol) % vertices, symbol))
+        else:
+            stack.pop()
+            if incoming is not None:
+                reverse_cycle.append(alphabet[incoming])
+    cycle = tuple(reversed(reverse_cycle))
+    linear = cycle + cycle[: order - 1]
+    for i in range(0, edges, max_length - order + 1):
+        yield linear[i : i + max_length]
+
+
 def fit_stream_machine(
     episode,
     alphabet,
     *,
     max_queries=10000,
+    max_symbols=None,
     max_states=128,
     checks=100,
+    systematic_checks=0,
+    window_symbols=0,
     check_length=32,
     seed=0,
     log=None,
@@ -70,20 +177,32 @@ def fit_stream_machine(
     """Probe fresh episodes, refine state partitions using distinguishing suffixes.
 
     Close a table of access strings against all one-symbol extensions. Random
-    conformance challenges supply counterexamples. A passed batch is empirical.
+    and optional systematic challenges supply counterexamples. Challenge counts
+    apply per closed hypothesis. Episode and symbol budgets cover the entire fit.
+    A passed batch is empirical.
     """
     alphabet = tuple(alphabet)
     if (
         not alphabet
         or len(set(alphabet)) != len(alphabet)
         or any(
-            type(v) is not int or v < 1
-            for v in (max_queries, max_states, checks, check_length)
+            type(v) is not int or v < 1 for v in (max_queries, max_states, check_length)
+        )
+        or any(
+            type(v) is not int or v < 0
+            for v in (checks, systematic_checks, window_symbols)
+        )
+        or checks + systematic_checks + window_symbols == 0
+        or (
+            max_symbols is not None
+            and (type(max_symbols) is not int or max_symbols < 1)
         )
     ):
         raise ValueError("invalid alphabet or search bounds")
     cache = {}
-    count = 0
+    episodes_run = symbols_run = 0
+    challenges = {"random": 0, "systematic": 0, "windows": 0}
+    counterexamples = []
     suffixes = [(a,) for a in alphabet]
     prefixes = [()]
     rng = np.random.default_rng(seed)
@@ -91,7 +210,10 @@ def fit_stream_machine(
     def finish(model, reason):
         if statistics is not None:
             statistics.update(
-                queries=count,
+                queries=episodes_run,
+                symbols=symbols_run,
+                challenges=challenges.copy(),
+                counterexamples=counterexamples.copy(),
                 reason=reason,
                 suffixes=len(suffixes),
                 access_strings=len(prefixes),
@@ -102,12 +224,15 @@ def fit_stream_machine(
         pass
 
     def query(word):
-        nonlocal count
+        nonlocal episodes_run, symbols_run
         if word not in cache:
-            if count >= max_queries:
-                raise Exhausted
+            if episodes_run >= max_queries:
+                raise Exhausted("query budget")
+            if max_symbols is not None and symbols_run + len(word) > max_symbols:
+                raise Exhausted("symbol budget")
             result = tuple(episode(word))
-            count += 1
+            episodes_run += 1
+            symbols_run += len(word)
             if len(result) != len(word):
                 raise ValueError("expected one output per input")
             if log is not None:
@@ -158,17 +283,35 @@ def fit_stream_machine(
                 for group in groups.values()
             )
             model = StreamMachine(alphabet, table)
-            for _ in range(checks):
-                word = tuple(
+            random_words = (
+                tuple(
                     alphabet[i] for i in rng.integers(len(alphabet), size=check_length)
                 )
+                for _ in range(checks)
+            )
+            suite = chain(
+                (("random", word) for word in random_words),
+                (
+                    ("windows", word)
+                    for word in _window_words(alphabet, check_length, window_symbols)
+                ),
+                (
+                    ("systematic", word)
+                    for word in islice(
+                        _systematic_words(model, suffixes), systematic_checks
+                    )
+                ),
+            )
+            for kind, word in suite:
                 query(word)
+                challenges[kind] += 1
                 prediction = model.predict(word)
                 mismatch = next(
                     (i for i, y in enumerate(prediction, 1) if y != cache[word[:i]]),
                     None,
                 )
                 if mismatch is not None:
+                    counterexamples.append({"kind": kind, "word": word[:mismatch]})
                     known = set(prefixes)
                     prefixes.extend(
                         word[:i]
@@ -177,6 +320,88 @@ def fit_stream_machine(
                     )
                     break
             else:
-                return finish(model, "passed random challenges")
-    except Exhausted:
-        return finish(None, "query budget")
+                return finish(
+                    model,
+                    "passed bounded challenges"
+                    if systematic_checks or window_symbols
+                    else "passed random challenges",
+                )
+    except Exhausted as exc:
+        return finish(None, str(exc))
+
+
+def _scalar(value):
+    if isinstance(value, (int, np.integer, bool, np.bool_)):
+        return int(value)
+    if isinstance(value, (float, np.floating)) and np.isfinite(value):
+        converted = float(value)
+        if np.isfinite(converted) and converted == value:
+            return converted
+    raise ValueError("expected a finite scalar numerical symbol")
+
+
+def recover_discrete_callable(
+    function,
+    alphabet,
+    *,
+    reset,
+    output,
+    seed=0,
+    max_queries=10000,
+    max_symbols=None,
+    max_states=128,
+    checks=100,
+    check_length=32,
+    systematic_checks=0,
+    window_symbols=0,
+):
+    """Learn a Mealy machine from scalar calls and a deterministic reset callback.
+
+    Save an inspectable transition table, query transcript and budget outcome.
+    On exhaustion return None and retain the evidence collected so far.
+    """
+    alphabet = tuple(map(_scalar, alphabet))
+    options = {
+        "seed": seed,
+        "max_queries": max_queries,
+        "max_symbols": max_symbols,
+        "max_states": max_states,
+        "checks": checks,
+        "check_length": check_length,
+        "systematic_checks": systematic_checks,
+        "window_symbols": window_symbols,
+    }
+    path = Path(output)
+    path.mkdir(parents=True, exist_ok=False)
+    manifest = {
+        "schema": 1,
+        "kind": "discrete_stream",
+        "alphabet": alphabet,
+        "config": options,
+    }
+    (path / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+
+    stats = {}
+    with (path / "queries.jsonl").open("w", buffering=1) as stream:
+
+        def record(row):
+            print(json.dumps(row, allow_nan=False), file=stream)
+
+        def episode(word):
+            result = []
+            try:
+                reset()
+                for symbol in word:
+                    result.append(_scalar(function(symbol)))
+            except Exception as exc:
+                record({"input": word, "output": result, "error": repr(exc)})
+                raise
+            return result
+
+        model = fit_stream_machine(
+            episode, alphabet, statistics=stats, log=record, **options
+        )
+    (path / "statistics.json").write_text(json.dumps(stats, indent=2) + "\n")
+    if model is not None:
+        (path / "stream.json").write_text(json.dumps(model.pack(), indent=2) + "\n")
+    return model

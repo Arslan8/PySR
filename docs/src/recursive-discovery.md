@@ -79,6 +79,54 @@ functions with absent and misleading guides. See the reproduction commands
 in `benchmarks/synthetic/README.md`.
 
 
+## Recovering a discrete stream with hidden state
+
+For a deterministic, resettable scalar callable with a **known finite input
+alphabet**, the finite-state backend can infer a transition table from repeated
+calls. Histories whose future outputs differ occupy different inferred states.
+The state numbers describe observable behavior. The target's state variables,
+number of states and transition table are private.
+
+```python
+from pysr.recursive.finite_stream import StreamMachine, recover_discrete_callable
+
+machine = recover_discrete_callable(
+    step, (0, 1, 2), reset=reset, output="stream-run",
+    checks=20, check_length=32, window_symbols=6600,
+    max_queries=3500, max_symbols=25000,
+)
+if machine is not None:
+    frozen = StreamMachine.load("stream-run")
+    print(frozen.format_model())
+    print(frozen.predict([1, 2, 0, 2]))
+```
+
+Every episode starts at reset. Each transition table cell stores the next
+state and the output emitted on that input. The run directory records the
+alphabet, search settings, input/output episodes, discovered counterexamples,
+actual symbol and episode costs, and a table on successful completion.
+The scalar symbolic and discrete table backends have separate model classes.
+
+A closed hypothesis can be challenged with random episodes (`checks` of
+length `check_length`), systematic words (`systematic_checks`), or overlapping
+chunks of a de Bruijn cycle (`window_symbols`). These allowances apply per
+hypothesis. The systematic tests extend a shortest route to each reachable
+state and append suffixes that separate observed behaviors. The cycle schedule
+chooses the largest complete window order that fits its symbol allowance and
+maximum episode length. Chunk overlap preserves window coverage at resets.
+Passing a bounded suite is empirical. Independent model verification requires
+other evidence, such as an exhaustive comparison with an external reference.
+The construction uses established techniques from finite-state conformance
+testing and sequence coverage. [Conformance testing](https://link.springer.com/chapter/10.1007/978-3-031-57249-4_6) · [De Bruijn sequences](https://debruijnsequence.org/)
+
+`max_queries` limits actual reset-delimited episodes across the fit.
+`max_symbols` optionally limits the total individual calls across those
+episodes. Cached prefixes consume neither budget. An episode that would
+exceed either budget is skipped and the run records exhaustion. Enumerating
+all input histories scales exponentially in history length. Probe schedules
+can miss responses that depend on deeper history or a particular reset
+context.
+
 ## Run a search
 
 Install this checkout with `python -m pip install -e .`. From the repository root, run `python examples/recursive_discovery.py` for a complete single-task experiment. The example writes the registry, trial history, and selected models to `run_directory/model.json`.

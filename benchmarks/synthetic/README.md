@@ -253,3 +253,48 @@ known state contract and the finite alphabet. The continuous-input
 result comes from sampled episodes.
 
 [Per-model equations, costs and finite-domain verdicts](checkpoints/023)
+
+## Checkpoint 024
+
+A repeatedly called synthetic function normally returns zero. It returns
+one when its most recent inputs match a private sequence. The numerical
+alphabet is {0, 1, 2}. The discrete learner receives the alphabet, a scalar
+step callable and a reset callback. Each strategy uses the same settings
+across all three private sequence lengths. Learning produces a Mealy
+transition table; the symbolic expression search is a separate backend.
+
+```bash
+python benchmarks/synthetic/hidden_stream.py six-run
+python benchmarks/synthetic/hidden_stream.py seven-run --length 7
+python benchmarks/synthetic/hidden_stream.py eight-run --length 8
+python benchmarks/synthetic/hidden_stream.py eight-run --audit-only
+```
+
+| Probe strategy | Six symbols | Seven symbols | Eight symbols |
+|---|---:|---:|---:|
+| Random episodes of 6 calls | 10/12 | 0/12 | 0/12 |
+| Random episodes of 32 calls | 12/12 | 10/12 | 8/12 |
+| Short systematic continuations and distinguishing suffixes | 12/12 | 0/12 | 0/12 |
+| Overlapping windows, episodes up to 32 calls | 12/12 | 12/12 | 8/12 |
+
+Counts are models independently verified equivalent on every finite sequence
+over the alphabet from reset. Verification checks each reachable combination
+of reference memory and inferred state on all three next inputs. It writes
+a shortest distinguishing word on failure. The reference memory contract
+comes from the generator source and is used exclusively by the evaluator.
+
+Each fit had a ceiling of 3,500 episodes and 25,000 calls. The corresponding
+per-hypothesis allowances were 1,100 short random challenges, 206 long random
+challenges, 1,100 systematic challenges or 6,600 requested window symbols.
+Actual costs differ. For the seven-symbol tasks the window arm used 90,420
+calls across twelve fits, compared with 161,460 for long random episodes.
+The window schedule fits order seven at this allowance. Four eight-symbol
+targets stayed indistinguishable from an always-zero response on its tests.
+The independent comparison found them. No run exhausted its global budget.
+
+For seed 0 and length six, the restored six-state table returns
+`(0, 0, 0, 0, 0, 1)` on `(0, 1, 2, 1, 2, 1)`. The corresponding short
+random search returned a one-state model that predicts six zeros.
+[Six-symbol results](checkpoints/024/six.csv) ·
+[Seven-symbol results](checkpoints/024/seven.csv) ·
+[Eight-symbol results](checkpoints/024/eight.csv)
