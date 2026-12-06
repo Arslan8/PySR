@@ -1,0 +1,1317 @@
+{
+  "source": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "results": [
+    {
+      "size": 3,
+      "rank": 0,
+      "queries": 405,
+      "reason": "passed random challenges",
+      "suffixes": 7,
+      "access_strings": 36,
+      "states": 9,
+      "model": {
+        "alphabet": [
+          0,
+          1
+        ],
+        "transitions": [
+          [
+            [
+              5,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            [
+              6,
+              0
+            ],
+            [
+              4,
+              0
+            ]
+          ],
+          [
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            [
+              7,
+              0
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            [
+              7,
+              0
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ]
+          ],
+          [
+            [
+              7,
+              0
+            ],
+            [
+              7,
+              0
+            ]
+          ]
+        ]
+      },
+      "binary_reference": {
+        "agreement": true,
+        "reachable_pairs": 14,
+        "checked_edges": 28
+      },
+      "binary": {
+        "episodes": 4096,
+        "failures": 0
+      },
+      "ordered": {
+        "episodes": 6561,
+        "failures": 0
+      },
+      "int16_sample": {
+        "episodes": 128,
+        "failures": 0
+      }
+    },
+    {
+      "size": 3,
+      "rank": 1,
+      "queries": 173,
+      "reason": "passed random challenges",
+      "suffixes": 5,
+      "access_strings": 11,
+      "states": 6,
+      "model": {
+        "alphabet": [
+          0,
+          1
+        ],
+        "transitions": [
+          [
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              4,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            [
+              5,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        ]
+      },
+      "binary_reference": {
+        "agreement": true,
+        "reachable_pairs": 14,
+        "checked_edges": 28
+      },
+      "binary": {
+        "episodes": 4096,
+        "failures": 0
+      },
+      "ordered": {
+        "episodes": 6561,
+        "failures": 0
+      },
+      "int16_sample": {
+        "episodes": 128,
+        "failures": 0
+      }
+    },
+    {
+      "size": 3,
+      "rank": 2,
+      "queries": 238,
+      "reason": "passed random challenges",
+      "suffixes": 8,
+      "access_strings": 15,
+      "states": 8,
+      "model": {
+        "alphabet": [
+          0,
+          1
+        ],
+        "transitions": [
+          [
+            [
+              7,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              3,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              4,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              5,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            [
+              6,
+              0
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            [
+              5,
+              0
+            ],
+            [
+              5,
+              1
+            ]
+          ],
+          [
+            [
+              5,
+              0
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        ]
+      },
+      "binary_reference": {
+        "agreement": true,
+        "reachable_pairs": 14,
+        "checked_edges": 28
+      },
+      "binary": {
+        "episodes": 4096,
+        "failures": 0
+      },
+      "ordered": {
+        "episodes": 6561,
+        "failures": 0
+      },
+      "int16_sample": {
+        "episodes": 128,
+        "failures": 0
+      }
+    },
+    {
+      "size": 5,
+      "rank": 0,
+      "queries": 877,
+      "reason": "passed random challenges",
+      "suffixes": 12,
+      "access_strings": 60,
+      "states": 19,
+      "model": {
+        "alphabet": [
+          0,
+          1
+        ],
+        "transitions": [
+          [
+            [
+              10,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              12,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            [
+              11,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            [
+              4,
+              1
+            ],
+            [
+              18,
+              1
+            ]
+          ],
+          [
+            [
+              5,
+              0
+            ],
+            [
+              13,
+              0
+            ]
+          ],
+          [
+            [
+              6,
+              0
+            ],
+            [
+              4,
+              0
+            ]
+          ],
+          [
+            [
+              7,
+              0
+            ],
+            [
+              5,
+              0
+            ]
+          ],
+          [
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ]
+          ],
+          [
+            [
+              9,
+              0
+            ],
+            [
+              7,
+              0
+            ]
+          ],
+          [
+            [
+              16,
+              0
+            ],
+            [
+              8,
+              0
+            ]
+          ],
+          [
+            [
+              14,
+              0
+            ],
+            [
+              12,
+              1
+            ]
+          ],
+          [
+            [
+              6,
+              1
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            [
+              15,
+              0
+            ],
+            [
+              11,
+              1
+            ]
+          ],
+          [
+            [
+              4,
+              0
+            ],
+            [
+              18,
+              1
+            ]
+          ],
+          [
+            [
+              9,
+              0
+            ],
+            [
+              15,
+              0
+            ]
+          ],
+          [
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              1
+            ]
+          ],
+          [
+            [
+              17,
+              0
+            ],
+            [
+              9,
+              0
+            ]
+          ],
+          [
+            [
+              16,
+              0
+            ],
+            [
+              16,
+              0
+            ]
+          ],
+          [
+            [
+              13,
+              0
+            ],
+            [
+              13,
+              1
+            ]
+          ]
+        ]
+      },
+      "binary_reference": {
+        "agreement": true,
+        "reachable_pairs": 27,
+        "checked_edges": 54
+      },
+      "binary": {
+        "episodes": 4096,
+        "failures": 0
+      },
+      "ordered": {
+        "episodes": 6561,
+        "failures": 0
+      },
+      "int16_sample": {
+        "episodes": 128,
+        "failures": 0
+      }
+    },
+    {
+      "size": 5,
+      "rank": 1,
+      "queries": 664,
+      "reason": "passed random challenges",
+      "suffixes": 13,
+      "access_strings": 48,
+      "states": 18,
+      "model": {
+        "alphabet": [
+          0,
+          1
+        ],
+        "transitions": [
+          [
+            [
+              11,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              12,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            [
+              10,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            [
+              4,
+              1
+            ],
+            [
+              17,
+              1
+            ]
+          ],
+          [
+            [
+              5,
+              0
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            [
+              6,
+              0
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            [
+              7,
+              0
+            ],
+            [
+              5,
+              0
+            ]
+          ],
+          [
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              0
+            ]
+          ],
+          [
+            [
+              9,
+              0
+            ],
+            [
+              7,
+              0
+            ]
+          ],
+          [
+            [
+              14,
+              0
+            ],
+            [
+              8,
+              0
+            ]
+          ],
+          [
+            [
+              6,
+              1
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            [
+              16,
+              0
+            ],
+            [
+              12,
+              1
+            ]
+          ],
+          [
+            [
+              13,
+              0
+            ],
+            [
+              10,
+              1
+            ]
+          ],
+          [
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              1
+            ]
+          ],
+          [
+            [
+              15,
+              0
+            ],
+            [
+              9,
+              0
+            ]
+          ],
+          [
+            [
+              14,
+              0
+            ],
+            [
+              14,
+              0
+            ]
+          ],
+          [
+            [
+              9,
+              0
+            ],
+            [
+              13,
+              0
+            ]
+          ],
+          [
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        ]
+      },
+      "binary_reference": {
+        "agreement": true,
+        "reachable_pairs": 27,
+        "checked_edges": 54
+      },
+      "binary": {
+        "episodes": 4096,
+        "failures": 0
+      },
+      "ordered": {
+        "episodes": 6561,
+        "failures": 0
+      },
+      "int16_sample": {
+        "episodes": 128,
+        "failures": 0
+      }
+    },
+    {
+      "size": 5,
+      "rank": 2,
+      "queries": 528,
+      "reason": "passed random challenges",
+      "suffixes": 9,
+      "access_strings": 41,
+      "states": 10,
+      "model": {
+        "alphabet": [
+          0,
+          1
+        ],
+        "transitions": [
+          [
+            [
+              4,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            [
+              2,
+              1
+            ],
+            [
+              6,
+              1
+            ]
+          ],
+          [
+            [
+              5,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            [
+              7,
+              0
+            ],
+            [
+              4,
+              0
+            ]
+          ],
+          [
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            [
+              8,
+              0
+            ],
+            [
+              5,
+              0
+            ]
+          ],
+          [
+            [
+              9,
+              0
+            ],
+            [
+              7,
+              0
+            ]
+          ],
+          [
+            [
+              8,
+              0
+            ],
+            [
+              8,
+              0
+            ]
+          ]
+        ]
+      },
+      "binary_reference": {
+        "agreement": true,
+        "reachable_pairs": 27,
+        "checked_edges": 54
+      },
+      "binary": {
+        "episodes": 4096,
+        "failures": 0
+      },
+      "ordered": {
+        "episodes": 6561,
+        "failures": 0
+      },
+      "int16_sample": {
+        "episodes": 128,
+        "failures": 0
+      }
+    },
+    {
+      "size": 5,
+      "rank": 3,
+      "queries": 881,
+      "reason": "passed random challenges",
+      "suffixes": 14,
+      "access_strings": 61,
+      "states": 17,
+      "model": {
+        "alphabet": [
+          0,
+          1
+        ],
+        "transitions": [
+          [
+            [
+              5,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              6,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            [
+              4,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            [
+              2,
+              1
+            ],
+            [
+              15,
+              1
+            ]
+          ],
+          [
+            [
+              13,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              1
+            ]
+          ],
+          [
+            [
+              7,
+              0
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            [
+              10,
+              0
+            ],
+            [
+              13,
+              1
+            ]
+          ],
+          [
+            [
+              9,
+              0
+            ],
+            [
+              7,
+              0
+            ]
+          ],
+          [
+            [
+              14,
+              0
+            ],
+            [
+              10,
+              0
+            ]
+          ],
+          [
+            [
+              11,
+              0
+            ],
+            [
+              12,
+              1
+            ]
+          ],
+          [
+            [
+              14,
+              0
+            ],
+            [
+              10,
+              1
+            ]
+          ],
+          [
+            [
+              10,
+              1
+            ],
+            [
+              13,
+              1
+            ]
+          ],
+          [
+            [
+              12,
+              1
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            [
+              16,
+              0
+            ],
+            [
+              11,
+              0
+            ]
+          ],
+          [
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            [
+              14,
+              0
+            ],
+            [
+              14,
+              0
+            ]
+          ]
+        ]
+      },
+      "binary_reference": {
+        "agreement": true,
+        "reachable_pairs": 27,
+        "checked_edges": 54
+      },
+      "binary": {
+        "episodes": 4096,
+        "failures": 0
+      },
+      "ordered": {
+        "episodes": 6561,
+        "failures": 0
+      },
+      "int16_sample": {
+        "episodes": 128,
+        "failures": 0
+      }
+    },
+    {
+      "size": 5,
+      "rank": 4,
+      "queries": 924,
+      "reason": "passed random challenges",
+      "suffixes": 12,
+      "access_strings": 59,
+      "states": 17,
+      "model": {
+        "alphabet": [
+          0,
+          1
+        ],
+        "transitions": [
+          [
+            [
+              5,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              6,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            [
+              4,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            [
+              2,
+              1
+            ],
+            [
+              16,
+              1
+            ]
+          ],
+          [
+            [
+              15,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            [
+              8,
+              0
+            ],
+            [
+              6,
+              1
+            ]
+          ],
+          [
+            [
+              7,
+              0
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            [
+              9,
+              0
+            ],
+            [
+              15,
+              1
+            ]
+          ],
+          [
+            [
+              10,
+              0
+            ],
+            [
+              7,
+              0
+            ]
+          ],
+          [
+            [
+              13,
+              1
+            ],
+            [
+              14,
+              1
+            ]
+          ],
+          [
+            [
+              11,
+              0
+            ],
+            [
+              9,
+              0
+            ]
+          ],
+          [
+            [
+              12,
+              0
+            ],
+            [
+              13,
+              1
+            ]
+          ],
+          [
+            [
+              11,
+              0
+            ],
+            [
+              11,
+              1
+            ]
+          ],
+          [
+            [
+              11,
+              1
+            ],
+            [
+              9,
+              1
+            ]
+          ],
+          [
+            [
+              9,
+              1
+            ],
+            [
+              15,
+              1
+            ]
+          ],
+          [
+            [
+              14,
+              1
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        ]
+      },
+      "binary_reference": {
+        "agreement": true,
+        "reachable_pairs": 27,
+        "checked_edges": 54
+      },
+      "binary": {
+        "episodes": 4096,
+        "failures": 0
+      },
+      "ordered": {
+        "episodes": 6561,
+        "failures": 0
+      },
+      "int16_sample": {
+        "episodes": 128,
+        "failures": 0
+      }
+    }
+  ]
+}

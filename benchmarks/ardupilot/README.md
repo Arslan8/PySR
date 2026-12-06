@@ -319,3 +319,51 @@ test the native function as implemented. The learner evaluates in Float64.
 The wider range magnifies absolute rounding differences. The ledger records
 the number exceeding each specified tolerance.
 [Equations, control outcome and errors](checkpoints/008/results.json)
+
+### Checkpoint 009 — learn a state machine from fresh calls
+
+```bash
+python benchmarks/ardupilot/order_input.py --source "$ARDUPILOT_SOURCE" --out new-order-run
+```
+
+The target is upstream `ModeFilter<int16_t,N>::apply` for N in {3,5} and
+every in-range return rank. Each episode constructs a fresh filter so both
+the sample buffer and the eviction phase start in their constructor state.
+The learner sees only ordered input/output sequences. It submits binary
+episodes, groups prefixes by their responses to probe suffixes, and adds
+suffixes to distinguish states. A closed, consistent table defines a Mealy
+machine: each input symbol produces an output and a next state. Random
+challenges refine the table when a prediction fails. The default budget is
+10,000 fresh episodes and 128 states per fit. The learner receives neither
+buffer width nor return rank.
+
+To apply the binary machine to an ordered sequence, the evaluator runs one
+binary stream for each distinct input threshold, testing whether each input
+is at least that threshold. The largest threshold whose output bit is one
+gives the numeric output. This is an additional hypothesis about how to use
+the learned machine. Filters that perform arithmetic need a different model.
+The current evaluator processes finite episodes and can take quadratic
+time when every sample is distinct.
+
+The runner freezes and restores every machine. It compares every output to
+the compiled function on every 12-step binary stream, every 8-step stream
+over {-3,1,7}, and 128 random 48-step streams sampled from the int16 range.
+The [results](checkpoints/009/results.json) count an entire episode as failed
+if any prefix differs.
+
+There is also a source-based all-length check for these eight configurations.
+At a fixed threshold, the sorted native buffer consists of zeros followed by
+ones. Its occupancy and number of ones determine every rank. Before it fills,
+insertion adds one bit and the native readout uses the middle rank. When
+full, eviction removes the extreme chosen by the alternating phase, then
+insertion adds the new bit. Projecting numeric samples to threshold bits
+commutes with each of those operations, including ties. For each rank the
+verifier explores the reachable pairs of a learned state and this
+source-derived binary reference state, beginning at construction. Agreement
+on both outgoing edges of every reachable pair establishes agreement by
+induction. The reference is used only after model freeze. Since the
+native output is always a stored input, its threshold bits determine its
+int16 value exactly. This argument covers finite int16 streams of arbitrary
+length from construction. Midstream reset and floating-point inputs have
+separate semantics outside this check.
+[Upstream filter](https://github.com/ArduPilot/ardupilot/blob/2a3dc4b7bf2507120f7378a7b2fde73185e0c325/libraries/Filter/ModeFilter.cpp)
