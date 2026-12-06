@@ -1,0 +1,36 @@
+{
+  "pass_age": 10001,
+  "fail_age": 5001,
+  "masks": [
+    32,
+    64,
+    128,
+    8,
+    8,
+    4,
+    2,
+    1,
+    16
+  ],
+  "velocity_weights": [
+    0.10000000149011612,
+    0.8999999761581421
+  ],
+  "lane_accept": [
+    true,
+    true,
+    false,
+    true
+  ],
+  "frontend_accept": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true
+  ],
+  "metres_per_cm": 0.01
+}

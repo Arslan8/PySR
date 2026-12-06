@@ -195,3 +195,10 @@ trajectory supplies its own innovation ratios to the next receiver quality
 check. All 8,192 coupled frames passed. Sampled coverage reached 16/222.
 The next missing receiver boundary is qualification before alignment and
 establishment of a usable origin. [Evidence and replay](checkpoints/053/README.md)
+
+**Checkpoint 054 outcome.** The fitted receiver now acquires its origin from
+numeric arrivals and executes the searched reference-height equation at
+acquisition. All 8,192 held-out coupled frames passed. Sampled definition
+coverage reached 21/222. The next integration boundary is the transition
+from unaided to GPS aiding, including native position and velocity resets
+and the response to loss of aiding. [Scope, outputs and replay](checkpoints/054/README.md)

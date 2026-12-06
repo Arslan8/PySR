@@ -1,0 +1,89 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "members": {
+    "NavEKF2_core::calcGpsGoodToAlign(void)": "e490f20364c19f8ecac6a497aaf907f98fc3130cbb9c514fd18f80f200153297",
+    "NavEKF2_core::setOrigin(const Location &loc)": "2106209c20294705fb7b4642796cb2bde2b30808fc59cb5de9a226a8b18c1f25",
+    "NavEKF2_core::setOriginLLH(const Location &loc)": "0349462779e35e84c829b9cbe3e6d9cd8bb7e3e86986079334328b39744430d8",
+    "NavEKF2::setOriginLLH(const Location &loc)": "70dfc2db90f4a73b2d82a08f4ef2229fa30724cf78dfd715c79700533f483001"
+  },
+  "boundary_checks": {
+    "readiness": [
+      false,
+      false,
+      true,
+      true,
+      false
+    ],
+    "frames": 8
+  },
+  "seed": 5401,
+  "frames": 8192,
+  "failures": 0,
+  "first_failure": null,
+  "max_errors": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    3.552713678800501e-15,
+    0.0,
+    8.881784197001252e-16,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    4.640191083747549e-12,
+    0.0,
+    2.684639789391364e-12,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "lane_origins": 62,
+  "no_wait_origin_errors": 5831,
+  "example": {
+    "episode": 1,
+    "frame": 34,
+    "time_ms": 4750.0,
+    "native": [
+      1.0,
+      -192918264.0,
+      -127888654.0,
+      141756.0,
+      1419.2722540117409,
+      2.546636843978938,
+      6.882634647982894e-05,
+      0.0,
+      2.4091624055325733e-05
+    ],
+    "fitted": [
+      1.0,
+      -192918264.0,
+      -127888654.0,
+      141756.0,
+      1419.2722540117409,
+      2.546636843978938,
+      6.882634714212929e-05,
+      0.0,
+      2.4091622416502883e-05
+    ]
+  }
+}

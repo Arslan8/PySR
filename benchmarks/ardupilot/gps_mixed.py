@@ -51,8 +51,12 @@ class MixedSelector:
         self.reader = reader
         self.ratios = np.zeros(2)
         self.log = []
+        self.cold = self.raw.shape[1] == 39
+        self.origins = []
         if reader:
-            reader(warm, self.start)
+            initial = reader(warm, self.start)
+            if self.cold:
+                self.origins.extend(initial[:, 25:])
         else:
 
             def rows():
@@ -62,16 +66,22 @@ class MixedSelector:
 
             self.packets = gps_arrivals.predicted_packets(rows(), self.start, *models)
             for _ in warm:
-                next(self.packets)
+                value = next(self.packets)
+                if self.cold:
+                    self.origins.append(value[25:])
 
-    def measurement(self, i, imu, down, matrix):
+    def measurement(self, i, imu, down, matrix, current_down):
         self.current = self.raw[i].copy()
         self.current[1] = imu[8]
         self.current[18:20] = self.ratios
+        if self.cold:
+            self.current[35:37] = [down, current_down]
         if self.reader:
             rx = self.reader(self.current[None, :], self.start, reset=False)[0]
         else:
             rx = next(self.packets)
+        if self.cold:
+            self.origins.append(rx[25:])
         ready = bool(rx[17])
         vel = ready and self.current[6] <= 1
         g = gps_geometry.baseline()
@@ -85,7 +95,7 @@ class MixedSelector:
         obs = self.correct(g, rx[23:25])
         self.height.rows[i, [5, 6, 7, 8, 9, 10, 11, 18]] = [
             rx[0],
-            1,
+            rx[25] if self.cold else 1,
             rx[13],
             ready,
             -obs[5],
@@ -103,7 +113,7 @@ class MixedSelector:
             mode |= 128  # Native velocity consistency test uses only N/E.
         if self.height.rows[i, 4] == 2:
             mode |= 256  # GPS primary height inhibits the separate bad-IMU test.
-        self.log.append(np.r_[rx, obs, self.ratios, mode])
+        self.log.append(np.r_[rx[:25], obs, self.ratios, mode])
         return z, np.array([rx[4], rx[5], hvar, rx[7]]), mode
 
     def feedback(self, d, mode):

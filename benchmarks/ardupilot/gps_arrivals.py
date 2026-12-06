@@ -207,13 +207,17 @@ def fit(run):
     }
 
 
-def predicted_packets(rows, start, model, accuracy_tree=None, geometry_model=None):
+def predicted_packets(
+    rows, start, model, accuracy_tree=None, geometry_model=None, alignment=None
+):
     last = start
     bad = stamp = height = spd = pos = vert = scale = vv = lpf = peak = 0
     spass = ipass = good = check = passed = failed = 0
     fifo = deque(maxlen=4)
     delayed = (0,) * (7 if geometry_model is not None else 2)
     for r in rows:
+        if alignment is not None:
+            alignment.external(r)
         now, horizon, msg = map(int, r[:3])
         dt = (msg - last) % MOD
         if r[6] != 3 and dt >= model["min_interval_ms"]:
@@ -221,18 +225,6 @@ def predicted_packets(rows, start, model, accuracy_tree=None, geometry_model=Non
             if not bad:
                 last = msg
                 stamp = max((msg - int(F(1000) * F(r[4])) - 5) % MOD, horizon)
-                height = (
-                    float(F(0.01 * int(r[5]) - 20.25))
-                    if not r[7]
-                    else 0.01 * (int(r[5]) - 2000)
-                )
-                packet = (stamp, height)
-                if geometry_model is not None:
-                    packet += (
-                        *r[25:28].astype(np.float32).astype(float),
-                        *gps_geometry.project_location(r[21:25], geometry_model),
-                    )
-                fifo.append(packet)
                 config = model["accuracy"]
                 alpha = min(float(F(config["rate_per_ms"]) * F(dt)), 1.0)
                 previous = np.array([spd, pos, vert])
@@ -284,6 +276,32 @@ def predicted_packets(rows, start, model, accuracy_tree=None, geometry_model=Non
                 elif (now - failed) % MOD >= model["first_pass_ms"]:
                     ipass = True
                 good = bool(spass and ipass)
+                origin = r[21:23]
+                origin_alt, reference, valid = 2000, 20.25, True
+                if alignment is not None:
+                    alignment.accept(r, spd, vert, delayed)
+                    lane = alignment.lane
+                    origin, origin_alt, reference, valid = (
+                        lane.origin[:2],
+                        lane.origin[2],
+                        lane.ref,
+                        lane.valid,
+                    )
+                if valid:
+                    height = (
+                        float(F(0.01 * int(r[5]) - reference))
+                        if not r[7]
+                        else 0.01 * (int(r[5]) - origin_alt)
+                    )
+                    packet = (stamp, height)
+                    if geometry_model is not None:
+                        packet += (
+                            *r[25:28].astype(np.float32).astype(float),
+                            *gps_geometry.project_location(
+                                [*origin, *r[23:25]], geometry_model
+                            ),
+                        )
+                    fifo.append(packet)
         ready = False
         while r[20] and fifo:
             age = (horizon - fifo[0][0]) % MOD
@@ -314,6 +332,7 @@ def predicted_packets(rows, start, model, accuracy_tree=None, geometry_model=Non
                 failed,
                 ready,
                 *delayed,
+                *(alignment.outputs() if alignment is not None else ()),
             ]
         )
 

@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "054/results.json": "70ecf4a36a423df09bc8818aaa81514df4890a2fdd405750297ffe7feaa4c763",
+    "054/receiver.json": "8d02efed72e415d6081a1f71f45cf72137a92281af14a02a5ac9e959f39f0192"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_VehicleStatus.cpp",
+        "line": 17,
+        "body_hash": "e490f20364c19f8ecac6a497aaf907f98fc3130cbb9c514fd18f80f200153297"
+      },
+      "artifact": "054/results.json",
+      "record": [
+        "failures"
+      ],
+      "evidence": "sampled",
+      "domain": "Two lanes; numerical alignment faults and clocks; API admission, shared origin adoption and lane-local latching. Fixed learned magnetic field, magnetic table disabled. 8192 calls and eight boundary frames."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Control.cpp",
+        "line": 439,
+        "body_hash": "2106209c20294705fb7b4642796cb2bde2b30808fc59cb5de9a226a8b18c1f25"
+      },
+      "artifact": "054/results.json",
+      "record": [
+        "failures"
+      ],
+      "evidence": "sampled",
+      "domain": "Two lanes; numerical alignment faults and clocks; API admission, shared origin adoption and lane-local latching. Fixed learned magnetic field, magnetic table disabled. 8192 calls and eight boundary frames."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Control.cpp",
+        "line": 427,
+        "body_hash": "0349462779e35e84c829b9cbe3e6d9cd8bb7e3e86986079334328b39744430d8"
+      },
+      "artifact": "054/results.json",
+      "record": [
+        "failures"
+      ],
+      "evidence": "sampled",
+      "domain": "Two lanes; numerical alignment faults and clocks; API admission, shared origin adoption and lane-local latching. Fixed learned magnetic field, magnetic table disabled. 8192 calls and eight boundary frames."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2.cpp",
+        "line": 1099,
+        "body_hash": "70dfc2db90f4a73b2d82a08f4ef2229fa30724cf78dfd715c79700533f483001"
+      },
+      "artifact": "054/results.json",
+      "record": [
+        "failures"
+      ],
+      "evidence": "sampled",
+      "domain": "Two lanes; numerical alignment faults and clocks; API admission, shared origin adoption and lane-local latching. Fixed learned magnetic field, magnetic table disabled. 8192 calls and eight boundary frames."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+        "line": 491,
+        "body_hash": "458cf2c4301e139e90919dafea9e09d47d6deae035fc3942f87524fee17b0196"
+      },
+      "artifact": "054/receiver.json",
+      "record": [
+        "failed_frames"
+      ],
+      "evidence": "sampled",
+      "domain": "Single receiver, cold start, one numeric receiver stream and optional external origin, variable clock and flight quality. 8192 calls, 38 outputs. Fixed magnetic configuration and sensor availability as documented."
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+// Numerically isolated, interleaved EKF2 lanes sharing a frontend origin.
+#include <AP_Common/Location.h>
+#include <AP_Math/AP_Math.h>
+#include <AP_NavEKF/EKF_Buffer.h>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#define GCS_SEND_TEXT(...) ((void)0)
+#undef INTERNAL_ERROR
+#define INTERNAL_ERROR(...) std::abort()
+@CONSTANTS@
+@LOCATION@
+template<typename T>
+@CLAMP@
+struct AP_DAL_GPS { enum {GPS_OK_FIX_3D=3}; };
+struct AP_Declination {
+    static Vector3f get_earth_field_ga(const Location&){std::abort();}
+    static float get_declination(float,float){std::abort();}
+};
+struct NavEKF2_core;
+struct NavEKF2 {
+    bool common_origin_valid{};
+    Location common_EKF_origin{};
+    int8_t _fusionModeGPS{},_originHgtMode{},_mag_ef_limit{};
+    float _gpsHorizVelNoise{},_gpsHorizPosNoise{};
+    uint8_t num_cores{}, _gpsCheck{};
+    int16_t _gpsCheckScaler{};
+    NavEKF2_core *core{};
+    bool setOriginLLH(const Location &);
+};
+namespace AP {struct Log {void log_SetOriginLLH2(const Location&) {}}; static Log& dal(){static Log l;return l;} }
+struct NavEKF2_core {
+    NavEKF2 *frontend{};
+    struct Receiver {
+        Location loc{}; bool vv{}, has_h{},has_v{}; float horizontal{},vertical{};
+        uint32_t stamp{}; int fix{}; float lag{},speed{}; bool has_s{};
+        Vector3f vel{};
+        uint32_t last_message_time_ms(uint8_t) const{return stamp;}
+        uint8_t primary_sensor() const{return 0;}
+        int status() const{return fix;}
+        bool get_lag(float &v) const{v=lag;return true;}
+        Vector3f velocity() const{return vel;}
+        bool speed_accuracy(float &v) const{v=speed;return has_s;}
+        uint16_t hdop{}; uint8_t sats{};
+        const Location &location() const {return loc;}
+        bool have_vertical_velocity() const {return vv;}
+        bool horizontal_accuracy(float &v) const {v=horizontal;return has_h;}
+        bool vertical_accuracy(float &v) const {v=vertical;return has_v;}
+        uint16_t get_hdop() const {return hdop;}
+        uint8_t num_sats() const {return sats;}
+    };
+    struct Compass {
+        bool have_scale_factor(uint8_t) const{return false;}
+        bool auto_declination_enabled() const{return false;}
+    };
+    struct { Receiver rx{}; Compass mag{}; const Compass &compass() const {return mag;} const Receiver &gps() const {return rx;}
+        template<class... Args> int snprintf(char *p,size_t n,const char *fmt,Args...args) {
+            return std::snprintf(p,n,fmt,args...);
+        }
+    } dal{};
+    struct {bool bad_fix{},bad_horiz_drift{},bad_vert_vel{},bad_horiz_vel{},bad_hAcc{},bad_vAcc{},bad_sAcc{},bad_hdop{},bad_sats{},bad_yaw{};} gpsCheckStatus;
+    struct Packet: EKF_obs_element_t {Vector2F pos;ftype hgt;Vector3F vel;uint8_t sensor_idx;};
+    Packet gpsDataNew{},gpsDataDelayed{};
+    struct { EKF_obs_buffer_t<Packet>* ring{}; void push(const Packet &p){ring->push(p);} } storedGPS{};
+    uint32_t lastTimeGpsReceived_ms{},lastGpsCheckTime_ms{},lastInnovPassTime_ms{},lastInnovFailTime_ms{};
+    uint8_t localFilterTimeStep_ms{10},magSelectIndex{};
+    ftype gpsPosAccuracy{},gpsNoiseScaler{},velTestRatio{},posTestRatio{},sAccFilterState1{},sAccFilterState2{};
+    bool gpsNotAvailable{true},gpsAccuracyGood{},gpsSpdAccPass{},ekfInnovationsPass{},useGpsVertVel{},have_table_earth_field{};
+    Vector3F table_earth_field_ga{};ftype table_declination{};
+    void readGpsData();
+    void calcGpsGoodForFlight(void);
+    struct {uint32_t time_ms{};} imuDataDelayed{};
+    struct {Vector3F position,earth_magfield;} stateStruct{},outputDataNew{};
+    Location gpsloc_prev{},EKF_origin{};
+    Vector3F magTestRatio{},earthRateNED{};
+    ftype yawTestRatio{},gpsDriftNE{},gpsVertVelFilt{},gpsHorizVelFilt{},gpsSpdAccuracy{},gpsHgtAccuracy{},ekfOriginHgtVar{};
+    double ekfGpsRefHgt{};
+    uint32_t imuSampleTime_ms{},lastPreAlignGpsCheckTime_ms{},lastGpsVelPass_ms{},lastGpsVelFail_ms{},magYawResetTimer_ms{};
+    bool inFlight{},onGround{},sideslip{},compass{},consistentMagData{},motorsArmed{},magYawResetRequest{},gpsGoodToAlign{},validOrigin{},extNavUsedForPos{};
+    enum {AID_ABSOLUTE=1}; int PV_AidingMode{}; unsigned magAlignCalls{};
+    char prearm_fail_string[41]{};
+    bool assume_zero_sideslip() const{return sideslip;}
+    bool use_compass() const{return compass;}
+    bool magFieldLearned{true},inhibitMagStates{true};
+    using Matrix24=ftype[24][24]; Matrix24 P{};
+    void zeroRows(Matrix24&,int,int){std::abort();} void zeroCols(Matrix24&,int,int){std::abort();}
+    void FuseDeclination(ftype){std::abort();}
+    ftype MagDeclination()const{std::abort();}
+    void alignMagStateDeclination();
+    bool setOrigin(const Location &);
+    bool setOriginLLH(const Location &);
+    void calcEarthRateNED(Vector3F&,int32_t)const;
+    void calcGpsGoodToAlign(void);
+    void fix(){
+        calcGpsGoodToAlign();
+        const auto &gps=dal.gps();
+        @ACQUIRE@
+    }
+};
+@MEMBERS@
+extern "C" void sequence(const double *r, unsigned n,double *out) {
+    NavEKF2 frontend;
+    NavEKF2_core lanes[2]{};
+    for(auto &c:lanes)c.frontend=&frontend;
+    for(unsigned i=0;i<n;i++,r+=34,out+=35) {
+        auto &c=lanes[unsigned(r[0])]; auto &g=c.dal.rx;
+        frontend._fusionModeGPS=int(r[30]);frontend.num_cores=2;
+        frontend.core=r[33]?lanes:nullptr;
+        c.imuSampleTime_ms=uint32_t(r[2]);c.imuDataDelayed.time_ms=uint32_t(r[3]);
+        g.loc.lat=int32_t(r[4]);g.loc.lng=int32_t(r[5]);g.loc.alt=int32_t(r[6]);
+        g.sats=uint8_t(r[7]);g.hdop=uint16_t(r[8]);g.has_h=r[9];g.horizontal=float(r[10]);
+        g.has_v=r[11];g.vertical=float(r[12]);c.gpsSpdAccuracy=r[13];g.vv=r[14];
+        c.gpsDataNew.vel.z=r[15];c.gpsDataDelayed.vel.x=r[16];c.gpsDataDelayed.vel.y=r[17];
+        frontend._gpsCheck=uint8_t(r[18]);frontend._gpsCheckScaler=int16_t(r[19]);
+        unsigned f=unsigned(r[20]);
+        c.onGround=f&1;c.inFlight=f&2;c.sideslip=f&4;c.compass=f&8;c.motorsArmed=f&16;c.consistentMagData=f&32;
+        c.magTestRatio.x=r[21];c.magTestRatio.y=r[22];c.yawTestRatio=r[23];
+        c.stateStruct.position.z=r[24];c.outputDataNew.position.z=r[25];c.gpsHgtAccuracy=r[26];
+        for(int j=0;j<2;j++){
+            lanes[j].PV_AidingMode=(int(r[31])>>j)&1;
+            lanes[j].extNavUsedForPos=(int(r[32])>>j)&1;
+        }
+        int ret=-1;
+        if(r[1]==0) c.fix();
+        else if(r[1]==1) ret=frontend.setOriginLLH(g.loc);
+        else if(r[1]==2) ret=c.setOriginLLH(g.loc);
+        else ret=c.setOrigin(g.loc);
+        auto &b=c.gpsCheckStatus;
+        double v[]={double(ret),double(c.gpsGoodToAlign),double(b.bad_horiz_drift),double(b.bad_vert_vel),
+            double(b.bad_horiz_vel),double(b.bad_hAcc),double(b.bad_vAcc),double(b.bad_sAcc),double(b.bad_hdop),double(b.bad_sats),double(b.bad_yaw),
+            c.gpsDriftNE,c.gpsVertVelFilt,c.gpsHorizVelFilt,double(c.lastGpsVelFail_ms),double(c.lastGpsVelPass_ms),
+            double(c.magYawResetTimer_ms),double(c.magYawResetRequest),double(c.validOrigin),double(c.EKF_origin.lat),
+            double(c.EKF_origin.lng),double(c.EKF_origin.alt),c.ekfGpsRefHgt,c.ekfOriginHgtVar,c.earthRateNED.x,c.earthRateNED.y,c.earthRateNED.z,
+            double(frontend.common_origin_valid),double(frontend.common_EKF_origin.lat),double(frontend.common_EKF_origin.lng),double(frontend.common_EKF_origin.alt),
+            double(c.magAlignCalls),double(lanes[0].validOrigin),double(lanes[1].validOrigin),double(c.lastPreAlignGpsCheckTime_ms)};
+        std::copy(v,v+35,out);
+    }
+}
+
+
+// Complete receiver on one lane. The FIFO is owned separately so an episode
+// reset releases its old allocation through the upstream init() method.
+extern "C" bool cold_sequence(const double *r,unsigned n,uint32_t start,double *out,bool reset) {
+    static NavEKF2_core c; static NavEKF2 front; static EKF_obs_buffer_t<NavEKF2_core::Packet> ring;
+    if(reset) {
+        if(!ring.init(4)) return false;
+        c=NavEKF2_core{};front=NavEKF2{};c.frontend=&front;c.storedGPS.ring=&ring;
+        c.PV_AidingMode=c.AID_ABSOLUTE;c.lastTimeGpsReceived_ms=start;
+    }
+    for(unsigned i=0;i<n;++i,r+=39,out+=38) {
+        auto &g=c.dal.rx;
+        c.imuSampleTime_ms=uint32_t(r[0]);c.imuDataDelayed.time_ms=uint32_t(r[1]);
+        g.stamp=uint32_t(r[2]);g.fix=int(r[3]);g.lag=float(r[4]);g.loc.alt=int32_t(r[5]);
+        front._fusionModeGPS=int8_t(r[6]);front._originHgtMode=r[7]?4:0;
+        g.vv=r[8];g.sats=uint8_t(r[9]);g.has_s=r[10];g.speed=float(r[11]);
+        g.has_h=r[12];g.horizontal=float(r[13]);g.has_v=r[14];g.vertical=float(r[15]);
+        front._gpsHorizVelNoise=float(r[16]);front._gpsHorizPosNoise=float(r[17]);
+        c.velTestRatio=r[18];c.posTestRatio=r[19];
+        g.loc.lat=int32_t(r[23]);g.loc.lng=int32_t(r[24]);g.vel=Vector3f(r[25],r[26],r[27]);
+        g.hdop=uint16_t(r[28]);front._gpsCheck=uint8_t(r[29]);front._gpsCheckScaler=int16_t(r[30]);
+        unsigned f=unsigned(r[31]);c.onGround=f&1;c.inFlight=f&2;c.sideslip=f&4;c.compass=f&8;
+        c.motorsArmed=f&16;c.consistentMagData=f&32;
+        c.magTestRatio.x=r[32];c.magTestRatio.y=r[33];c.yawTestRatio=r[34];
+        c.stateStruct.position.z=r[35];c.outputDataNew.position.z=r[36];
+        // Optional incoming origin from a second lane; outside this lane's receiver.
+        if (r[37] && !front.common_origin_valid){
+            front.common_origin_valid=true;front.common_EKF_origin=g.loc;front.common_EKF_origin.alt=int32_t(r[38]);
+        }
+        c.readGpsData();
+        bool ready=r[20]&&ring.recall(c.gpsDataDelayed,c.imuDataDelayed.time_ms);
+        const auto &d=c.gpsDataDelayed;
+        double values[]={double(c.lastTimeGpsReceived_ms),double(c.gpsCheckStatus.bad_fix),double(c.gpsDataNew.time_ms),
+            c.gpsDataNew.hgt,c.gpsSpdAccuracy,c.gpsPosAccuracy,c.gpsHgtAccuracy,c.gpsNoiseScaler,double(c.useGpsVertVel),
+            c.sAccFilterState1,c.sAccFilterState2,double(c.gpsSpdAccPass),double(c.ekfInnovationsPass),double(c.gpsAccuracyGood),
+            double(c.lastGpsCheckTime_ms),double(c.lastInnovPassTime_ms),double(c.lastInnovFailTime_ms),double(ready),
+            double(d.time_ms),d.hgt,d.vel.x,d.vel.y,d.vel.z,d.pos.x,d.pos.y,double(c.validOrigin),
+            double(c.EKF_origin.lat),double(c.EKF_origin.lng),double(c.EKF_origin.alt),c.ekfGpsRefHgt,c.ekfOriginHgtVar,
+            c.earthRateNED.x,c.earthRateNED.y,c.earthRateNED.z,double(c.gpsGoodToAlign),double(c.lastGpsVelFail_ms),
+            double(c.lastGpsVelPass_ms),double(c.gpsNotAvailable)};
+        std::copy(values,values+38,out);
+    }
+    return true;
+}

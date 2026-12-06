@@ -1,0 +1,98 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "gps_sha256": "458cf2c4301e139e90919dafea9e09d47d6deae035fc3942f87524fee17b0196",
+  "inputs": [
+    "fix_alt_m",
+    "external_alt_m",
+    "state_down_m",
+    "output_down_m",
+    "external_valid"
+  ],
+  "held_out": 1024,
+  "reports": [
+    {
+      "discovery": false,
+      "equation": "y = where_positive(x4, x1, x3 + x0)",
+      "tree": [
+        "primitive",
+        "where_positive",
+        [
+          [
+            "variable",
+            4,
+            []
+          ],
+          [
+            "variable",
+            1,
+            []
+          ],
+          [
+            "primitive",
+            "+",
+            [
+              [
+                "variable",
+                3,
+                []
+              ],
+              [
+                "variable",
+                0,
+                []
+              ]
+            ]
+          ]
+        ]
+      ],
+      "selected_calls": 0,
+      "iterations": 36,
+      "evaluations": 51882.0,
+      "seconds": 26.386482642032206,
+      "max_abs_error": 0.0,
+      "passed": 1024
+    },
+    {
+      "discovery": true,
+      "equation": "y = where_positive(x4, x1, x3 + x0)",
+      "tree": [
+        "primitive",
+        "where_positive",
+        [
+          [
+            "variable",
+            4,
+            []
+          ],
+          [
+            "variable",
+            1,
+            []
+          ],
+          [
+            "primitive",
+            "+",
+            [
+              [
+                "variable",
+                3,
+                []
+              ],
+              [
+                "variable",
+                0,
+                []
+              ]
+            ]
+          ]
+        ]
+      ],
+      "selected_calls": 0,
+      "iterations": 36,
+      "evaluations": 57640.0,
+      "seconds": 8.675662506138906,
+      "max_abs_error": 0.0,
+      "passed": 1024
+    }
+  ]
+}

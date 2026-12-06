@@ -5,7 +5,9 @@ import json
 from pathlib import Path
 
 import baro_arrivals
+import cold_receiver
 import covariance_prediction as cov
+import gps_alignment
 import gps_arrivals
 import gps_geometry
 import gps_mixed
@@ -65,14 +67,21 @@ def trajectory(
         if trace[0]:
             if newest:
                 packet = trace[52:].reshape(4, 9)[int(trace[2])]
-            args = np.r_[packet[:8], earth_rate, vel_bias, avg]
+            omega = (
+                selector.origins[-1][6:9]
+                if isinstance(selector, gps_mixed.MixedSelector) and selector.cold
+                else earth_rate
+            )
+            args = np.r_[packet[:8], omega, vel_bias, avg]
             x, s = prop(x, s, args, True)
             err = s[22:28] - trace[37:43]
             covariance_input = np.r_[x[24:], packet[:7], x[9:16], x[5], avg]
             p, height = covariance(covariance_input, p, height)
             z, variance, mode = measurements[i], noise[i].copy(), int(fuse_mode[i])
             if isinstance(selector, gps_mixed.MixedSelector):
-                z, variance, mode = selector.measurement(i, packet, x[8], s[:9])
+                z, variance, mode = selector.measurement(
+                    i, packet, x[8], s[:9], b[0, 9]
+                )
             elif selector is not None:
                 z, variance[2], mode = selector(i, packet[8], x[8])
             x, p, d = fuse(x, p, z, np.r_[variance, s[20], avg], mode)
@@ -140,6 +149,7 @@ def evaluate(
     gps=False,
     symbolic_gps=False,
     spatial=False,
+    cold=False,
 ):
     imu, h1 = imu_schedule.oracle(source, inventory, out / "imu", feedback=True)
     prop, h2 = strapdown.oracle(source, inventory, out / "strapdown", dynamic_dt=True)
@@ -170,9 +180,17 @@ def evaluate(
         output_observer.predictor(frozen("047")),
     )
     if gps:
-        gps_read, quality_hash, gps_hash = gps_arrivals.oracle(
-            source, inventory, out / "gps", spatial=spatial
-        )
+        if cold:
+            gps_read, quality_hash, gps_hash = gps_alignment.oracle(
+                source, inventory, out / "gps", cold=True
+            )
+            alignment_model = frozen("054")
+            origin_errors = warm_count = before_origin = live_origins = 0
+            origin_example = None
+        else:
+            gps_read, quality_hash, gps_hash = gps_arrivals.oracle(
+                source, inventory, out / "gps", spatial=spatial
+            )
         gps_model = frozen("052")
         accuracy_tree = (
             Node.unpack(
@@ -211,7 +229,7 @@ def evaluate(
     control_max = 0.0
     seed = 5103 if learned_noise else 5102 if selection else 5002 if barometer else 4900
     if gps:
-        seed = 5304 if spatial else 5208 if symbolic_gps else 5204
+        seed = 5404 if cold else 5304 if spatial else 5208 if symbolic_gps else 5204
     rng = np.random.default_rng(seed)
     worst = np.zeros(6)
     first = None
@@ -314,6 +332,19 @@ def evaluate(
             if spatial:
                 data = gps_mixed.episode(rng, rows[:, 10])
                 models = (gps_model, accuracy_tree, geometry_model)
+                control_models = models
+                if cold:
+                    data = cold_receiver.prepare_navigation(data, episode, rng)
+                    control_models = (
+                        *models,
+                        cold_receiver.Acquisition(
+                            alignment_model, geometry_model, ignore_wait=True
+                        ),
+                    )
+                    models = (
+                        *models,
+                        cold_receiver.Acquisition(alignment_model, geometry_model),
+                    )
                 native_select = gps_mixed.MixedSelector(
                     data, native_select, geometry_native, reader=gps_read
                 )
@@ -321,7 +352,11 @@ def evaluate(
                     data, fit_select, geometry_fit, models=models
                 )
                 wrong_select = gps_mixed.MixedSelector(
-                    data, wrong_select, geometry_fit, models=models, ignore_offset=True
+                    data,
+                    wrong_select,
+                    geometry_fit,
+                    models=control_models,
+                    ignore_offset=not cold,
                 )
         native = trajectory(
             initial,
@@ -352,6 +387,21 @@ def evaluate(
             gps_errors += int(
                 np.sum((errs > ATOL) | np.any(a[:, exact] != b[:, exact], axis=1))
             )
+            if cold:
+                ao, bo = np.array(native_select.origins), np.array(fit_select.origins)
+                warm_count += len(ao) - len(a)
+                origin_errors += int(np.any(np.abs(ao - bo) > ATOL, axis=1).sum())
+                before_origin += int(np.sum(ao[:, 0] == 0))
+                transitions = np.flatnonzero(np.diff(ao[:, 0], prepend=0))
+                live_origins += int(np.sum(transitions >= len(ao) - len(a)))
+                if origin_example is None and len(transitions):
+                    j = int(transitions[0])
+                    origin_example = {
+                        "episode": episode,
+                        "reader_step": j,
+                        "native": ao[j].tolist(),
+                        "fitted": bo[j].tolist(),
+                    }
             modes = a[:, -1].astype(int)
             velocity_updates = (modes & 1) != 0
             np.add.at(
@@ -431,6 +481,17 @@ def evaluate(
         "seed": seed,
         **(
             {
+                "receiver_warmup_calls": warm_count,
+                "uninitialized_receiver_steps": before_origin,
+                "origins_set_during_navigation": live_origins,
+                "origin_failures": origin_errors,
+                "origin_example": origin_example,
+            }
+            if cold
+            else {}
+        ),
+        **(
+            {
                 "antenna_sha256": antenna_hash,
                 "observation_example": spatial_example,
                 "two_three_component_velocity_tests": velocity_dimensions.tolist(),
@@ -474,7 +535,9 @@ def evaluate(
         "filter_updates": updates,
         "example": example,
         (
-            "ignore_antenna_control"
+            "no_wait_origin_control"
+            if cold
+            else "ignore_antenna_control"
             if spatial
             else "fix_only_control"
             if gps
@@ -507,8 +570,10 @@ if __name__ == "__main__":
     mode.add_argument("--gps-arrivals", action="store_true")
     mode.add_argument("--symbolic-gps", action="store_true")
     mode.add_argument("--spatial-gps", action="store_true")
+    mode.add_argument("--acquire-origin", action="store_true")
     args = p.parse_args()
-    gps = args.gps_arrivals or args.symbolic_gps or args.spatial_gps
+    spatial = args.spatial_gps or args.acquire_origin
+    gps = args.gps_arrivals or args.symbolic_gps or spatial
     result = evaluate(
         args.source,
         args.inventory,
@@ -517,8 +582,9 @@ if __name__ == "__main__":
         selection=args.height_selection or args.learned_height_noise or gps,
         learned_noise=args.learned_height_noise or gps,
         gps=gps,
-        symbolic_gps=args.symbolic_gps or args.spatial_gps,
-        spatial=args.spatial_gps,
+        symbolic_gps=args.symbolic_gps or spatial,
+        spatial=spatial,
+        cold=args.acquire_origin,
     )
     path = args.out / "results.json"
     if args.replay:
@@ -532,5 +598,6 @@ if __name__ == "__main__":
         or result.get("packet_mismatches")
         or result.get("selection_failures")
         or result.get("receiver_mismatches")
+        or result.get("origin_failures")
     ):
         raise SystemExit(1)
