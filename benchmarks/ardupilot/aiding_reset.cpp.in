@@ -52,7 +52,7 @@ struct NavEKF2_core {
 @MEMBERS@
 static Vector3F vec(const double *x){return Vector3F(x[0],x[1],x[2]);}
 extern "C" void reset(const double *r,const double *g,double *s,double *p,double *d,
-                      const double *gate,bool controller) {
+                      const double *gate,bool controller,bool extended) {
     NavEKF2_core c;
     c.imuSampleTime_ms=r[0]; c.PV_AidingMode=NavEKF2_core::AidingMode(int(r[1]));
     c.lastTimeGpsReceived_ms=r[2]; c.extNavVelMeasTime_ms=r[3]; c.rngBcnLast3DmeasTime_ms=r[4];
@@ -76,6 +76,14 @@ extern "C" void reset(const double *r,const double *g,double *s,double *p,double
     if(controller){
         c.validOrigin=gate[0]; c.tiltAlignComplete=gate[1]; c.yawAlignComplete=gate[2];
         c.gpsGoodToAlign=gate[3]; c.gpsDataToFuse=gate[4]; c.config._fusionModeGPS=gate[5]; c.dtEkfAvg=gate[9]; c.compass=gate[10];
+        if(extended){
+            c.config.tiltDriftTimeMax_ms=gate[13]; c.config.posRetryTimeNoVel_ms=gate[14];
+            c.config.posRetryTimeUseVel_ms=gate[15]; c.config._flowUse=gate[16];
+            c.flowMeaTime_ms=gate[17]; c.rngValidMeaTime_ms=gate[18]; c.baroDataDelayed.hgt=gate[19];
+            c.tasTimeout=d[17]; c.gpsNotAvailable=d[18]; c.lastKnownPositionNE={d[19],d[20]};
+            c.meaHgtAtTakeOff=d[21]; c.velTestRatio=d[22]; c.posTestRatio=d[23];
+            c.prevFlowFuseTime_ms=d[24]; c.flowValidMeaTime_ms=d[25]; c.lastTasPassTime_ms=d[26];
+        }
         c.setAidingMode();
     } else {c.ResetVelocity(); c.ResetPosition();}
     for(unsigned i=0;i<7;i++)for(unsigned j=0;j<3;j++){
@@ -86,6 +94,11 @@ extern "C" void reset(const double *r,const double *g,double *s,double *p,double
     d[4]=c.last_gps_idx; d[5]=c.velTimeout; d[6]=c.posTimeout; d[7]=c.rngBcnTimeout;
     d[8]=c.lastVelPassTime_ms; d[9]=c.lastPosPassTime_ms;d[10]=c.lastRngBcnPassTime_ms;
     d[11]=c.lastVelReset_ms; d[12]=c.lastPosReset_ms; d[13]=c.lastExtNavPassTime_ms;d[14]=int(c.PV_AidingMode);
+    if(extended){
+        d[17]=c.tasTimeout;d[18]=c.gpsNotAvailable;d[19]=c.lastKnownPositionNE.x;d[20]=c.lastKnownPositionNE.y;
+        d[21]=c.meaHgtAtTakeOff;d[22]=c.velTestRatio;d[23]=c.posTestRatio;
+        d[24]=c.prevFlowFuseTime_ms;d[25]=c.flowValidMeaTime_ms;d[26]=c.lastTasPassTime_ms;
+    }
     d[15]=c.delAngBiasLearned;d[16]=int(c.PV_AidingModePrev);
 }
 

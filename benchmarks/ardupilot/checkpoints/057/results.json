@@ -1,0 +1,129 @@
+{
+  "controller_hash": "f685b057b516b4042cbb8b96032a9630af2cd743c32d5b46213ac2ab575c5857",
+  "regression": {
+    "cases": 8192,
+    "seed": 5702,
+    "failures": 0,
+    "first": null,
+    "max_errors": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "transition_counts": [
+      [
+        2632,
+        99,
+        0
+      ],
+      [
+        30,
+        2685,
+        16
+      ],
+      [
+        549,
+        461,
+        1720
+      ]
+    ]
+  },
+  "isolated": {
+    "cases": 8192,
+    "seed": 5704,
+    "failures": 0,
+    "first": null,
+    "max_errors": [
+      0.0,
+      5.551115123125783e-17,
+      0.0
+    ],
+    "transition_counts": [
+      [
+        2625,
+        106,
+        0
+      ],
+      [
+        21,
+        2683,
+        27
+      ],
+      [
+        559,
+        363,
+        1808
+      ]
+    ]
+  },
+  "cycles": {
+    "frames": 4096,
+    "episodes": 32,
+    "seed": 5703,
+    "failures": 0,
+    "first": null,
+    "transition_counts": [
+      [
+        2087,
+        64,
+        0
+      ],
+      [
+        32,
+        28,
+        64
+      ],
+      [
+        64,
+        0,
+        1757
+      ]
+    ],
+    "reacquired_episodes": 32,
+    "fix_only_control_errors": 2340,
+    "example_transitions": [
+      [
+        0,
+        4294965525,
+        1,
+        0
+      ],
+      [
+        21,
+        551,
+        0,
+        1
+      ],
+      [
+        22,
+        648,
+        1,
+        2
+      ],
+      [
+        50,
+        3958,
+        2,
+        0
+      ],
+      [
+        86,
+        7907,
+        0,
+        1
+      ],
+      [
+        87,
+        8009,
+        1,
+        2
+      ],
+      [
+        114,
+        11267,
+        2,
+        0
+      ]
+    ]
+  }
+}

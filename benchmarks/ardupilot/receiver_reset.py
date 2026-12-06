@@ -18,7 +18,7 @@ import post_reset
 from pysr.recursive.expressions import Node, evaluate
 
 
-def fitted_reader(raw, start, geom):
+def fitted_reader(raw, start, geom, *, unaided=True):
     accuracy = Node.unpack(
         cold_receiver.frozen("052", "search-refined.json")["reports"][-1][
             "expanded_tree"
@@ -31,7 +31,7 @@ def fitted_reader(raw, start, geom):
         accuracy,
         geom,
         cold_receiver.Acquisition(cold_receiver.frozen("054"), geom),
-        unaided=True,
+        unaided=unaided,
     )
     last = start
     vel = np.zeros(3)

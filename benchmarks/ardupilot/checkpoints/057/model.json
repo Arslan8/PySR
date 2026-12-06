@@ -1,0 +1,22 @@
+{
+  "attitude": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "position": [
+    1,
+    2,
+    3
+  ],
+  "velocity": [
+    0,
+    4,
+    5
+  ],
+  "first_range_stale": 500,
+  "first_relative_loss": 5001
+}

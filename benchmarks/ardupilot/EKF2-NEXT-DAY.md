@@ -217,3 +217,10 @@ matched on the recorded domain. Coverage reached 29/222. The next control
 boundary is loss of absolute aiding and recovery, including resets and the
 independent pass timers that trigger a mode change.
 [Entry outputs, assumptions and replay](checkpoints/056/README.md)
+
+**Checkpoint 057 outcome.** Twenty-four independently driven receiver/filter
+episodes covered 44 losses of GPS aiding, 45 entries and 9,216 frames. The
+fitted tilt recurrence and covariance now run through dropout and return.
+Coverage reached 31/222. The open initialization boundary is how native EKF2
+obtains a heading and applies a requested yaw reset to its attitude and output
+history. [Measured domains and side-by-side outputs](checkpoints/057/README.md)

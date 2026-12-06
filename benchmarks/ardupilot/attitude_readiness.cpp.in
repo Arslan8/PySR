@@ -1,0 +1,25 @@
+#include <AP_Math/AP_Math.h>
+#define GCS_SEND_TEXT(...) ((void)0)
+struct NavEKF2_core {
+    struct { bool sensors[3]; const auto &compass() const {return *this;}
+             bool use_for_yaw(unsigned i) const {return sensors[i];} } dal;
+    unsigned magSelectIndex;
+    bool allMagSensorsFailed, tiltAlignComplete, yawAlignComplete, magYawResetRequest, gpsYawResetRequest;
+    Vector3F tiltErrVec; ftype tiltErrFilt;
+    struct {ftype delAngDT;} imuDataDelayed;
+    bool use_compass(void) const;
+    void checkAttitudeAlignmentStatus();
+};
+@MEMBERS@
+extern "C" void align(const double *r, double *y, unsigned n) {
+    for(unsigned i=0;i<n;i++,r+=14,y+=5) {
+        NavEKF2_core c{};
+        c.tiltErrFilt=r[0]; c.tiltErrVec=Vector3F(r[1],r[2],r[3]); c.imuDataDelayed.delAngDT=r[4];
+        c.tiltAlignComplete=r[5]; c.yawAlignComplete=r[6]; c.magYawResetRequest=r[7]; c.gpsYawResetRequest=r[8];
+        for(unsigned j=0;j<3;j++) c.dal.sensors[j]=r[9+j];
+        c.magSelectIndex=r[12]; c.allMagSensorsFailed=r[13];
+        c.checkAttitudeAlignmentStatus();
+        y[0]=c.tiltErrFilt;y[1]=c.tiltAlignComplete;y[2]=c.magYawResetRequest;
+        y[3]=c.gpsYawResetRequest;y[4]=c.use_compass();
+    }
+}

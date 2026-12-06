@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "057/attitude.json": "23f55a55c1218a517e086f3e5939a6f7c2a01897ff5d1f71f70a19582d8ff498",
+    "057/navigation.json": "ee638a5a4693a88b86dadb26d8f822e7e9c63f433494b788cf45d8b61c426eb9"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Control.cpp",
+        "line": 348,
+        "body_hash": "1696d2547f52cc18470d3e170d1700cb9c324a76ec7b3dfc1608aefb890c1d6b"
+      },
+      "artifact": "057/attitude.json",
+      "record": [
+        "reports",
+        1,
+        "failures"
+      ],
+      "evidence": "sampled",
+      "domain": "4096 held-out numerical calls; variable three-component errors and IMU intervals, three compass selectors, all prior latch and request flags. Coupled recurrence tested separately in navigation replay."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Control.cpp",
+        "line": 409,
+        "body_hash": "2cc77727a67d74abf2c5b774fb3015ac92778958209c0c8f4398644035c46fa1"
+      },
+      "artifact": "057/attitude.json",
+      "record": [
+        "reports",
+        1,
+        "max_errors",
+        4
+      ],
+      "evidence": "sampled",
+      "domain": "Three selected compass indices with per-sensor yaw-use bits and an all-failed flag. The candidate uses a finite-domain table from native calls, then matches all 4096 fresh samples."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Control.cpp",
+        "line": 152,
+        "body_hash": "f685b057b516b4042cbb8b96032a9630af2cd743c32d5b46213ac2ab575c5857"
+      },
+      "artifact": "057/navigation.json",
+      "record": [
+        "failed_frames"
+      ],
+      "evidence": "sampled",
+      "domain": "GPS aiding dropout and reentry across 24 trajectories, true native pass clocks carried through streamed GPS and fusion observations. Short configured timeouts, tilt latch, externally acknowledged yaw request; external-nav and beacon mode entries outside this replay."
+    }
+  ]
+}

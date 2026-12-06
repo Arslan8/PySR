@@ -1,0 +1,337 @@
+"""GPS dropout and return with independent receiver, fusion clocks and navigation states."""
+
+import argparse
+import json
+from pathlib import Path
+
+import aiding_cycles
+import aiding_reset
+import attitude_readiness
+import cold_receiver
+import covariance_prediction
+import gps_alignment
+import numpy as np
+import post_reset
+import receiver_reset
+
+from pysr.recursive.expressions import Node
+
+
+def episode(rng, ep, n):
+    epoch = 2**32 - 3700 if ep % 2 else 310000
+    now = (epoch + np.arange(n) * 10) % 2**32
+    rows = np.zeros((n, 39))
+    rows[:, 0] = now
+    rows[:, 1] = (now - 40) % 2**32
+    rows[:, 2] = (epoch + (np.arange(n) // 8) * 80) % 2**32
+    rows[:, [4, 5, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20, 28, 29, 30, 31]] = [
+        0.06,
+        12500,
+        1,
+        9,
+        1,
+        0.45,
+        1,
+        0.6,
+        1,
+        0.9,
+        0.5,
+        0.5,
+        1,
+        90,
+        255,
+        100,
+        6,
+    ]
+    origin = rng.integers(-500000000, 500000000, 2)
+    for j in range(0, n, 8):
+        phase = j % 192
+        rows[j : j + 8, 3] = 1 if 64 <= phase < 152 else 3
+        rows[j : j + 8, 23:25] = origin + rng.integers(-15, 16, 2)
+        rows[j : j + 8, 25:28] = rng.normal(0, 0.1, 3)
+        if phase in (32, 48):
+            rows[j : j + 8, 25] += 8
+        if phase in (40, 48):
+            rows[j : j + 8, 23] += 1500
+    return (epoch - 500) % 2**32, rows
+
+
+def experiment(args):
+    native_receiver, _, _ = gps_alignment.oracle(
+        args.source, args.inventory, args.out / "gps", cold=True
+    )
+    run, _, hashes = aiding_reset.oracle(
+        args.source, args.inventory, args.out / "controller"
+    )
+    machinery = post_reset.Replay(args.source, args.inventory, args.out / "navigation")
+    cov_native, _ = covariance_prediction.oracle(
+        args.source,
+        args.inventory,
+        args.out / "mode_covariance",
+        dynamic_dt=True,
+        dynamic_mode=True,
+    )
+    # Intervene on a dense prior, then identify directions cleared only when unaided.
+    sample_rng = np.random.default_rng(5715)
+    u0 = np.r_[covariance_prediction.context(sample_rng), 0.01, 1.0]
+    prior = np.eye(24) * 1e-4 + np.ones((24, 24)) * 1e-5
+    probe, _ = cov_native(u0, prior, 0)
+    cleared = np.flatnonzero(np.all(probe == 0, axis=1) & np.all(probe == 0, axis=0))
+    u0[-1] = 0
+    active, _ = cov_native(u0, prior, 0)
+    if not np.all(active.diagonal()[cleared] > 0):
+        raise ValueError("unexcited covariance directions")
+    cov_fitted = covariance_prediction.predictor(
+        cold_receiver.frozen("057", "covariance.json")
+    )
+    model = aiding_cycles.Controller(cold_receiver.frozen("057"))
+    geom = cold_receiver.frozen("053")
+    native_align, _ = attitude_readiness.oracle(
+        args.source, args.inventory, args.out / "tilt"
+    )
+    fit_alignment = cold_receiver.frozen("057", "attitude.json")
+    tree = Node.unpack(fit_alignment["reports"][-1]["tree"])
+    aligners = [
+        native_align,
+        lambda rows: attitude_readiness.predicted(rows, fit_alignment["logic"], tree),
+    ]
+    seed = args.seed
+    rng = np.random.default_rng(seed)
+    n = 384
+    worst = np.zeros(7)
+    alignment_error = 0.0
+    first_tilt = []
+    yaw_responses = []
+    bad = acquired = rejected = passed = wrong = 0
+    counts = np.zeros((3, 3), int)
+    first = None
+    example = []
+    histories = []
+    for ep in range(args.episodes):
+        start, rows = episode(rng, ep, n)
+        # Matched quiet warmup from the production initial error of one.
+        alignment = np.zeros((2, 14))
+        alignment[:, 0] = 1.0
+        alignment[:, 4] = 0.01
+        alignment[:, 9:12] = [1, 0, 1]
+        alignment[:, 12] = ep % 3
+        if not args.aligned_start:
+            for k, step in enumerate(aligners):
+                for _ in range(506):
+                    a = step(alignment[k : k + 1])[0]
+                    alignment[k, [0, 5, 7, 8]] = a[:4]
+        tilt_at = yaw_at = None
+        base, p = machinery.prepare(rng)
+        # Positive semidefinite covariance with already calibrated gyro biases.
+        scale = np.ones(24)
+        scale[9:12] = 1e-6
+        p = p * np.outer(scale, scale)
+        r, g, _, _, d, h = aiding_cycles.sample(rng, ep)
+        d[14] = 1
+        d[17:19] = [0, 1]
+        d[aiding_cycles.CLOCKS] = (start - 10000) % 2**32
+        h[:3] = 1
+        h[9:11] = [0.01, 1]
+        h[13:16] = [260, 450, 550]
+        native_rows = rows.copy()
+        fitted_rows = rows.copy()
+        x, aux, buf, mem = base
+        states = [
+            [
+                x.copy(),
+                aux.copy(),
+                buf.copy(),
+                mem.copy(),
+                p.copy(),
+                d.copy(),
+                0.0,
+                start,
+            ]
+            for _ in range(2)
+        ]
+        fitted = receiver_reset.fitted_reader(
+            fitted_rows,
+            start,
+            geom,
+            unaided=lambda states=states: states[1][5][14] != 0,
+        )
+        successes = 0
+        events = []
+        gyro_blocked_after_loss = 0
+        increments = rng.normal(0, 0.0001, (n, 6))
+        increments[:, 5] -= 0.098
+        for j in range(n):
+            saved = []
+            for k, (control, stages) in enumerate(
+                ((run, machinery.native), (model.step, machinery.fitted))
+            ):
+                x, aux, buf, mem, p, d, height, last = states[k]
+                row = (native_rows if k == 0 else fitted_rows)[j]
+                row[18:20] = d[22:24]
+                row[35:37] = [x[8], buf[0, 9]]
+                mode = int(d[14])
+                now = int(row[0])
+                rx = (
+                    native_receiver(
+                        row[None, :],
+                        start,
+                        reset=j == 0,
+                        latest=True,
+                        unaided=mode != 0,
+                    )[0]
+                    if k == 0
+                    else next(fitted)
+                )
+                if last != rx[0] and rx[25]:
+                    d[18] = 0
+                gate = h.copy()
+                if not args.aligned_start:
+                    ar = alignment[k]
+                    # An external heading service acknowledges the previous reset request.
+                    if j >= 33 and (ar[7] or ar[8]):
+                        ar[6] = 1
+                        if k == 0 and yaw_at is None:
+                            yaw_at = j
+                        ar[7:9] = 0
+                    alignment_result = aligners[k](ar[None, :])[0]
+                    ar[[0, 5, 7, 8]] = alignment_result[:4]
+                    gate[1:3] = ar[5:7]
+                    gate[10] = alignment_result[4]
+                    if k == 0 and ar[5] and tilt_at is None:
+                        tilt_at = j
+                gate[3:5] = rx[[34, 17]]
+                gate[5] = row[6]
+                gate[17:19] = (now - 2000) % 2**32
+                gate[19] = 2 + 0.002 * j
+                rr, gg = receiver_reset.measurements(r, g, row, rx)
+                rr[1] = mode
+                gg[8:14] = 0
+                gg[19:] = aux[:9]
+                s = np.vstack((x[3:9], buf[:, 4:]))
+                s, p, d = control(rr, gg, s, p, d, gate)
+                x[3:9] = s[0]
+                buf[:, 4:] = s[1:]
+                mode = int(d[14])
+                if (
+                    k == 0
+                    and successes
+                    and mode == 1
+                    and rx[25]
+                    and rx[17]
+                    and rx[34]
+                    and gate[1]
+                    and gate[2]
+                    and not d[15]
+                ):
+                    gyro_blocked_after_loss += 1
+                u = np.r_[increments[j], 0.01, 0.01, rx[31:34], x[9:12], x[15], 0.01]
+                x, aux = stages[1](x, aux, u, mode != 1)
+                cov_input = np.r_[x[24:], u[:7], x[9:16], x[5], 0.01]
+                if k == 0:
+                    p, height = cov_native(np.r_[cov_input, mode], p, height)
+                else:
+                    p, height = cov_fitted(cov_input, p, height)
+                    if mode == 1:
+                        p[cleared, :] = 0
+                        p[:, cleared] = 0
+                diagnostic = np.zeros(28)
+                if rx[17] and mode == 0:
+                    z = np.r_[rx[20:25], -rx[19]]
+                    x, p, diagnostic = stages[3](
+                        x, p, z, np.array([rx[4], rx[5], 1.0, rx[7], aux[20], 0.01]), 11
+                    )
+                    d[22:24] = diagnostic[12:14]
+                    alignment[k, 1:4] = diagnostic[25:28]
+                    accepted = diagnostic[15:17].astype(bool)
+                    d[np.array([8, 9])[accepted]] = now
+                    if k == 0:
+                        passed += int(accepted.sum())
+                        rejected += int((~accepted).sum())
+                obs = np.r_[u[:8], np.zeros(3), u[11:15], 0.01, 1.0, 25.0, 0.01]
+                buf, mem = stages[4](
+                    x, obs, buf, mem, j % 4, (j + 1) % 4, now, 30, True
+                )
+                states[k] = [x, aux, buf, mem, p, d, height, rx[0]]
+                saved.append([rx[:37], x, p, buf, mem, d, diagnostic])
+            ref, got = saved
+            ae = np.max(np.abs(alignment[0] - alignment[1]))
+            alignment_error = max(alignment_error, ae)
+            err = np.array([np.max(np.abs(a - b)) for a, b in zip(ref, got)])
+            worst = np.maximum(worst, err)
+            if not (ae <= 1e-9 and np.all(err <= 1e-9)):
+                bad += 1
+                if first is None:
+                    first = {
+                        "episode": ep,
+                        "step": j,
+                        "errors": err.tolist(),
+                        "columns": [
+                            int(np.argmax(abs(a - b))) for a, b in zip(ref, got)
+                        ],
+                    }
+            old, new = map(int, ref[5][[16, 14]])
+            counts[old, new] += 1
+            wrong += int((0 if rows[j, 3] >= 3 else 1) != new)
+            if old != new:
+                successes += int(new == 0)
+                events.append([j, old, new])
+                if ep == 0:
+                    example.append(
+                        {
+                            "step": j,
+                            "old": old,
+                            "new": new,
+                            "native": ref[1][3:9].tolist(),
+                            "fitted": got[1][3:9].tolist(),
+                        }
+                    )
+        histories.append(
+            {
+                "episode": ep,
+                "transitions": events,
+                "gyro_blocked_after_loss": gyro_blocked_after_loss,
+            }
+        )
+        acquired += successes >= 2
+        first_tilt.append(tilt_at)
+        yaw_responses.append(yaw_at)
+    report = {
+        "controller_sha256": hashes["NavEKF2_core::setAidingMode()"],
+        "seed": seed,
+        "unaided_zero_directions": cleared.tolist(),
+        "first_tilt_frames": first_tilt,
+        "yaw_acknowledgment_frames": yaw_responses,
+        "alignment_max_error": alignment_error,
+        "episodes": args.episodes,
+        "histories": histories,
+        "frames": args.episodes * n,
+        "failed_frames": bad,
+        "first": first,
+        "max_errors": worst.tolist(),
+        "reacquired": acquired,
+        "transition_counts": counts.tolist(),
+        "accepted_channel_groups": passed,
+        "rejected_channel_groups": rejected,
+        "fix_only_wrong_frames": wrong,
+        "example": example,
+    }
+    dest = args.out / "results.json"
+    if args.replay:
+        if report != json.loads(dest.read_text()):
+            raise ValueError("replay differs")
+    else:
+        dest.write_text(json.dumps(report, indent=2) + "\n")
+    print(json.dumps(report))
+    if bad or acquired < 12 or not rejected:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    for name in ("source", "inventory", "out"):
+        p.add_argument(name, type=Path)
+    p.add_argument("--seed", type=int, default=5718)
+    p.add_argument("--episodes", type=int, default=24)
+    p.add_argument("--aligned-start", action="store_true")
+    p.add_argument("--replay", action="store_true")
+    experiment(p.parse_args())

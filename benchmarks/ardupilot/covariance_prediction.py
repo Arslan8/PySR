@@ -21,7 +21,7 @@ N = 24
 ATOL = 1e-9
 
 
-def oracle(source, inventory, out, *, dynamic_dt=False):
+def oracle(source, inventory, out, *, dynamic_dt=False, dynamic_mode=False):
     if json.loads((inventory / "inventory.json").read_text())["commit"] != SOURCE_REV:
         raise ValueError("incorrect inventory")
     with gzip.open(inventory / "functions.jsonl.gz", "rt") as stream:
@@ -55,6 +55,15 @@ def oracle(source, inventory, out, *, dynamic_dt=False):
     }.items():
         text = text.replace("@" + key + "@", value)
     text = text.replace("@AVERAGE@", "    c.dtEkfAvg=u[19];\n" if dynamic_dt else "")
+    if dynamic_mode:
+        if not dynamic_dt:
+            raise ValueError("dynamic mode needs an update interval")
+        text = text.replace(
+            "enum {AID_NONE,PV_AidingMode};", "enum {AID_NONE=1}; int PV_AidingMode=0;"
+        )
+        text = text.replace(
+            "c.dtEkfAvg=u[19];", "c.dtEkfAvg=u[19]; c.PV_AidingMode=int(u[20]);"
+        )
     out.mkdir(parents=True, exist_ok=True)
     wrapper = out / "propagation.cpp"
     wrapper.write_text(text)
@@ -69,7 +78,7 @@ def oracle(source, inventory, out, *, dynamic_dt=False):
     fn = bind("propagate", ct.c_double, ptr, ptr, ct.c_double)
 
     def observe(u, p, h):
-        if u.shape != ((20,) if dynamic_dt else (19,)):
+        if u.shape != (19 + int(dynamic_dt) + int(dynamic_mode),):
             raise ValueError("unexpected covariance input length")
         p = p.copy()
         return p, fn(u, p, h)

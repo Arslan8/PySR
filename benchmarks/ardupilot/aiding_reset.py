@@ -81,19 +81,20 @@ def oracle(source, inventory, out):
         ),
     )
     arr = np.ctypeslib.ndpointer(dtype=np.float64, flags="C_CONTIGUOUS")
-    f = bind("reset", None, arr, arr, arr, arr, arr, arr, ct.c_bool)
+    f = bind("reset", None, arr, arr, arr, arr, arr, arr, ct.c_bool, ct.c_bool)
 
     def run(r, g, s, p, d, gate=None):
         s, p, d = s.copy(), p.copy(), d.copy()
+        extended = gate is not None and gate.shape == (20,)
         if (r.shape, g.shape, s.shape, p.shape, d.shape) != (
             (30,),
             (28,),
             (7, 6),
             (24, 24),
-            (17,),
+            (27 if extended else 17,),
         ):
             raise ValueError("unexpected reset buffer shape")
-        if gate is not None and (gate.shape != (13,) or r[1] != 1):
+        if gate is not None and not extended and (gate.shape != (13,) or r[1] != 1):
             raise ValueError("controller probe starts unaided")
         f(
             r,
@@ -103,6 +104,7 @@ def oracle(source, inventory, out):
             d,
             np.zeros(13) if gate is None else gate.astype(float),
             gate is not None,
+            extended,
         )
         return s, p, d
 
@@ -186,7 +188,7 @@ def fit(run):
     }
 
 
-def predicted(model, geometry, r, g, s, p, d, *, position_tree=None):
+def predicted(model, geometry, r, g, s, p, d, *, position_tree=None, per_ms=False):
     s, p, d = s.copy(), p.copy(), d.copy()
     v = s[0, :3]
     pos = s[0, 3:]
@@ -212,6 +214,10 @@ def predicted(model, geometry, r, g, s, p, d, *, position_tree=None):
                 inputs = np.column_stack(
                     (z[3:5], v[:2], np.full(2, model["time_gain"] * elapsed))
                 )
+                if per_ms:
+                    # Preserve native rounding when the uint32 clocks straddle rollover.
+                    inputs[:, 1] = model["time_gain"] * v[:2]
+                    inputs[:, 2] = elapsed
                 pos[:2] = evaluate(position_tree, inputs, {})
             p[3, 3] = p[4, 4] = max(vn, r[10]) ** 2
             p[6, 6] = p[7, 7] = max(pn, r[11]) ** 2

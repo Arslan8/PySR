@@ -145,8 +145,9 @@ extern "C" bool cold_sequence(const double *r,unsigned n,uint32_t start,double *
     if(reset) {
         if(!ring.init(4)) return false;
         c=NavEKF2_core{};front=NavEKF2{};c.frontend=&front;c.storedGPS.ring=&ring;
-        c.PV_AidingMode=unaided ? 0 : c.AID_ABSOLUTE;c.lastTimeGpsReceived_ms=start;
+        c.lastTimeGpsReceived_ms=start;
     }
+    c.PV_AidingMode=unaided ? 0 : c.AID_ABSOLUTE;
     for(unsigned i=0;i<n;++i,r+=39,out+=(latest ? 43 : 38)) {
         auto &g=c.dal.rx;
         c.imuSampleTime_ms=uint32_t(r[0]);c.imuDataDelayed.time_ms=uint32_t(r[1]);

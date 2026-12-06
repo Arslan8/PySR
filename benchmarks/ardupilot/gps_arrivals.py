@@ -256,7 +256,8 @@ def predicted_packets(
                     )
                 spd, pos, vert = np.where(r[[10, 12, 14]], values, 0.0)
                 scale = 2
-                if not unaided:
+                is_unaided = unaided() if callable(unaided) else unaided
+                if not is_unaided:
                     if r[9] >= 6:
                         scale = 1
                     elif r[9] == 5:
