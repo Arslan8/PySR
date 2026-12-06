@@ -50,3 +50,37 @@ def test_target_error_checkpoint(tmp_path):
         recover_callable(target, [(0, 1)], output=out)
     row = json.loads((out / "queries.jsonl").read_text())
     assert "probe failed" in row["error"] and row["phase"] == "training"
+
+
+def test_feedback_selects_autonomous_recurrence(tmp_path):
+    from pysr.recursive.history import FeedbackHistoryModel, InputHistoryModel
+
+    state = []
+
+    def step(x):
+        y = 1.2 * x if not state else 0.6 * state[-1] - x
+        state.append(y)
+        return y
+
+    out = tmp_path / "feedback"
+    fit = recover_callable(
+        step,
+        [(-2, 2)],
+        reset=state.clear,
+        output=out,
+        training=16,
+        selection=8,
+        episode_length=35,
+        max_order=3,
+        feedback=True,
+    )
+    assert isinstance(fit, FeedbackHistoryModel)
+    data = json.loads((out / "history.json").read_text())
+    restored = FeedbackHistoryModel(
+        InputHistoryModel(tuple(tuple(r) for r in data["rules"])),
+        tuple(data["recurrence"]),
+    )
+    x = np.random.default_rng(11).normal(size=300)
+    state.clear()
+    np.testing.assert_allclose(restored.predict(x), [step(v) for v in x], atol=1e-11)
+    np.testing.assert_equal(restored.predict([]), [])

@@ -103,3 +103,93 @@ def fit_input_history(training, *, validation_data, max_order=12, penalty=1e-7):
     if best is None:
         raise ValueError("no identifiable input-history model")
     return best[1], trace
+
+
+@dataclass(frozen=True)
+class FeedbackHistoryModel:
+    """Startup affine input rules and a recurrent affine input/output rule.
+
+    For order d, the recurrent rule contains an intercept, d+1 inputs
+    (newest first), then d predicted outputs (newest first).
+    """
+
+    startup: InputHistoryModel
+    recurrence: tuple[float, ...]
+
+    def __post_init__(self):
+        if (
+            len(self.recurrence) != 2 * len(self.startup.rules) + 2
+            or not np.isfinite(self.recurrence).all()
+        ):
+            raise ValueError("invalid feedback coefficients")
+
+    def predict(self, x):
+        x = np.asarray(x, dtype=float)
+        if x.ndim != 1 or not np.isfinite(x).all():
+            raise ValueError("expected a finite scalar sequence")
+        d = len(self.startup.rules)
+        y = np.empty(len(x))
+        y[:d] = self.startup.predict(x[:d])
+        for i in range(d, len(x)):
+            y[i] = (
+                self.recurrence[0]
+                + np.dot(self.recurrence[1 : d + 2], x[i - d : i + 1][::-1])
+                + np.dot(self.recurrence[d + 2 :], y[i - d : i][::-1])
+            )
+        return y
+
+
+def fit_feedback_history(training, *, validation_data, max_order=4, penalty=1e-7):
+    """Compare input-only and feedback hypotheses by autonomous episode rollout."""
+    train, valid = map(_episodes, (training, validation_data))
+    best, trace = fit_input_history(
+        train, validation_data=valid, max_order=max_order, penalty=penalty
+    )
+    best_score = min(r["score"] for r in trace if "score" in r)
+    scale = np.var(np.concatenate([y for _, y in valid])) or 1.0
+    startup = []
+    for d in range(1, max_order + 1):
+        prefixes = [(x[:d][::-1], y[d - 1]) for x, y in train if len(x) >= d]
+        if not prefixes:
+            break
+        history, targets = zip(*prefixes)
+        A = np.column_stack((np.ones(len(targets)), np.vstack(history)))
+        w, _, rank, _ = np.linalg.lstsq(A, targets, rcond=None)
+        if rank != A.shape[1]:
+            break
+        startup.append(tuple(w.tolist()))
+        designs = []
+        outcomes = []
+        for x, y in train:
+            if len(x) <= d:
+                continue
+            inputs = np.lib.stride_tricks.sliding_window_view(x, d + 1)[:, ::-1]
+            past = np.lib.stride_tricks.sliding_window_view(y[:-1], d)[:, ::-1]
+            designs.append(np.column_stack((np.ones(len(inputs)), inputs, past)))
+            outcomes.append(y[d:])
+        if not designs:
+            break
+        A = np.vstack(designs)
+        w, _, rank, _ = np.linalg.lstsq(A, np.concatenate(outcomes), rcond=None)
+        entry = {"family": "feedback", "order": d}
+        trace.append(entry)
+        if rank != A.shape[1]:
+            entry["status"] = "underidentified"
+            continue
+        candidate = FeedbackHistoryModel(
+            InputHistoryModel(tuple(startup)), tuple(w.tolist())
+        )
+        with np.errstate(all="ignore"):
+            mse = float(
+                np.mean(
+                    np.concatenate([(candidate.predict(x) - y) ** 2 for x, y in valid])
+                )
+            )
+        if not np.isfinite(mse):
+            entry["status"] = "invalid_rollout"
+            continue
+        score = mse / scale + penalty * (sum(map(len, startup)) + len(w))
+        entry.update(mse=mse, score=score)
+        if score < best_score:
+            best, best_score = candidate, score
+    return best, trace

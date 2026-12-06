@@ -4,62 +4,20 @@ import argparse
 import ctypes as ct
 import itertools
 import json
-import subprocess
 from pathlib import Path
 
 import numpy as np
 from domain_eval import metrics
-from run import CONFIG, SOURCE_REV, git
+from native import compile_library
+from run import CONFIG, SOURCE_REV
 
 from pysr.recursive import RecursivePySRRegressor
 from pysr.recursive.callable import recover_callable
 
 
 def execute(source, out):
-    if git(source, "rev-parse", "HEAD") != SOURCE_REV or git(
-        source, "status", "--porcelain", "--", "libraries"
-    ):
-        raise ValueError("unexpected ArduPilot source")
-    out.mkdir(parents=True, exist_ok=True)
+    bind = compile_library(source, out, "AP_Math/vector2.cpp", "callable_probe.cpp")
     paths = source / "libraries"
-    flags = [
-        "g++",
-        "-std=gnu++17",
-        "-O2",
-        "-ffp-contract=off",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-D__AP_LINE__=__LINE__",
-        "-DCONFIG_HAL_BOARD=3",
-        "-DCONFIG_HAL_BOARD_SUBTYPE=-1",
-        f"-I{paths}",
-    ]
-    obj = out / "vector2.o"
-    subprocess.run(
-        [*flags, "-fvisibility=hidden", "-c", paths / "AP_Math/vector2.cpp", "-o", obj],
-        check=True,
-    )
-    lib = out / "functions.so"
-    subprocess.run(
-        [
-            *flags,
-            "-shared",
-            Path(__file__).with_name("callable_probe.cpp"),
-            obj,
-            "-Wl,--gc-sections,-z,defs",
-            "-o",
-            lib,
-        ],
-        check=True,
-    )
-    native = ct.CDLL(str(lib.resolve()))
-
-    def bind(name, ret, *args):
-        f = getattr(native, name)
-        f.restype, f.argtypes = ret, args
-        return f
-
     squared = bind("squared_length", ct.c_float, ct.c_float, ct.c_float)
     bounded = recover_callable(
         squared,

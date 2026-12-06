@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from .driver import RecursivePySRRegressor
-from .history import fit_input_history
+from .history import FeedbackHistoryModel, fit_feedback_history, fit_input_history
 
 
 def recover_callable(
@@ -24,6 +24,7 @@ def recover_callable(
     episode_length=32,
     max_order=12,
     estimator=None,
+    feedback=False,
 ):
     """Probe a scalar callable. With reset, counts denote episodes of episode_length.
 
@@ -44,6 +45,8 @@ def recover_callable(
         raise ValueError("query counts must be positive integers")
     if reset is not None and (len(bounds) != 1 or estimator is not None):
         raise ValueError("resettable recovery uses the scalar input-history backend")
+    if feedback and reset is None:
+        raise ValueError("feedback requires a resettable callable")
     code = (
         Path(source).read_bytes()
         if source is not None
@@ -65,6 +68,8 @@ def recover_callable(
         "selection": selection,
         "episode_length": episode_length if reset is not None else None,
         "seed": seed,
+        "feedback": feedback,
+        "max_order": max_order if reset is not None else None,
     }
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     with (output / "queries.jsonl").open("w", buffering=1) as stream:
@@ -114,10 +119,14 @@ def recover_callable(
         model.fit(*train, validation_data=valid)
         model.save(output)
     else:
-        model, trace = fit_input_history(
-            train, validation_data=valid, max_order=max_order
-        )
+        fit = fit_feedback_history if feedback else fit_input_history
+        model, trace = fit(train, validation_data=valid, max_order=max_order)
+        if isinstance(model, FeedbackHistoryModel):
+            payload = {"rules": model.startup.rules, "recurrence": model.recurrence}
+        else:
+            payload = {"rules": model.rules}
+        payload["order_search"] = trace
         (output / "history.json").write_text(
-            json.dumps({"rules": model.rules, "order_search": trace}, indent=2) + "\n"
+            json.dumps(payload, indent=2, allow_nan=False) + "\n"
         )
     return model

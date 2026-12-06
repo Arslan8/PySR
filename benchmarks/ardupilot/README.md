@@ -102,3 +102,32 @@ python benchmarks/ardupilot/function_input.py --source "$ARDUPILOT_SOURCE" --out
 Use a new directory for each live run. The complete per-call logs and frozen
 models are stored there. The repository checkpoint retains the summaries,
 learned stateful coefficients, and progress log.
+
+## Checkpoint 003: internal feedback
+
+The live entry point now accepts `feedback=True` with a resettable scalar
+callable. It fits both input-only histories and affine recurrences with
+input and output lags. The first d samples after reset have separate
+input-only initialization rules. Training uses measured past outputs.
+Selection and verification roll out from reset using only the model's
+own previous predictions. The score includes normalized rollout error and
+a charge per fitted coefficient. A separate model is fit for each fixed
+filter configuration.
+
+The benchmark repeatedly calls upstream `LowPassFilter2p<float>::apply`
+and `reset()` on a live object. It supplies a sample rate of 100 Hz and
+requested cutoffs of 0, 5, 20 and 50 Hz. Upstream caps the last value at
+40 Hz. The learner sees scalar input/output episodes and their reset
+boundaries. It does not receive internal filter delays or the configuration
+coefficients. Fit used 32 training and 16 selection episodes of 64 samples.
+
+The exhaustive verification domain is every eight-sample stream over
+{-1, 0, 1} after reset at each fixed configuration, including every prefix.
+The acceptance rule is absolute error <= 2e-5 + 2e-5 times absolute native
+output. A separate sampled stress test uses 32 streams of length 256 per
+configuration with inputs uniform in [-10,10]. Reconfiguration midstream,
+arbitrary frequencies and other numeric specializations remain open.
+
+```bash
+PYTHON_JULIACALL_THREADS=1 OPENBLAS_NUM_THREADS=1 python benchmarks/ardupilot/feedback_input.py --source "$ARDUPILOT_SOURCE" --out new-feedback-run
+```

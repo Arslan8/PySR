@@ -1,0 +1,138 @@
+[
+  {
+    "source": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+    "sample_hz": 100,
+    "cutoff_hz": 0,
+    "model": "InputHistoryModel",
+    "order": 1,
+    "grid": {
+      "observations": 52488,
+      "max_abs": 8.228111525454551e-10,
+      "failures": 0
+    },
+    "long": {
+      "observations": 8192,
+      "max_abs": 3.789390135011672e-09,
+      "failures": 0
+    },
+    "startup_or_input_rules": [
+      [
+        4.931481888024758e-10,
+        1.000000000329663
+      ]
+    ],
+    "recurrence": null,
+    "best_input_only_validation_mse": 6.24267267264005e-16
+  },
+  {
+    "source": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+    "sample_hz": 100,
+    "cutoff_hz": 20,
+    "model": "FeedbackHistoryModel",
+    "order": 2,
+    "grid": {
+      "observations": 52488,
+      "max_abs": 1.6773002831094175e-07,
+      "failures": 0
+    },
+    "long": {
+      "observations": 8192,
+      "max_abs": 1.394472235460853e-06,
+      "failures": 0
+    },
+    "startup_or_input_rules": [
+      [
+        -1.2899437757731777e-09,
+        0.9999999345969047
+      ],
+      [
+        3.5338638559179897e-09,
+        0.20657211995292418,
+        0.7934278595381111
+      ]
+    ],
+    "recurrence": [
+      2.1248086911031065e-09,
+      0.2065721149819234,
+      0.41314423187668486,
+      0.20657211665031372,
+      0.3695272463858473,
+      -0.19581572361331726
+    ],
+    "best_input_only_validation_mse": 4.107788482277679e-05
+  },
+  {
+    "source": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+    "sample_hz": 100,
+    "cutoff_hz": 5,
+    "model": "FeedbackHistoryModel",
+    "order": 2,
+    "grid": {
+      "observations": 52488,
+      "max_abs": 6.40604516211063e-07,
+      "failures": 0
+    },
+    "long": {
+      "observations": 8192,
+      "max_abs": 3.8115476965749906e-06,
+      "failures": 0
+    },
+    "startup_or_input_rules": [
+      [
+        3.6547026596372557e-09,
+        0.999999810104328
+      ],
+      [
+        5.3619960987894426e-09,
+        0.020083376704466478,
+        0.9799164374933973
+      ]
+    ],
+    "recurrence": [
+      -6.125510253266822e-11,
+      0.020083364032342194,
+      0.04016672861476129,
+      0.02008336423649311,
+      1.5610179929102563,
+      -0.6413514624276987
+    ],
+    "best_input_only_validation_mse": 0.04163042303410143
+  },
+  {
+    "source": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+    "sample_hz": 100,
+    "cutoff_hz": 50,
+    "model": "FeedbackHistoryModel",
+    "order": 2,
+    "grid": {
+      "observations": 52488,
+      "max_abs": 4.859772446685895e-07,
+      "failures": 0
+    },
+    "long": {
+      "observations": 8192,
+      "max_abs": 6.545837106131103e-06,
+      "failures": 0
+    },
+    "startup_or_input_rules": [
+      [
+        -1.763758487216009e-09,
+        0.999999991207009
+      ],
+      [
+        2.0283988742030208e-08,
+        0.6389455807746977,
+        0.3610544034190416
+      ]
+    ],
+    "recurrence": [
+      -4.247388798289197e-09,
+      0.6389455793996429,
+      1.277891154027088,
+      0.6389455754378731,
+      -1.1429806899379713,
+      -0.4128016547154176
+    ],
+    "best_input_only_validation_mse": 0.007728734367878294
+  }
+]
