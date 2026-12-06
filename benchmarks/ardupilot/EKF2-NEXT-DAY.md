@@ -332,3 +332,5 @@ Delayed IMU handoff also passed in the separate GPS member harness.
 The next comparison is to supply GPS and compass arrivals to the full
 executable and track the first differing reset, aiding transition or output.
 [Whole-executable and member-harness evidence](checkpoints/063/README.md)
+
+**Checkpoint 064 outcome.** Native Replay with compass and GPS reached absolute aiding at frame 3,600 on both held-out seeds. The candidate matched all eleven channels until that frame, and through all 4,000 frames when either auxiliary sensor was absent. The remaining divergence begins at the GPS mode switch. [Results and reproduction](checkpoints/064/README.md)

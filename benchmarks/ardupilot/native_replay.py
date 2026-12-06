@@ -62,8 +62,32 @@ def numeric_inputs(seed, n, barometer):
     return increments, pressure
 
 
-def make_input(path, schema, seed, n, barometer):
+def gps_inputs(seed, n):
+    rng = np.random.default_rng([seed, 1])
+    fixes = {}
+    for j in range(0, n, 10):
+        lat, lon, alt = rng.integers(-4, 5, 3).tolist()
+        fixes[1000 + 10 * j] = [
+            *rng.normal(0, 0.02, 3).astype(np.float32).tolist(),
+            350000000 + lat,
+            1400000000 + lon,
+            alt,
+        ]
+    return fixes
+
+
+def compass_inputs(seed, n):
+    rng = np.random.default_rng([seed, 2])
+    return {
+        1000000 + j * 10000: rng.normal([300, 60, 200], 1).astype(np.float32).tolist()
+        for j in range(0, n, 5)
+    }
+
+
+def make_input(path, schema, seed, n, barometer, *, gps=False, compass=False):
     increments, pressure = numeric_inputs(seed, n, barometer)
+    fixes = gps_inputs(seed, n) if gps else {}
+    fields = compass_inputs(seed, n) if compass else {}
     heights = dict(pressure)
     dt = 0.01
     with path.open("wb") as f:
@@ -107,6 +131,30 @@ def make_input(path, schema, seed, n, barometer):
                 )
                 record("RISH", 100, 0, 0, dt, 1, 1)
                 record("RBRH", 0, int(barometer))
+                if gps:
+                    record("RGPH", 1, 0)
+                    record("RGPI", 0, 0, 0, 0.06, 31, 3, 12, 0)
+                if compass:
+                    record("RMGH", 0.1, 1, 1, 0, 1, 0, 1, 0)
+            if now // 1000 in fixes:
+                fix = fixes[now // 1000]
+                record(
+                    "RGPJ",
+                    now // 1000,
+                    *fix[:3],
+                    0.25,
+                    0,
+                    0,
+                    0,
+                    *fix[3:],
+                    0.5,
+                    0.5,
+                    80,
+                    0,
+                )
+            if now in fields:
+                field = fields[now]
+                record("RMGI", now, 0, 0, 0, *field, 1, 1, 1, 0)
             record("RISI", *row[3:], *row[:3], dt, dt, 15, 0)
             if now // 1000 in heights:
                 record("RBRI", now // 1000, heights[now // 1000], 1, 0)
@@ -114,14 +162,18 @@ def make_input(path, schema, seed, n, barometer):
     return increments, pressure
 
 
-def execute(source, out, seed, n, barometer=True):
+def execute(
+    source, out, seed, n, barometer=True, *, gps=False, compass=False, diagnostics=False
+):
     from pymavlink import mavutil
 
     out.mkdir(parents=True, exist_ok=True)
     binary = source / "build/sitl/tool/Replay"
     schema = formats(source, out)
     path = out / "inputs.bin"
-    raw, pressure = make_input(path, schema, seed, n, barometer)
+    raw, pressure = make_input(
+        path, schema, seed, n, barometer, gps=gps, compass=compass
+    )
     # Fresh log directory per invocation prevents stale outputs from being selected.
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         proc = subprocess.run(
@@ -137,7 +189,8 @@ def execute(source, out, seed, n, barometer=True):
         (log,) = Path(tmp).glob("logs/*.BIN")
         reader = mavutil.mavlink_connection(str(log))
         records = []
-        while (msg := reader.recv_match(type=["NKF1", "NKQ"])) is not None:
+        channels = ["NKF1", "NKQ"] + (["NKF3", "NKF4"] if diagnostics else [])
+        while (msg := reader.recv_match(type=channels)) is not None:
             records.append(msg.to_dict())
         if not records:
             raise ValueError("Replay emitted no EKF2 outputs")
@@ -148,6 +201,10 @@ def execute(source, out, seed, n, barometer=True):
         "raw_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
         "pressure_inputs": pressure,
+        "gps": gps,
+        "gps_inputs": list(gps_inputs(seed, n).items()) if gps else [],
+        "compass": compass,
+        "compass_inputs": list(compass_inputs(seed, n).items()) if compass else [],
         "first_delta_velocity": raw[0, 3:].astype(np.float32).tolist(),
         "records": records,
     }

@@ -10,6 +10,8 @@ import bootstrap
 import covariance_prediction
 import imu_handoff
 import initial_covariance
+import mag_arrivals
+import mag_heading
 import mixed_fusion
 import native_replay
 import numpy as np
@@ -18,7 +20,7 @@ import strapdown
 import yaw_fusion
 from cold_receiver import frozen
 
-from pysr.recursive.expressions import Node
+from pysr.recursive.expressions import Node, evaluate
 from pysr.recursive.harmonic import RoundedPhaseModel
 
 
@@ -75,7 +77,40 @@ def replay_covariance():
     )
 
 
-def rollout(increments, *, held_startup_clock, pressure, yaw_updates):
+def compass_packets(trace, fields, begin):
+    readings = dict(fields)
+    last = None
+    rows = []
+    for i, packet in enumerate(trace):
+        stamp = 1000000 + (i if i < begin else i - 1) * 10000
+        if stamp in readings:
+            last = (stamp, readings[stamp])
+        rows.append(
+            [
+                last[0],
+                packet[13],
+                packet[22],
+                60,
+                10,
+                1,
+                1,
+                1,
+                1,
+                *last[1],
+                0,
+                0,
+                0,
+                i >= begin and bool(packet[1]),
+            ]
+        )
+    return mag_arrivals.predict(
+        np.array(rows), 5, 0, frozen("059", "reader.json")["model"]
+    )
+
+
+def rollout(
+    increments, *, held_startup_clock, pressure, yaw_updates, compass=(), gps=False
+):
     n = len(increments)
     raw = np.zeros((n, 27))
     raw[:, :6] = increments
@@ -132,6 +167,17 @@ def rollout(increments, *, held_startup_clock, pressure, yaw_updates):
     cov, _ = initial_covariance.predict(
         np.array([0.3, 0.5, 1.0, 3.0, float(dt)]), frozen("060", "init.json")["model"]
     )
+    if compass:
+        packets = compass_packets(full, compass, t + 1)
+        tree_heading = Node.unpack(frozen("058", "search.json")["reports"][-1]["tree"])
+
+        def heading(features):
+            return evaluate(tree_heading, features[None], {})[0]
+
+        order = frozen("058", "history.json")["selected"]
+        product = mag_heading.learned_product()
+        mag_memory = np.zeros(23)
+        mag_memory[18] = 1
     h_rate = 0.0
     yaw = yaw_fusion.Correction(frozen("060", "yaw.json")["innovation_limit"])
     yaw_state = np.array([0.0, 0.0, 0.0, 0.0, 1000.0])
@@ -166,26 +212,62 @@ def rollout(increments, *, held_startup_clock, pressure, yaw_updates):
             state, aux = propagate(
                 state, aux, np.r_[p[:8], earth, state[9:12], state[15], avg], False
             )
-            if heights:
+            if heights or compass:
                 cov, h_rate = cov_step(
                     np.r_[state[24:], p[:7], state[9:16], state[5], avg], cov, h_rate
                 )
                 cov[12:15, :] = cov[:, 12:15] = 0
                 cov[16:, :] = cov[:, 16:] = 0
-                if yaw_updates and ar[5] and trace[13] - yaw_state[4] > 140:
+                if compass and packets[i + 1, 9]:
+                    field = packets[i + 1, 10:13]
+                    now = trace[13]
+                    if not mag_memory[5]:
+                        r = np.zeros(18)
+                        r[:4] = [*field, 0.1]
+                        r[11:18] = [0.05, state[8], 0, now, 0, 1, state[8]]
+                        q, cov, mag_memory = mag_heading.predict(
+                            r,
+                            np.vstack([state[24:], buf[:, :4]]),
+                            cov,
+                            mag_memory,
+                            heading,
+                            product,
+                            order,
+                        )
+                        state[24:], buf[:, :4] = q[0], q[1:]
+                        state[16:19] = mag_memory[:3]
+                    if mag_memory[5]:
+                        r = np.r_[
+                            field,
+                            float(np.float32(0.1)),
+                            0.5,
+                            300,
+                            now,
+                            0,
+                            1,
+                            aux[[2, 5]],
+                        ]
+                        state, cov, yaw_state = yaw.step(state, cov, r, yaw_state)
+                        yaw_frames.append(i)
+                if (
+                    not compass
+                    and yaw_updates
+                    and ar[5]
+                    and trace[13] - yaw_state[4] > 140
+                ):
                     heading = np.r_[np.zeros(4), 0.5, 300, trace[13], 0, 1, aux[[2, 5]]]
                     state, cov, yaw_state = yaw.step(
                         state, cov, heading, yaw_state, predicted_heading=True
                     )
                     yaw_frames.append(i)
-                if heights[i + 1][3]:
+                if heights and heights[i + 1][3]:
                     z = np.zeros(6)
                     z[5] = -heights[i + 1][5]
                     state, cov, diagnostic = correction.predict(
                         state,
                         cov,
                         z,
-                        np.array([0.0, 0.0, 9.0, 1.0, aux[20], avg]),
+                        np.array([0.0, 0.0, 9.0, 2.0 if gps else 1.0, aux[20], avg]),
                         512 | 96 | 6,
                         wiring,
                     )
@@ -207,7 +289,16 @@ def rollout(increments, *, held_startup_clock, pressure, yaw_updates):
     return y.astype(np.float32).astype(float), t, yaw_frames
 
 
-def compare(raw, ref, *, held_startup_clock, pressure=(), yaw_updates=True):
+def compare(
+    raw,
+    ref,
+    *,
+    held_startup_clock,
+    pressure=(),
+    yaw_updates=True,
+    compass=(),
+    gps=False,
+):
     q = [r for r in ref["records"] if r["mavpackettype"] == "NKQ"]
     nav = [r for r in ref["records"] if r["mavpackettype"] == "NKF1"]
     times = [1000000 + i * 10000 for i in range(len(raw))]
@@ -225,6 +316,8 @@ def compare(raw, ref, *, held_startup_clock, pressure=(), yaw_updates=True):
         held_startup_clock=held_startup_clock,
         pressure=pressure,
         yaw_updates=yaw_updates,
+        compass=compass,
+        gps=gps,
     )
     errors = abs(expected - got)
     wrong = errors.max(axis=1) > 1e-7

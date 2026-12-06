@@ -1,0 +1,740 @@
+[
+  {
+    "seed": 6410,
+    "input_sha256": "95cdb8d8725d2dd6b2c903f1f14841251141d5dfc835b6e80eed47ab4f2c82e5",
+    "binary_sha256": "3a32767a0061e1b64f61d644b2af70038f3821eeab12ff63c1bb71c3bf2f2fe0",
+    "frames": 4000,
+    "columns": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "VN",
+      "VE",
+      "VD",
+      "PD",
+      "dPD"
+    ],
+    "model_first_update": 49,
+    "native_first_change": 49,
+    "first_difference": null,
+    "failures": 0,
+    "peak_by_channel": [
+      0.0,
+      0.0,
+      2.3283064365386963e-10,
+      9.313225746154785e-10,
+      3.725290298461914e-09,
+      1.862645149230957e-09,
+      7.450580596923828e-09,
+      7.450580596923828e-09,
+      2.9802322387695312e-08
+    ],
+    "horizontal": {
+      "peak_by_channel": [
+        0.0,
+        0.0
+      ],
+      "failures": 0,
+      "first_failed_frame": null
+    },
+    "gps": false,
+    "compass": false,
+    "native_status_changes": [
+      [
+        0,
+        [
+          0,
+          19,
+          0,
+          0
+        ]
+      ],
+      [
+        100,
+        [
+          0,
+          19,
+          65536,
+          0
+        ]
+      ],
+      [
+        553,
+        [
+          0,
+          19,
+          65701,
+          0
+        ]
+      ]
+    ],
+    "native_events": [
+      "TOGCS: EKF2 IMU0 tilt alignment complete"
+    ],
+    "first_native_gps_aiding_frame": null,
+    "heading_update_count": 230
+  },
+  {
+    "seed": 6410,
+    "input_sha256": "96e6c9e58fed2ecb4e06f3e1296d5185e2ae901f4d32040d0c6111cb81e2ccb5",
+    "binary_sha256": "3a32767a0061e1b64f61d644b2af70038f3821eeab12ff63c1bb71c3bf2f2fe0",
+    "frames": 4000,
+    "columns": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "VN",
+      "VE",
+      "VD",
+      "PD",
+      "dPD"
+    ],
+    "model_first_update": 49,
+    "native_first_change": 49,
+    "first_difference": null,
+    "failures": 0,
+    "peak_by_channel": [
+      0.0,
+      3.725290298461914e-09,
+      2.3283064365386963e-10,
+      1.862645149230957e-09,
+      7.450580596923828e-09,
+      9.313225746154785e-10,
+      1.4901161193847656e-08,
+      7.450580596923828e-09,
+      2.9802322387695312e-08
+    ],
+    "horizontal": {
+      "peak_by_channel": [
+        0.0,
+        0.0
+      ],
+      "failures": 0,
+      "first_failed_frame": null
+    },
+    "gps": false,
+    "compass": true,
+    "native_status_changes": [
+      [
+        0,
+        [
+          0,
+          19,
+          0,
+          0
+        ]
+      ],
+      [
+        100,
+        [
+          0,
+          19,
+          65536,
+          0
+        ]
+      ],
+      [
+        553,
+        [
+          0,
+          19,
+          65701,
+          0
+        ]
+      ],
+      [
+        3600,
+        [
+          0,
+          19,
+          65957,
+          0
+        ]
+      ]
+    ],
+    "native_events": [
+      "TOGCS: EKF2 IMU0 MAG0 initial yaw alignment complete",
+      "TOGCS: EKF2 IMU0 tilt alignment complete"
+    ],
+    "first_native_gps_aiding_frame": null,
+    "heading_update_count": 395
+  },
+  {
+    "seed": 6410,
+    "input_sha256": "b493e6abdc047bcd10e68e2a58e6ba4b074038247509420dc845aa3821aae515",
+    "binary_sha256": "3a32767a0061e1b64f61d644b2af70038f3821eeab12ff63c1bb71c3bf2f2fe0",
+    "frames": 4000,
+    "columns": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "VN",
+      "VE",
+      "VD",
+      "PD",
+      "dPD"
+    ],
+    "model_first_update": 49,
+    "native_first_change": 49,
+    "first_difference": null,
+    "failures": 0,
+    "peak_by_channel": [
+      0.0,
+      0.0,
+      2.3283064365386963e-10,
+      9.313225746154785e-10,
+      3.725290298461914e-09,
+      7.450580596923828e-09,
+      7.450580596923828e-09,
+      7.450580596923828e-09,
+      2.9802322387695312e-08
+    ],
+    "horizontal": {
+      "peak_by_channel": [
+        0.0,
+        0.0
+      ],
+      "failures": 0,
+      "first_failed_frame": null
+    },
+    "gps": true,
+    "compass": false,
+    "native_status_changes": [
+      [
+        0,
+        [
+          0,
+          19,
+          0,
+          0
+        ]
+      ],
+      [
+        100,
+        [
+          0,
+          19,
+          65536,
+          0
+        ]
+      ],
+      [
+        554,
+        [
+          0,
+          19,
+          65701,
+          0
+        ]
+      ],
+      [
+        1010,
+        [
+          0,
+          19,
+          98469,
+          0
+        ]
+      ]
+    ],
+    "native_events": [
+      "TOGCS: EKF2 IMU0 tilt alignment complete",
+      "TOGCS: EKF2 IMU0 origin set"
+    ],
+    "first_native_gps_aiding_frame": null,
+    "heading_update_count": 230
+  },
+  {
+    "seed": 6410,
+    "input_sha256": "68ee3876d16ed7f245422d2003e35306523a7fd5027f8b0705b1c17e5bd72dd6",
+    "binary_sha256": "3a32767a0061e1b64f61d644b2af70038f3821eeab12ff63c1bb71c3bf2f2fe0",
+    "frames": 4000,
+    "columns": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "VN",
+      "VE",
+      "VD",
+      "PD",
+      "dPD"
+    ],
+    "model_first_update": 49,
+    "native_first_change": 49,
+    "first_difference": {
+      "frame": 3600,
+      "native": [
+        0.9989566206932068,
+        0.03762989491224289,
+        -0.0017771950224414468,
+        -0.02581595815718174,
+        -0.004782263655215502,
+        -0.00615634536370635,
+        -0.008972935378551483,
+        -0.03460150212049484,
+        -0.027677325531840324
+      ],
+      "fitted": [
+        0.9989566206932068,
+        0.03762989491224289,
+        -0.0017771950224414468,
+        -0.02581595815718174,
+        0.027585331350564957,
+        0.02856331691145897,
+        -0.008972935378551483,
+        -0.03460150212049484,
+        -0.027677323669195175
+      ]
+    },
+    "failures": 400,
+    "peak_by_channel": [
+      2.682209014892578e-05,
+      0.0005782060325145721,
+      0.0011516762897372246,
+      3.069452941417694e-05,
+      0.09177803248167038,
+      0.03591219615191221,
+      0.006891106255352497,
+      0.02137179087731056,
+      0.04321276489645243
+    ],
+    "horizontal": {
+      "peak_by_channel": [
+        0.0771183893084526,
+        0.06214703246951103
+      ],
+      "failures": 400,
+      "first_failed_frame": 3600
+    },
+    "gps": true,
+    "compass": true,
+    "native_status_changes": [
+      [
+        0,
+        [
+          0,
+          19,
+          0,
+          0
+        ]
+      ],
+      [
+        100,
+        [
+          0,
+          19,
+          65536,
+          0
+        ]
+      ],
+      [
+        554,
+        [
+          0,
+          19,
+          65701,
+          0
+        ]
+      ],
+      [
+        1010,
+        [
+          0,
+          19,
+          98469,
+          0
+        ]
+      ],
+      [
+        3600,
+        [
+          0,
+          16,
+          107327,
+          0
+        ]
+      ]
+    ],
+    "native_events": [
+      "TOGCS: EKF2 IMU0 MAG0 initial yaw alignment complete",
+      "TOGCS: EKF2 IMU0 tilt alignment complete",
+      "TOGCS: EKF2 IMU0 origin set",
+      "TOGCS: EKF2 IMU0 is using GPS"
+    ],
+    "first_native_gps_aiding_frame": 3600,
+    "heading_update_count": 395
+  },
+  {
+    "seed": 6411,
+    "input_sha256": "87851bbe94ef1cb8dbd2baefd418eec2f905f9d7394da9342aba2f6395bbdfd5",
+    "binary_sha256": "3a32767a0061e1b64f61d644b2af70038f3821eeab12ff63c1bb71c3bf2f2fe0",
+    "frames": 4000,
+    "columns": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "VN",
+      "VE",
+      "VD",
+      "PD",
+      "dPD"
+    ],
+    "model_first_update": 49,
+    "native_first_change": 49,
+    "first_difference": null,
+    "failures": 0,
+    "peak_by_channel": [
+      0.0,
+      9.313225746154785e-10,
+      2.3283064365386963e-10,
+      4.656612873077393e-10,
+      3.725290298461914e-09,
+      3.725290298461914e-09,
+      1.4901161193847656e-08,
+      7.450580596923828e-09,
+      2.9802322387695312e-08
+    ],
+    "horizontal": {
+      "peak_by_channel": [
+        0.0,
+        0.0
+      ],
+      "failures": 0,
+      "first_failed_frame": null
+    },
+    "gps": false,
+    "compass": false,
+    "native_status_changes": [
+      [
+        0,
+        [
+          0,
+          19,
+          0,
+          0
+        ]
+      ],
+      [
+        100,
+        [
+          0,
+          19,
+          65536,
+          0
+        ]
+      ],
+      [
+        553,
+        [
+          0,
+          19,
+          65701,
+          0
+        ]
+      ]
+    ],
+    "native_events": [
+      "TOGCS: EKF2 IMU0 tilt alignment complete"
+    ],
+    "first_native_gps_aiding_frame": null,
+    "heading_update_count": 230
+  },
+  {
+    "seed": 6411,
+    "input_sha256": "e84b5d9d5076505799a6f923413f3b05895bfd5d12f871cc1a7b41751b5ea76b",
+    "binary_sha256": "3a32767a0061e1b64f61d644b2af70038f3821eeab12ff63c1bb71c3bf2f2fe0",
+    "frames": 4000,
+    "columns": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "VN",
+      "VE",
+      "VD",
+      "PD",
+      "dPD"
+    ],
+    "model_first_update": 49,
+    "native_first_change": 49,
+    "first_difference": null,
+    "failures": 0,
+    "peak_by_channel": [
+      0.0,
+      0.0,
+      2.3283064365386963e-10,
+      0.0,
+      3.725290298461914e-09,
+      3.725290298461914e-09,
+      1.4901161193847656e-08,
+      1.4901161193847656e-08,
+      2.9802322387695312e-08
+    ],
+    "horizontal": {
+      "peak_by_channel": [
+        0.0,
+        0.0
+      ],
+      "failures": 0,
+      "first_failed_frame": null
+    },
+    "gps": false,
+    "compass": true,
+    "native_status_changes": [
+      [
+        0,
+        [
+          0,
+          19,
+          0,
+          0
+        ]
+      ],
+      [
+        100,
+        [
+          0,
+          19,
+          65536,
+          0
+        ]
+      ],
+      [
+        553,
+        [
+          0,
+          19,
+          65701,
+          0
+        ]
+      ],
+      [
+        3600,
+        [
+          0,
+          19,
+          65957,
+          0
+        ]
+      ]
+    ],
+    "native_events": [
+      "TOGCS: EKF2 IMU0 MAG0 initial yaw alignment complete",
+      "TOGCS: EKF2 IMU0 tilt alignment complete"
+    ],
+    "first_native_gps_aiding_frame": null,
+    "heading_update_count": 395
+  },
+  {
+    "seed": 6411,
+    "input_sha256": "b095622b4b766a755b0dd60506468e399438755818c22cff7c50af4745e16a9d",
+    "binary_sha256": "3a32767a0061e1b64f61d644b2af70038f3821eeab12ff63c1bb71c3bf2f2fe0",
+    "frames": 4000,
+    "columns": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "VN",
+      "VE",
+      "VD",
+      "PD",
+      "dPD"
+    ],
+    "model_first_update": 49,
+    "native_first_change": 49,
+    "first_difference": null,
+    "failures": 0,
+    "peak_by_channel": [
+      0.0,
+      9.313225746154785e-10,
+      2.3283064365386963e-10,
+      4.656612873077393e-10,
+      3.725290298461914e-09,
+      7.450580596923828e-09,
+      1.4901161193847656e-08,
+      7.450580596923828e-09,
+      2.9802322387695312e-08
+    ],
+    "horizontal": {
+      "peak_by_channel": [
+        0.0,
+        0.0
+      ],
+      "failures": 0,
+      "first_failed_frame": null
+    },
+    "gps": true,
+    "compass": false,
+    "native_status_changes": [
+      [
+        0,
+        [
+          0,
+          19,
+          0,
+          0
+        ]
+      ],
+      [
+        100,
+        [
+          0,
+          19,
+          65536,
+          0
+        ]
+      ],
+      [
+        553,
+        [
+          0,
+          19,
+          65701,
+          0
+        ]
+      ],
+      [
+        1010,
+        [
+          0,
+          19,
+          98469,
+          0
+        ]
+      ]
+    ],
+    "native_events": [
+      "TOGCS: EKF2 IMU0 tilt alignment complete",
+      "TOGCS: EKF2 IMU0 origin set"
+    ],
+    "first_native_gps_aiding_frame": null,
+    "heading_update_count": 230
+  },
+  {
+    "seed": 6411,
+    "input_sha256": "547caa1f7f5d6fa251fc2456ccc324253837c6dddafc4be68f333cdee8557c6f",
+    "binary_sha256": "3a32767a0061e1b64f61d644b2af70038f3821eeab12ff63c1bb71c3bf2f2fe0",
+    "frames": 4000,
+    "columns": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "VN",
+      "VE",
+      "VD",
+      "PD",
+      "dPD"
+    ],
+    "model_first_update": 49,
+    "native_first_change": 49,
+    "first_difference": {
+      "frame": 3600,
+      "native": [
+        0.9982725977897644,
+        -0.013345764949917793,
+        -0.0021210985723882914,
+        -0.057176534086465836,
+        0.012092058546841145,
+        0.00565048772841692,
+        -0.00014093494974076748,
+        -0.006921383086591959,
+        -0.002349723828956485
+      ],
+      "fitted": [
+        0.9982725977897644,
+        -0.013345764949917793,
+        -0.0021210985723882914,
+        -0.057176534086465836,
+        0.044477734714746475,
+        -0.09549857676029205,
+        -0.00014093494974076748,
+        -0.006921383086591959,
+        -0.002349723828956485
+      ]
+    },
+    "failures": 400,
+    "peak_by_channel": [
+      1.2934207916259766e-05,
+      0.0010111518204212189,
+      0.0011376894544810057,
+      7.396191358566284e-05,
+      0.08762837201356888,
+      0.10117767471820116,
+      0.0014048147131688893,
+      0.004126102663576603,
+      0.023946189554408193
+    ],
+    "horizontal": {
+      "peak_by_channel": [
+        0.07771876081824303,
+        0.05022485926747322
+      ],
+      "failures": 400,
+      "first_failed_frame": 3600
+    },
+    "gps": true,
+    "compass": true,
+    "native_status_changes": [
+      [
+        0,
+        [
+          0,
+          19,
+          0,
+          0
+        ]
+      ],
+      [
+        100,
+        [
+          0,
+          19,
+          65536,
+          0
+        ]
+      ],
+      [
+        553,
+        [
+          0,
+          19,
+          65701,
+          0
+        ]
+      ],
+      [
+        1010,
+        [
+          0,
+          19,
+          98469,
+          0
+        ]
+      ],
+      [
+        3600,
+        [
+          0,
+          16,
+          107327,
+          0
+        ]
+      ]
+    ],
+    "native_events": [
+      "TOGCS: EKF2 IMU0 MAG0 initial yaw alignment complete",
+      "TOGCS: EKF2 IMU0 tilt alignment complete",
+      "TOGCS: EKF2 IMU0 origin set",
+      "TOGCS: EKF2 IMU0 is using GPS"
+    ],
+    "first_native_gps_aiding_frame": 3600,
+    "heading_update_count": 395
+  }
+]
