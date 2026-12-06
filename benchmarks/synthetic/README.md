@@ -73,3 +73,26 @@ All six fits selected their generating model family. The largest absolute
 error across 12,288 held-out steps was 1.26e-14 (rounded up). These
 experiments cover noise-free affine dynamics with known reset boundaries.
 [Per-fit results](checkpoints/018/results.json)
+
+## Checkpoint 019
+
+Run `python benchmarks/synthetic/nonlinear_history.py new-transition-run`
+with this checkout installed. An anonymous callable takes two current
+inputs and returns one scalar at each step. Each estimator receives the
+same 24 training and 12 selection episodes of 16 steps. Each frozen model
+predicts 12 independent 96-step episodes. The evaluator supplies no
+formula, source path, expression seeds or learned operators.
+
+| Seed | Affine test MSE | Symbolic test MSE | Symbolic maximum absolute error |
+|---|---:|---:|---:|
+| 0 | 0.12226 | 0 | 0 |
+| 1 | 0.11912 | 0 | 0 |
+| 2 | 0.11957 | 0.03165 | 0.95031 |
+
+With 24 PySR iterations split across three rounds, seeds 0 and 1
+selected `y = previous_y * b + a * a`. Seed 2 used a learned unary
+offset and missed the recurrence. All three affine runs finished in
+under 0.02 seconds. The symbolic fits took 7.4 to 29.1 seconds in a
+shared process, including Julia compilation on the first fit. These
+results cover one target with observable scalar feedback initialized
+to zero. [Equations, timings and errors](checkpoints/019/results.json)

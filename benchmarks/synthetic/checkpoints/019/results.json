@@ -1,0 +1,62 @@
+[
+  {
+    "seed": 0,
+    "family": "affine",
+    "fit_seconds": 0.01392205897718668,
+    "iterations": null,
+    "test_steps": 1152,
+    "mse": 0.1222590256220656,
+    "max_absolute_error": 1.160249133568294,
+    "equation": null
+  },
+  {
+    "seed": 0,
+    "family": "symbolic",
+    "fit_seconds": 29.069843054981902,
+    "iterations": 24,
+    "test_steps": 1152,
+    "mse": 0.0,
+    "max_absolute_error": 0.0,
+    "equation": "x2 = previous y (zero at reset)\ny = x2 * x1 + x0 * x0"
+  },
+  {
+    "seed": 1,
+    "family": "affine",
+    "fit_seconds": 0.01131297298707068,
+    "iterations": null,
+    "test_steps": 1152,
+    "mse": 0.1191203109736178,
+    "max_absolute_error": 1.2205069225938212,
+    "equation": null
+  },
+  {
+    "seed": 1,
+    "family": "symbolic",
+    "fit_seconds": 7.417131615104154,
+    "iterations": 24,
+    "test_steps": 1152,
+    "mse": 0.0,
+    "max_absolute_error": 0.0,
+    "equation": "x2 = previous y (zero at reset)\ny = x2 * x1 + x0 * x0"
+  },
+  {
+    "seed": 2,
+    "family": "affine",
+    "fit_seconds": 0.010023838141933084,
+    "iterations": null,
+    "test_steps": 1152,
+    "mse": 0.1195685462729456,
+    "max_absolute_error": 1.1049148873532622,
+    "equation": null
+  },
+  {
+    "seed": 2,
+    "family": "symbolic",
+    "fit_seconds": 7.733015364967287,
+    "iterations": 24,
+    "test_steps": 1152,
+    "mse": 0.03164828469503487,
+    "max_absolute_error": 0.9503095230020399,
+    "equation": "x2 = previous y (zero at reset)\nf1(a0) = a0 + -0.04674454969612296\ny = (x0 + (f1(x2 * x0) + (x1 - (x1 + (x0 - x0)))) * (x1 + (x0 - x0))) * x0"
+  }
+]

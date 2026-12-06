@@ -29,6 +29,33 @@ with the saved `history.json`, then call `model.predict(X_episode)` with
 one row per time step and one column per input in argument order. Each
 prediction starts from reset.
 
+For a nonlinear transition, pass a symbolic history estimator to the same
+query interface. The following call assumes a two-input function and a
+callback that resets it to a repeatable state.
+
+```python
+from pysr.recursive import RecursiveHistoryPySRRegressor
+from pysr.recursive.callable import recover_callable
+
+model = recover_callable(
+    step, [(-1, 1), (-0.8, 0.8)], reset=reset, output="transition-run",
+    estimator=RecursiveHistoryPySRRegressor(rounds=3, total_search_budget=24),
+)
+frozen = RecursiveHistoryPySRRegressor.load("transition-run")
+predicted_episode = frozen.predict([[0.2, -0.1], [0.5, 0.6]])
+print(frozen.format_model())
+```
+
+Training rows contain the current inputs and the previous observed scalar
+output, with zero in the feedback slot at reset. PySR searches for a
+transition using those rows. The outer model score and operator decisions
+use complete selection episodes rolled forward from reset using predicted
+outputs. Each call to `predict` starts a new episode. The search can ignore
+the feedback slot or compose it with other expressions and learned calls.
+The single feedback slot limits which hidden dynamics can be represented.
+The affine backend also searches multiple lags. Its `max_order` setting
+applies only to that backend.
+
 The synthetic portability benchmark supplies no source, workload checkpoints,
 target labels or fitted operator library to the learner. It checks an
 installed wheel on a live scalar function and on generated indexed

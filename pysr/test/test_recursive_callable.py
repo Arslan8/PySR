@@ -139,3 +139,65 @@ def test_multiple_input_histories(tmp_path, decay):
     np.testing.assert_allclose(m.predict(x), [step(*row) for row in x], atol=1e-11)
     with pytest.raises(ValueError, match="width"):
         m.predict(x[:, 0])
+
+
+def test_symbolic_transition_scores_rollout_and_resets(tmp_path, monkeypatch):
+    from pysr.recursive import RecursiveHistoryPySRRegressor
+    from pysr.recursive.expressions import Node
+
+    # Candidate copies the previous output. Its autonomous predictions stay
+    # zero even though observed previous outputs in the selection rows grow.
+    previous = Node("variable", 1)
+    estimator = RecursiveHistoryPySRRegressor(rounds=1, total_search_budget=1)
+    monkeypatch.setattr(estimator, "_search", lambda *a, **k: [(previous, "front")])
+    train = [(np.ones((3, 1)), np.array([1.0, 2.0, 3.0]))]
+    valid = train + [(np.ones((2, 1)), np.array([1.0, 2.0]))]
+    estimator.fit(train, validation_data=valid)
+    y = np.array([1.0, 2.0, 3.0, 1.0, 2.0])
+    assert estimator.equations_[0]["loss"] == pytest.approx(np.mean(y**2) / np.var(y))
+    estimator.save(tmp_path)
+    restored = RecursiveHistoryPySRRegressor.load(tmp_path)
+    assert "previous y" in restored.format_model()
+    np.testing.assert_array_equal(restored.predict([1.0, 2.0, 3.0]), [0.0, 0.0, 0.0])
+    with pytest.raises(ValueError, match="width"):
+        restored.predict(np.ones((2, 2)))
+
+
+@pytest.mark.parametrize("precision", [32, 64])
+def test_nonlinear_transition_replay_and_precision(tmp_path, monkeypatch, precision):
+    from pysr.recursive import RecursiveHistoryPySRRegressor
+    from pysr.recursive.expressions import Node
+
+    # Supply one fixture equation to verify replay and persistence, independent
+    # of the stochastic discovery experiment.
+    x, prev = Node("variable", 0), Node("variable", 1)
+    tree = Node("primitive", "*", (x, Node("primitive", "+", (x, prev))))
+    estimator = RecursiveHistoryPySRRegressor(
+        precision=precision, rounds=1, total_search_budget=1
+    )
+    monkeypatch.setattr(estimator, "_search", lambda *a, **k: [(tree, "front")])
+    state = []
+
+    def step(a):
+        value = a * (a + (state[-1] if state else 0))
+        state.append(value)
+        return value
+
+    run = tmp_path / "run"
+    recover_callable(
+        step,
+        [(-0.75, 0.75)],
+        reset=state.clear,
+        estimator=estimator,
+        training=5,
+        selection=3,
+        episode_length=6,
+        output=run,
+    )
+    frozen = RecursiveHistoryPySRRegressor.load(run)
+    inputs = [0.25, -0.5, 0.75, 0.0]
+    state.clear()
+    expected = [step(v) for v in inputs]
+    assert frozen.predict(inputs).dtype == np.dtype(f"float{precision}")
+    np.testing.assert_array_equal(frozen.predict(inputs), expected)
+    np.testing.assert_array_equal(frozen.predict(inputs[:2]), expected[:2])

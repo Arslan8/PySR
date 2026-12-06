@@ -495,7 +495,7 @@ class RecursivePySRRegressor:
                 "arguments": [f"a{i}" for i in range(d.arity)],
                 "key": d.body.key,
                 "type": f"float{d.precision}"
-                if self._model_kind == "scalar"
+                if self._model_kind in ("scalar", "symbolic_history")
                 else "tensor<float64>",
                 "domain": "finite intermediates",
                 "depth": d.depth,

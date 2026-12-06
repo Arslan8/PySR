@@ -8,6 +8,7 @@ import numpy as np
 
 from .driver import RecursivePySRRegressor
 from .history import FeedbackHistoryModel, fit_feedback_history, fit_input_history
+from .symbolic_history import RecursiveHistoryPySRRegressor
 
 
 def recover_callable(
@@ -44,7 +45,10 @@ def recover_callable(
         raise ValueError("expected finite (lower, upper) bounds for each argument")
     if any(type(n) != int or n < 1 for n in (training, selection, episode_length)):
         raise ValueError("query counts must be positive integers")
-    if reset is not None and estimator is not None:
+    symbolic_history = isinstance(estimator, RecursiveHistoryPySRRegressor)
+    if symbolic_history and (reset is None or not feedback):
+        raise ValueError("symbolic history requires reset and feedback")
+    if reset is not None and estimator is not None and not symbolic_history:
         raise ValueError("resettable recovery uses the input-history backend")
     if feedback and reset is None:
         raise ValueError("feedback requires a resettable callable")
@@ -72,7 +76,8 @@ def recover_callable(
         "episode_length": episode_length if reset is not None else None,
         "seed": seed,
         "feedback": feedback,
-        "max_order": max_order if reset is not None else None,
+        "max_order": max_order if reset is not None and not symbolic_history else None,
+        "symbolic_feedback_lags": 1 if symbolic_history else None,
     }
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     with (output / "queries.jsonl").open("w", buffering=1) as stream:
@@ -120,6 +125,9 @@ def recover_callable(
     if reset is None:
         model = RecursivePySRRegressor() if estimator is None else estimator
         model.fit(*train, validation_data=valid)
+        model.save(output)
+    elif symbolic_history:
+        model = estimator.fit(train, validation_data=valid)
         model.save(output)
     else:
         fit = fit_feedback_history if feedback else fit_input_history
