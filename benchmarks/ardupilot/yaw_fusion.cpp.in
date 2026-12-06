@@ -1,0 +1,54 @@
+#include <AP_Math/AP_Math.h>
+#include <AP_Param/AP_Param.h>
+#include <cstdlib>
+#include <cstring>
+@LIMIT@
+@INITIAL_ACCEL@
+struct NavEKF2_core {
+    using Matrix24=ftype[24][24];
+    struct { AP_Float _yawNoise,_gpsHorizVelNoise,_gpsVertVelNoise,_gpsHorizPosNoise,_baroAltNoise; int16_t _yawInnovGate; ftype maxYawEstVelInnov; } config{},*frontend=&config;
+    @LAYOUT@
+    union {state_elements stateStruct; ftype statesArray[28];};
+    NavEKF2_core():stateStruct{} {}
+    static_assert(sizeof(state_elements)==28*sizeof(double));
+    Matrix24 P{}, KH{}, KHP{};
+    Matrix3F prevTnb;
+    ftype Kfusion[24]{},innovYaw{},yawTestRatio{},dtEkfAvg=.01,decl{};
+    uint8_t stateIndexLim=23;
+    enum {AID_NONE=1}; int PV_AidingMode{};
+    bool inFlight{},yawAlignComplete=true,magStateInitComplete=true,extNavUsedForYaw=false,magHealth{};
+    struct {bool bad_yaw;} faultStatus{};
+    uint32_t imuSampleTime_ms{},prevBetaStep_ms{},lastYawTime_ms{};
+    struct {Vector3F mag;} magDataDelayed;
+    struct {QuaternionF quat;ftype angErr;} extNavDataDelayed;
+    struct Est { bool getYawData(ftype&,ftype&){std::abort();} bool getVelInnovLength(ftype&){std::abort();} } *yawEstimator=nullptr;
+    bool assume_zero_sideslip() const{return false;}
+    bool use_compass() const{return true;}
+    ftype MagDeclination() const{return decl;}
+    ftype Popt{};
+    void CovarianceInit();ftype InitialGyroBiasUncertainty(void) const;
+    void fuseEulerYaw();void ForceSymmetry();void ConstrainVariances();
+    void zeroRows(Matrix24&,uint8_t,uint8_t);void zeroCols(Matrix24&,uint8_t,uint8_t);
+    @ZERO@
+};
+@MEMBERS@
+static void init_parameters(NavEKF2_core& c,const double* z){
+    c.config._gpsHorizVelNoise.set(z[0]);c.config._gpsVertVelNoise.set(z[1]);
+    c.config._gpsHorizPosNoise.set(z[2]);c.config._baroAltNoise.set(z[3]);c.dtEkfAvg=z[4];
+}
+extern "C" double initial_covariance(const double* z,double* p,double opt){
+    NavEKF2_core c;init_parameters(c,z);memcpy(c.P,p,sizeof(c.P));c.Popt=opt;
+    c.CovarianceInit();memcpy(p,c.P,sizeof(c.P));return c.Popt;
+}
+extern "C" void yaw(double*x,double*p,const double*r,double*d){
+    NavEKF2_core c;
+    memcpy(c.statesArray,x,sizeof(c.statesArray));memcpy(c.P,p,sizeof(c.P));
+    c.magDataDelayed.mag={r[0],r[1],r[2]};c.decl=r[3];c.config._yawNoise.set(r[4]);
+    c.config._yawInnovGate=r[5];c.imuSampleTime_ms=r[6];c.inFlight=r[7];c.PV_AidingMode=r[8];
+    c.prevTnb[0][2]=r[9];c.prevTnb[1][2]=r[10];
+    c.innovYaw=d[0];c.yawTestRatio=d[1];c.magHealth=d[2];c.faultStatus.bad_yaw=d[3];c.lastYawTime_ms=d[4];
+    const double z[5]={0.5,0.5,1.0,2.0,0.01};init_parameters(c,z);
+    c.fuseEulerYaw();
+    memcpy(x,c.statesArray,sizeof(c.statesArray));memcpy(p,c.P,sizeof(c.P));
+    d[0]=c.innovYaw;d[1]=c.yawTestRatio;d[2]=c.magHealth;d[3]=c.faultStatus.bad_yaw;d[4]=c.lastYawTime_ms;
+}

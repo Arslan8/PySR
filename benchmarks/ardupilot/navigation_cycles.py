@@ -10,11 +10,13 @@ import attitude_readiness
 import cold_receiver
 import covariance_prediction
 import gps_alignment
+import initial_covariance
 import mag_arrivals
 import mag_heading
 import numpy as np
 import post_reset
 import receiver_reset
+import yaw_fusion
 
 from pysr.recursive.expressions import Node
 
@@ -119,6 +121,25 @@ def experiment(args):
             args.source, args.inventory, args.out / "compass_reader"
         )
         compass_model = cold_receiver.frozen("059", "reader.json")["model"]
+    if args.yaw_fusion:
+        native_yaw, _ = yaw_fusion.oracle(
+            args.source, args.inventory, args.out / "yaw_fusion"
+        )
+        correction = yaw_fusion.Correction(
+            cold_receiver.frozen("060", "yaw.json")["innovation_limit"]
+        )
+        yaw_steps = (native_yaw, correction.step)
+    yaw_counts = np.zeros((2, 2), int)
+    yaw_peak = 0.0
+    yaw_examples = {}
+    if args.initial_covariance:
+        init_native, _ = yaw_fusion.oracle(
+            args.source,
+            args.inventory,
+            args.out / "initial_covariance",
+            initialization=True,
+        )
+        init_model = cold_receiver.frozen("060", "init.json")["model"]
     harmonic = None
     if args.rounded_phase:
         from pysr.recursive.harmonic import RoundedPhaseModel
@@ -126,6 +147,8 @@ def experiment(args):
         harmonic = RoundedPhaseModel.unpack(
             cold_receiver.frozen("059", "earth.json")["model"]
         )
+    bias_qualified = [0, 0]
+    min_worst_bias_var = [float("inf"), float("inf")]
     compass_mismatches = compass_recalls = 0
     seed = args.seed
     rng = np.random.default_rng(seed)
@@ -143,6 +166,7 @@ def experiment(args):
     histories = []
     for ep in range(args.episodes):
         start, rows = episode(rng, ep, n)
+        yaw_memory = np.zeros((2, 5))
         # Matched quiet warmup from the production initial error of one.
         alignment = np.zeros((2, 14))
         alignment[:, 0] = 1.0
@@ -187,6 +211,13 @@ def experiment(args):
             ]
             for _ in range(2)
         ]
+        if args.initial_covariance:
+            # Vary configured noise independently without perturbing the arrival generator.
+            config = np.r_[
+                np.random.default_rng([seed, ep, 60]).uniform(0.2, 2.0, 4), 0.01
+            ]
+            states[0][4], _ = init_native(config, p, 0.0)
+            states[1][4], _ = initial_covariance.predict(config, init_model)
         all_fitted = fitted_rows
         if magnetic:
             magnetic.start(x, ep)
@@ -194,6 +225,11 @@ def experiment(args):
                 arrivals, initial_stamp = mag_arrivals.generate(
                     rows[:, 0].astype(np.int64), ep, seed, challenge=False
                 )
+                if args.yaw_fusion:
+                    # Fixed offsets and compass yaw selection isolate the aligned
+                    # single-sensor branch; individual updates can still be unhealthy.
+                    arrivals[:, 7] = 1
+                    arrivals[:, 12:15] = arrivals[0, 12:15]
                 capacity = 1 + ep % 8
                 native_packets = read_compass(arrivals, capacity, initial_stamp)
                 fitted_packets = mag_arrivals.predict(
@@ -284,13 +320,19 @@ def experiment(args):
                 gg[8:14] = 0
                 gg[19:] = aux[:9]
                 s = np.vstack((x[3:9], buf[:, 4:]))
+                if args.initial_covariance:
+                    max_bias_var = float(np.max(p.diagonal()[9:12]))
+                    min_worst_bias_var[k] = min(min_worst_bias_var[k], max_bias_var)
                 s, p, d = control(rr, gg, s, p, d, gate)
+                if args.initial_covariance:
+                    bias_qualified[k] += bool(d[15])
                 x[3:9] = s[0]
                 buf[:, 4:] = s[1:]
                 if magnetic:
                     if args.compass_arrivals:
                         packet = (native_packets if k == 0 else fitted_packets)[j]
-                        if packet[9] and arrivals[j, 7] and not packet[3]:
+                        ready = bool(packet[9] and arrivals[j, 7] and not packet[3])
+                        if ready and not args.yaw_fusion:
                             p = magnetic.step(
                                 k, j, ep, ar, x, buf, p, now, packet=packet
                             )
@@ -321,6 +363,36 @@ def experiment(args):
                     if mode == 1:
                         p[cleared, :] = 0
                         p[:, cleared] = 0
+                if args.yaw_fusion and ready:
+                    p = magnetic.step(k, j, ep, ar, x, buf, p, now, packet=packet)
+                    if k == 0 and ar[6] and yaw_at is None:
+                        yaw_at = j
+                    if ar[6] and magnetic.memory[k][6]:
+                        # The reset uses the configured table on odd episodes.
+                        decl = (
+                            -magnetic.dec if ep % 2 else float(np.float32(magnetic.dec))
+                        )
+                        yaw_input = np.r_[
+                            packet[10:13], decl, 0.35, 300, now, 1, mode, aux[[2, 5]]
+                        ]
+                        updated_x, updated_p, yaw_memory[k] = yaw_steps[k](
+                            x, p, yaw_input, yaw_memory[k]
+                        )
+                        if k == 0 or not args.omit_yaw_posterior:
+                            x, p = updated_x, updated_p
+                        applied = int(yaw_memory[k, 4] == now)
+                        yaw_counts[k, applied] += 1
+                        if (
+                            k == 0
+                            and str(applied) not in yaw_examples
+                            and abs(yaw_memory[k, 0]) > 0.01
+                        ):
+                            yaw_examples[str(applied)] = {
+                                "episode": ep,
+                                "frame": j,
+                                "innovation": yaw_memory[k, 0],
+                                "ratio": yaw_memory[k, 1],
+                            }
                 diagnostic = np.zeros(28)
                 if rx[17] and mode == 0:
                     z = np.r_[rx[20:25], -rx[19]]
@@ -352,10 +424,24 @@ def experiment(args):
                 saved.append([rx[:37], x, p, buf, mem, d, diagnostic])
             ref, got = saved
             ae = np.max(np.abs(alignment[0] - alignment[1]))
+            if args.yaw_fusion:
+                ye = np.max(np.abs(yaw_memory[0] - yaw_memory[1]))
+                yaw_peak = max(yaw_peak, ye)
+                if ye > 1e-9 and first is None:
+                    first = {
+                        "episode": ep,
+                        "step": j,
+                        "yaw_native": yaw_memory[0].tolist(),
+                        "yaw_fitted": yaw_memory[1].tolist(),
+                    }
             alignment_error = max(alignment_error, ae)
             err = np.array([np.max(np.abs(a - b)) for a, b in zip(ref, got)])
             worst = np.maximum(worst, err)
-            if not (ae <= 1e-9 and np.all(err <= 1e-9)):
+            if not (
+                ae <= 1e-9
+                and np.all(err <= 1e-9)
+                and (not args.yaw_fusion or ye <= 1e-9)
+            ):
                 bad += 1
                 if first is None:
                     first = {
@@ -448,6 +534,18 @@ def experiment(args):
     if args.compass_arrivals:
         report["reader_mismatch_frames"] = compass_mismatches
         report["reader_recalls"] = compass_recalls
+    if args.yaw_fusion:
+        report["yaw_fusion"] = {
+            "counts_skipped_applied": yaw_counts.tolist(),
+            "max_diagnostic_error": yaw_peak,
+            "examples": yaw_examples,
+        }
+    if args.initial_covariance:
+        report["started_from_covariance_init"] = True
+        report["gyro_bias_qualified_frames"] = bias_qualified
+        report["minimum_maximum_gyro_bias_variance"] = min_worst_bias_var
+    if args.omit_yaw_posterior:
+        report["diagnostic_omit_fitted_yaw_posterior"] = True
     if args.rounded_phase:
         report["rounded_receiver_phase"] = True
     if args.reference_stage:
@@ -461,6 +559,10 @@ def experiment(args):
     print(json.dumps(report))
     if (
         bad
+        or (
+            args.yaw_fusion
+            and (np.any(yaw_counts == 0) or not np.array_equal(*yaw_counts))
+        )
         or compass_mismatches
         or acquired < 12
         or not rejected
@@ -498,7 +600,26 @@ if __name__ == "__main__":
         action="store_true",
         help="use the validated mixed-precision receiver harmonic",
     )
+    p.add_argument(
+        "--yaw-fusion",
+        action="store_true",
+        help="apply repeated aligned Euler yaw corrections before GPS fusion",
+    )
+    p.add_argument(
+        "--omit-yaw-posterior",
+        action="store_true",
+        help="diagnostic control discarding the fitted yaw state and covariance corrections",
+    )
+    p.add_argument(
+        "--initial-covariance",
+        action="store_true",
+        help="initialize both covariances independently from numeric noise settings",
+    )
     args = p.parse_args()
+    if args.omit_yaw_posterior and not args.yaw_fusion:
+        p.error("omitting yaw corrections requires --yaw-fusion")
+    if args.yaw_fusion and not args.compass_arrivals:
+        p.error("yaw fusion requires timestamped compass arrivals")
     if args.reference_stage == "heading" and not (
         args.magnetic_heading or args.compass_arrivals
     ):

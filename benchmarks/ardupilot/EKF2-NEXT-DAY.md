@@ -263,3 +263,12 @@ seed and passed two runs with actual compass arrivals. Sampled coverage is
 40/222. The next boundary is repeated magnetic yaw fusion after alignment,
 including rejected observations and its effect on covariance and attitude.
 [Native measurements, controls and reproduction](checkpoints/059/README.md)
+
+**Checkpoint 060 outcome.** Repeated compass yaw fusion and covariance
+initialization bring sampled coverage to 42/222. A calibrated-prior run
+matched all 412 applied and 650 skipped yaw updates, including downstream
+GPS transitions. A cold-covariance run stayed unaided in both trajectories
+on every frame. Next, execute the actual unaided horizontal observation
+and height fusion and measure how long it takes the bias variances to
+qualify for GPS. Preserve the cold non-entry run as a regression case.
+[Equations, omission control and cold verdict](checkpoints/060/README.md)

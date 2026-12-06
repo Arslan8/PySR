@@ -1,0 +1,68 @@
+{
+  "seed": 6005,
+  "frames": 9216,
+  "failed_frames": 0,
+  "reacquired": 0,
+  "transition_counts": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      9216,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ]
+  ],
+  "yaw_fusion": {
+    "counts_skipped_applied": [
+      [
+        667,
+        395
+      ],
+      [
+        667,
+        395
+      ]
+    ],
+    "max_diagnostic_error": 6.208367153703875e-13,
+    "examples": {
+      "1": {
+        "episode": 0,
+        "frame": 30,
+        "innovation": -0.7445391158659573,
+        "ratio": 0.345564440485879
+      },
+      "0": {
+        "episode": 0,
+        "frame": 37,
+        "innovation": 2.37064737617976,
+        "ratio": 3.8804420023954025
+      }
+    }
+  },
+  "gyro_bias_qualified_frames": [
+    311,
+    311
+  ],
+  "minimum_maximum_gyro_bias_variance": [
+    1.7830421955649234e-07,
+    1.783042195564924e-07
+  ],
+  "max_errors": [
+    0.0,
+    1.1040057756872557e-12,
+    1.7962520360015333e-11,
+    7.460698725481052e-13,
+    1.0762946089926118e-11,
+    0.0,
+    0.0
+  ],
+  "started_from_covariance_init": true
+}

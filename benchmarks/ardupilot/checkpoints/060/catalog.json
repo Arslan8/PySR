@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "060/yaw.json": "14632af6bb68cf6e0693c2f5ab3fadf662678017672c818cb60034309dd95c64",
+    "060/init.json": "c07c092db880b92db92a3a3ea68a4f1f1a3d5ca24d269134162a528f083a4851"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_MagFusion.cpp",
+        "line": 720,
+        "body_hash": "cd73af1470121faa73c1190cb150068964a5c1bca277dae09c71b8dd00ccc717"
+      },
+      "artifact": "060/yaw.json",
+      "record": [
+        "failed_frames"
+      ],
+      "evidence": "sampled",
+      "domain": "2048 repeated calls with both Euler selectors, 24 active covariance indices, observed compass heading, PSD initial covariance, independent state and posterior history, varied gating, on-ground and in-flight status. Positive measurement noise and fixed 0.01 second average time step. External vision, GSF yaw excluded. Additional negative projected variance challenge tests numerical-fault reset and subsequent retry."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 477,
+        "body_hash": "e7da53443a886023e335da0f815a6fa6aedfb38fcf02e30227610e360a2f006b"
+      },
+      "artifact": "060/init.json",
+      "record": [
+        "failures"
+      ],
+      "evidence": "sampled",
+      "domain": "1024 independent held-out random dense prior matrices, four real noise parameters and dt in [0.002,0.05]. All 576 posterior covariance entries and optical-flow variance checked within 1e-12."
+    }
+  ]
+}

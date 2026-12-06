@@ -1,0 +1,80 @@
+{
+  "seed": 6003,
+  "frames": 9216,
+  "failed_frames": 8606,
+  "first": {
+    "episode": 0,
+    "step": 21,
+    "errors": [
+      0.0,
+      0.1049241007957745,
+      0.00887107253164239,
+      3.552713678800501e-15,
+      2.842170943040401e-14,
+      0.0,
+      0.0
+    ],
+    "columns": [
+      0,
+      2,
+      0,
+      6,
+      6,
+      0,
+      0
+    ],
+    "down_position_integral": {
+      "native": {
+        "previous_integral": 4.910716743338589,
+        "state_down": 0.5096199244176355,
+        "delayed_down": 0.32260180584175024,
+        "updated_integral": 5.097734861914474
+      },
+      "fitted": {
+        "previous_integral": 4.910716743338588,
+        "state_down": 0.5096199244176352,
+        "delayed_down": 0.32260180584175,
+        "updated_integral": 5.097734861914473
+      }
+    }
+  },
+  "max_errors": [
+    1680.0,
+    12.966136341662363,
+    7.866889393198256,
+    9.809460044605494,
+    165.63242247772382,
+    1150.0,
+    14.411764160887506
+  ],
+  "yaw_fusion": {
+    "counts_skipped_applied": [
+      [
+        650,
+        412
+      ],
+      [
+        628,
+        434
+      ]
+    ],
+    "max_diagnostic_error": 4294967156.0,
+    "examples": {
+      "0": {
+        "episode": 0,
+        "frame": 33,
+        "innovation": 1.4025480135400386,
+        "ratio": 1.4075273808635145
+      },
+      "1": {
+        "episode": 0,
+        "frame": 110,
+        "innovation": 0.03485993658939979,
+        "ratio": 0.000924494827584085
+      }
+    }
+  },
+  "diagnostic_omit_fitted_yaw_posterior": true,
+  "reacquired": 24,
+  "reader_mismatch_frames": 0
+}

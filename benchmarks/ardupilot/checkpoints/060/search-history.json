@@ -1,0 +1,1103 @@
+{
+  "primitive": {
+    "config": {
+      "base_operators": {
+        "2": [
+          "+",
+          "-",
+          "*",
+          "atan2"
+        ]
+      },
+      "rounds": 4,
+      "total_search_budget": 80,
+      "max_learned_operators": 0,
+      "max_operator_arity": 4,
+      "max_operator_depth": 3,
+      "archive_size": 40,
+      "max_proposals": 4,
+      "conditional_seed_pool": 0,
+      "conditional_branch_trials": 0,
+      "conditional_predicate_trials": 0,
+      "conditional_seed_mutations": true,
+      "max_expanded_size": 256,
+      "maxsize": 19,
+      "grace_rounds": 2,
+      "complexity_penalty": 1e-10,
+      "random_state": 60,
+      "precision": 64
+    },
+    "versions": {
+      "pysr": "2.7.3",
+      "numpy": "2.5.5",
+      "juliacall": "0.9.36",
+      "julia": "1.11.9",
+      "SymbolicRegression": "2.7.2"
+    },
+    "splits": {
+      "training": "433943f7f9fbe8b15ce5d70c758a10ab0ea722dba0a5f7c03fb3d845e59f39af",
+      "selection": "34c706bf1ac62643a8f502492c18993b77781cb0f1821eae6a47011776918331"
+    },
+    "definitions": [],
+    "provenance": {},
+    "rounds": [
+      {
+        "round": 0,
+        "seed": 60,
+        "iterations": 20,
+        "active": [],
+        "guesses": {},
+        "decisions": [],
+        "evaluations": 26468.0,
+        "best": "d75f8821c779c9586cb8d2cec59ba2dc58466e9c97aa3a41d1a9fd9ee56a423b",
+        "best_score": 7.000000000000001e-10
+      },
+      {
+        "round": 1,
+        "seed": 61,
+        "iterations": 20,
+        "active": [],
+        "guesses": {
+          "d75f8821c779c9586cb8d2cec59ba2dc58466e9c97aa3a41d1a9fd9ee56a423b": "(x0 + (atan2(x2, x1) - x3))",
+          "0171ad8e936819f48969b9b2eb0a6b7153cc0e337bcb2c86ac108f58b2a7cb43": "(x0 + (atan2(x2, (x1 + (x3 - x3))) - x3))",
+          "07e2057fdfc13a2a44874b5d7051e8a0ca44e2a61a30d8f9946259365319052d": "(x0 + ((atan2(x2, x1) - x3) + (x3 - x3)))",
+          "159984d7053ea575aa389c987c34d286dc10ddb3c37bd5ded5ed88c2dda09f4f": "(x0 + (atan2(x2, x1) + ((x3 - x3) - x3)))",
+          "16131a5ee575d9ca9775d3b4c9ec2c93346af163f5e51318737dc3c6b8208c2b": "(x0 + (atan2((x2 + (x3 - x3)), x1) - x3))",
+          "47567ea943eae7ad7d46f4d2ecb08317ce699ffd51de75023283cc7db29bc0a5": "(((x1 + atan2(x2, x1)) - x1) + (x0 - x3))",
+          "4ddadb27f4b6ed9c721a3524bdea3c5c3a32d284d57feb31c3cee249e4b41380": "(((x1 - x1) + atan2(x2, x1)) + (x0 - x3))",
+          "50fe6e0bbb7578d8d4f33333a6a0d4d93cf99c40358d839b27abf2b5f18d24ab": "((x1 - x1) + ((x0 - x3) + atan2(x2, x1)))"
+        },
+        "decisions": [],
+        "evaluations": 24295.0,
+        "best": "149bbb125f1607f713bde24e71bee50cffc7677036b8bf8568b482cb6eb04e38",
+        "best_score": 7.000000000000001e-10
+      },
+      {
+        "round": 2,
+        "seed": 62,
+        "iterations": 20,
+        "active": [],
+        "guesses": {
+          "149bbb125f1607f713bde24e71bee50cffc7677036b8bf8568b482cb6eb04e38": "((x0 + atan2(x2, x1)) - x3)",
+          "2efdfe403221152f3cb6cfc3b5b32ce35498d426c0c93aa4b34abd9a10810870": "(atan2(x2, x1) + (x0 - x3))",
+          "94f79b36c545792046e7f94fb716168912dff3e0408134942cad76ce9cf12ada": "((atan2(x2, x1) - x3) + x0)",
+          "d75f8821c779c9586cb8d2cec59ba2dc58466e9c97aa3a41d1a9fd9ee56a423b": "(x0 + (atan2(x2, x1) - x3))",
+          "0171ad8e936819f48969b9b2eb0a6b7153cc0e337bcb2c86ac108f58b2a7cb43": "(x0 + (atan2(x2, (x1 + (x3 - x3))) - x3))",
+          "07e2057fdfc13a2a44874b5d7051e8a0ca44e2a61a30d8f9946259365319052d": "(x0 + ((atan2(x2, x1) - x3) + (x3 - x3)))",
+          "09ae92cc136d0215f38122c310db916871867d68891cb92d2376db71b5eed2f2": "(((atan2(x2, x1) + 0.0) - x3) + x0)",
+          "159984d7053ea575aa389c987c34d286dc10ddb3c37bd5ded5ed88c2dda09f4f": "(x0 + (atan2(x2, x1) + ((x3 - x3) - x3)))"
+        },
+        "decisions": [],
+        "evaluations": 25692.0,
+        "best": "149bbb125f1607f713bde24e71bee50cffc7677036b8bf8568b482cb6eb04e38",
+        "best_score": 7.000000000000001e-10
+      },
+      {
+        "round": 3,
+        "seed": 63,
+        "iterations": 20,
+        "active": [],
+        "guesses": {
+          "149bbb125f1607f713bde24e71bee50cffc7677036b8bf8568b482cb6eb04e38": "((x0 + atan2(x2, x1)) - x3)",
+          "2efdfe403221152f3cb6cfc3b5b32ce35498d426c0c93aa4b34abd9a10810870": "(atan2(x2, x1) + (x0 - x3))",
+          "6d35868f2f6dee20c67b61c98999f7810d993321bc4c1396e95aa34ee7a704a6": "((x0 - x3) + atan2(x2, x1))",
+          "8b93dd36668b1196184500451f4cfb1b043b2921e25aa2dbb0f00a330d2d19f0": "((atan2(x2, x1) + x0) - x3)",
+          "94f79b36c545792046e7f94fb716168912dff3e0408134942cad76ce9cf12ada": "((atan2(x2, x1) - x3) + x0)",
+          "d75f8821c779c9586cb8d2cec59ba2dc58466e9c97aa3a41d1a9fd9ee56a423b": "(x0 + (atan2(x2, x1) - x3))",
+          "0171ad8e936819f48969b9b2eb0a6b7153cc0e337bcb2c86ac108f58b2a7cb43": "(x0 + (atan2(x2, (x1 + (x3 - x3))) - x3))",
+          "07e2057fdfc13a2a44874b5d7051e8a0ca44e2a61a30d8f9946259365319052d": "(x0 + ((atan2(x2, x1) - x3) + (x3 - x3)))"
+        },
+        "decisions": [],
+        "evaluations": 23267.0,
+        "best": "149bbb125f1607f713bde24e71bee50cffc7677036b8bf8568b482cb6eb04e38",
+        "best_score": 7.000000000000001e-10
+      }
+    ]
+  },
+  "recipient": {
+    "config": {
+      "base_operators": {
+        "2": [
+          "+",
+          "-",
+          "*",
+          "atan2"
+        ]
+      },
+      "rounds": 4,
+      "total_search_budget": 80,
+      "max_learned_operators": 5,
+      "max_operator_arity": 4,
+      "max_operator_depth": 3,
+      "archive_size": 40,
+      "max_proposals": 4,
+      "conditional_seed_pool": 0,
+      "conditional_branch_trials": 0,
+      "conditional_predicate_trials": 0,
+      "conditional_seed_mutations": true,
+      "max_expanded_size": 256,
+      "maxsize": 19,
+      "grace_rounds": 2,
+      "complexity_penalty": 1e-10,
+      "random_state": 60,
+      "precision": 64
+    },
+    "versions": {
+      "pysr": "2.7.3",
+      "numpy": "2.5.5",
+      "juliacall": "0.9.36",
+      "julia": "1.11.9",
+      "SymbolicRegression": "2.7.2"
+    },
+    "splits": {
+      "training": "433943f7f9fbe8b15ce5d70c758a10ab0ea722dba0a5f7c03fb3d845e59f39af",
+      "selection": "34c706bf1ac62643a8f502492c18993b77781cb0f1821eae6a47011776918331"
+    },
+    "definitions": [
+      {
+        "name": "rd64_a6db3eff18b901371ad56857349cce40",
+        "body": [
+          "primitive",
+          "-",
+          [
+            [
+              "argument",
+              0,
+              []
+            ],
+            [
+              "primitive",
+              "atan2",
+              [
+                [
+                  "argument",
+                  1,
+                  []
+                ],
+                [
+                  "argument",
+                  2,
+                  []
+                ]
+              ]
+            ]
+          ]
+        ],
+        "arity": 3,
+        "dependencies": [],
+        "arguments": [
+          "a0",
+          "a1",
+          "a2"
+        ],
+        "key": "a6db3eff18b901371ad56857349cce403eef9f53264011d73a800cfcf1d915c6",
+        "type": "float64",
+        "domain": "finite intermediates",
+        "depth": 1,
+        "definition_cost": 9,
+        "expanded_size": 5
+      },
+      {
+        "name": "rd64_e847d9d6dcff996e1f72e2c51262f5cb",
+        "body": [
+          "primitive",
+          "+",
+          [
+            [
+              "constant",
+              "64:0x1.e37eef7899e39p-2",
+              []
+            ],
+            [
+              "argument",
+              0,
+              []
+            ]
+          ]
+        ],
+        "arity": 1,
+        "dependencies": [],
+        "arguments": [
+          "a0"
+        ],
+        "key": "e847d9d6dcff996e1f72e2c51262f5cb0143c31769592c621ab6885cc319d104",
+        "type": "float64",
+        "domain": "finite intermediates",
+        "depth": 1,
+        "definition_cost": 7,
+        "expanded_size": 3
+      },
+      {
+        "name": "rd64_1c8f39a0faaf6ea5d6c15077bdd4262f",
+        "body": [
+          "primitive",
+          "-",
+          [
+            [
+              "argument",
+              0,
+              []
+            ],
+            [
+              "argument",
+              0,
+              []
+            ]
+          ]
+        ],
+        "arity": 1,
+        "dependencies": [],
+        "arguments": [
+          "a0"
+        ],
+        "key": "1c8f39a0faaf6ea5d6c15077bdd4262fb8954fb76ba5be1f61a558b603132379",
+        "type": "float64",
+        "domain": "finite intermediates",
+        "depth": 1,
+        "definition_cost": 5,
+        "expanded_size": 3
+      },
+      {
+        "name": "rd64_86ff0f5233773d01fdf3fb3f30acc61c",
+        "body": [
+          "primitive",
+          "+",
+          [
+            [
+              "argument",
+              0,
+              []
+            ],
+            [
+              "argument",
+              0,
+              []
+            ]
+          ]
+        ],
+        "arity": 1,
+        "dependencies": [],
+        "arguments": [
+          "a0"
+        ],
+        "key": "86ff0f5233773d01fdf3fb3f30acc61cbc277aca3cb3d2cf7eca80f0d1aa8efe",
+        "type": "float64",
+        "domain": "finite intermediates",
+        "depth": 1,
+        "definition_cost": 5,
+        "expanded_size": 3
+      }
+    ],
+    "provenance": {
+      "rd64_a6db3eff18b901371ad56857349cce40": {
+        "round": -1,
+        "last_used": -1,
+        "name": "rd64_a6db3eff18b901371ad56857349cce40",
+        "status": "retired",
+        "source": "operator_hint",
+        "source_tree": "0820322e06d5e26655bee8afd5331ee99186b4fe39d105edaa7f2e470ed323e3"
+      },
+      "rd64_e847d9d6dcff996e1f72e2c51262f5cb": {
+        "round": 0,
+        "last_used": 0,
+        "status": "retired",
+        "sources": [
+          "023d7906dd070cc839c1822b19d27b91270b31968bd8aa37414b08c21d2fa0bb",
+          "1d40df8eff7c157c3a87e462052f303e0568ad7068ca2598bdbbdea4ca86121a",
+          "1f1a143c819d36dce21939dafc36ae5f80ebb9d5e770438d0b06f8c1d35d40ba",
+          "42f0b65f08f9da53fccd0656a50120540de5349e69451afe4721d2fea2731f15",
+          "6127032797e6e07843e32023d3ef88ac28383f702e39df39b467621a548699ec",
+          "7bf78985e34bce5531f21f7a76aa41ca2738306e75052eef8d3326420433403e",
+          "b9bcb8970090dcc3dbb1c11e33ccacbe49abf700e815878b6e3f7676c319db13"
+        ],
+        "occurrences": {
+          "023d7906dd070cc839c1822b19d27b91270b31968bd8aa37414b08c21d2fa0bb": 1,
+          "1d40df8eff7c157c3a87e462052f303e0568ad7068ca2598bdbbdea4ca86121a": 2,
+          "1f1a143c819d36dce21939dafc36ae5f80ebb9d5e770438d0b06f8c1d35d40ba": 1,
+          "b9bcb8970090dcc3dbb1c11e33ccacbe49abf700e815878b6e3f7676c319db13": 2,
+          "42f0b65f08f9da53fccd0656a50120540de5349e69451afe4721d2fea2731f15": 1,
+          "6127032797e6e07843e32023d3ef88ac28383f702e39df39b467621a548699ec": 2,
+          "7bf78985e34bce5531f21f7a76aa41ca2738306e75052eef8d3326420433403e": 3
+        },
+        "bindings": [
+          [
+            0
+          ],
+          [
+            3
+          ]
+        ],
+        "independent_support": 3,
+        "best_source_loss": 8.183989125675534e-32
+      },
+      "rd64_1c8f39a0faaf6ea5d6c15077bdd4262f": {
+        "round": 1,
+        "last_used": 1,
+        "status": "retired",
+        "sources": [
+          "05157b0cec1d784fc9bde3455c52c79a23e4ed4e2aa2ce495cd4ed8a3ad4264a",
+          "06d12f6c296291025280f0db41c7130e3af7aaba9f8f62463703fbbf571503e7",
+          "6342a4053d1b857fbfbfd102caf5782db722466ef0252f3006d6c41c215388f9",
+          "747ae6cf7a197baa2e096c8d3916b60f667dc351a93ecba5cd26d6f32bc84fd9",
+          "84a5e431acf0ba099221a1d341e5b40eff5c9f6fd42687905352bdedfc21a2ab",
+          "9019633a42d4f11c4af783ce0238686e9c5183c8b7bd87e34595384b4cefd7e0",
+          "9cb869048dd0bacf6f4248894de713be62206ebe5bce835bbcf93a5912435698",
+          "a212fef80363b10cac2d2b1269c38484fdee6366e7f728dca68eb1efc70a4db9"
+        ],
+        "occurrences": {
+          "9019633a42d4f11c4af783ce0238686e9c5183c8b7bd87e34595384b4cefd7e0": 1,
+          "6342a4053d1b857fbfbfd102caf5782db722466ef0252f3006d6c41c215388f9": 1,
+          "84a5e431acf0ba099221a1d341e5b40eff5c9f6fd42687905352bdedfc21a2ab": 1,
+          "a212fef80363b10cac2d2b1269c38484fdee6366e7f728dca68eb1efc70a4db9": 1,
+          "06d12f6c296291025280f0db41c7130e3af7aaba9f8f62463703fbbf571503e7": 1,
+          "747ae6cf7a197baa2e096c8d3916b60f667dc351a93ecba5cd26d6f32bc84fd9": 2,
+          "05157b0cec1d784fc9bde3455c52c79a23e4ed4e2aa2ce495cd4ed8a3ad4264a": 2,
+          "9cb869048dd0bacf6f4248894de713be62206ebe5bce835bbcf93a5912435698": 1
+        },
+        "bindings": [
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        "independent_support": 2,
+        "best_source_loss": 7.342486723931467e-32
+      },
+      "rd64_86ff0f5233773d01fdf3fb3f30acc61c": {
+        "round": 2,
+        "last_used": 2,
+        "status": "retired",
+        "sources": [
+          "037d8c453542837a9902afbc050a961298f4f8f21420e89a20fdbb4d003019bd",
+          "06d12f6c296291025280f0db41c7130e3af7aaba9f8f62463703fbbf571503e7"
+        ],
+        "occurrences": {
+          "06d12f6c296291025280f0db41c7130e3af7aaba9f8f62463703fbbf571503e7": 1,
+          "037d8c453542837a9902afbc050a961298f4f8f21420e89a20fdbb4d003019bd": 1
+        },
+        "bindings": [
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        "independent_support": 2,
+        "best_source_loss": 7.431525359800652e-32
+      }
+    },
+    "rounds": [
+      {
+        "round": 0,
+        "seed": 60,
+        "iterations": 20,
+        "active": [
+          "rd64_a6db3eff18b901371ad56857349cce40"
+        ],
+        "guesses": {
+          "88940907d87e4a7adeb949c62a5f7857eee45f6b80f9a609ed53ac6182d70f73": "rd64_a6db3eff18b901371ad56857349cce40(x0, x1, x2)"
+        },
+        "decisions": [
+          {
+            "name": "rd64_a6db3eff18b901371ad56857349cce40",
+            "status": "provisional",
+            "source": "operator_hint",
+            "source_tree": "0820322e06d5e26655bee8afd5331ee99186b4fe39d105edaa7f2e470ed323e3"
+          },
+          {
+            "name": "rd64_e847d9d6dcff996e1f72e2c51262f5cb",
+            "body": [
+              "primitive",
+              "+",
+              [
+                [
+                  "constant",
+                  "64:0x1.e37eef7899e39p-2",
+                  []
+                ],
+                [
+                  "argument",
+                  0,
+                  []
+                ]
+              ]
+            ],
+            "gain": 2,
+            "sources": [
+              "023d7906dd070cc839c1822b19d27b91270b31968bd8aa37414b08c21d2fa0bb",
+              "1d40df8eff7c157c3a87e462052f303e0568ad7068ca2598bdbbdea4ca86121a",
+              "1f1a143c819d36dce21939dafc36ae5f80ebb9d5e770438d0b06f8c1d35d40ba",
+              "42f0b65f08f9da53fccd0656a50120540de5349e69451afe4721d2fea2731f15",
+              "6127032797e6e07843e32023d3ef88ac28383f702e39df39b467621a548699ec",
+              "7bf78985e34bce5531f21f7a76aa41ca2738306e75052eef8d3326420433403e",
+              "b9bcb8970090dcc3dbb1c11e33ccacbe49abf700e815878b6e3f7676c319db13"
+            ],
+            "occurrences": {
+              "023d7906dd070cc839c1822b19d27b91270b31968bd8aa37414b08c21d2fa0bb": 1,
+              "1d40df8eff7c157c3a87e462052f303e0568ad7068ca2598bdbbdea4ca86121a": 2,
+              "1f1a143c819d36dce21939dafc36ae5f80ebb9d5e770438d0b06f8c1d35d40ba": 1,
+              "b9bcb8970090dcc3dbb1c11e33ccacbe49abf700e815878b6e3f7676c319db13": 2,
+              "42f0b65f08f9da53fccd0656a50120540de5349e69451afe4721d2fea2731f15": 1,
+              "6127032797e6e07843e32023d3ef88ac28383f702e39df39b467621a548699ec": 2,
+              "7bf78985e34bce5531f21f7a76aa41ca2738306e75052eef8d3326420433403e": 3
+            },
+            "bindings": [
+              [
+                0
+              ],
+              [
+                3
+              ]
+            ],
+            "independent_support": 3,
+            "best_source_loss": 8.183989125675534e-32,
+            "status": "provisional"
+          },
+          {
+            "name": "rd64_1c8f39a0faaf6ea5d6c15077bdd4262f",
+            "body": [
+              "primitive",
+              "-",
+              [
+                [
+                  "argument",
+                  0,
+                  []
+                ],
+                [
+                  "argument",
+                  0,
+                  []
+                ]
+              ]
+            ],
+            "gain": -3,
+            "sources": [
+              "06d12f6c296291025280f0db41c7130e3af7aaba9f8f62463703fbbf571503e7",
+              "077ecaf3f57f447cc81aa25681ec26431f1ab85df9d434f2f13364a860efcd83",
+              "1db3002aba5e82cda97ef6d137f03c71007c2713cd359506673632798b12d506",
+              "25d27906e27b492033d97e27f1f75ff21666073e39e7970b69a181630816bfa7",
+              "643b565d4f2fbed2ec19d39d368f9c52cfde8464a1273beb5a9dc6fd39050e5f",
+              "6e96366e86f248a0becaa0cfac32a1519aead70fef5c86b70dfae6944852cd04",
+              "84a5e431acf0ba099221a1d341e5b40eff5c9f6fd42687905352bdedfc21a2ab",
+              "9019633a42d4f11c4af783ce0238686e9c5183c8b7bd87e34595384b4cefd7e0",
+              "9cb869048dd0bacf6f4248894de713be62206ebe5bce835bbcf93a5912435698",
+              "b0300bf947cd9df6beefa33d35bbe127ebc21ee196efcf6dbed0876617946f69",
+              "c825cdb744963b69012d2750a7664d483f469d1d9e4ec746e10a9bb1b8c72599",
+              "f8477df7330f0f405e2eb24635b4eefc84158967306c3c662f4a883ce448548f",
+              "facb8496411e13503d9894ed2bbaf497288ecdda5a68620db3b1bcb759a34cbc"
+            ],
+            "occurrences": {
+              "9019633a42d4f11c4af783ce0238686e9c5183c8b7bd87e34595384b4cefd7e0": 1,
+              "84a5e431acf0ba099221a1d341e5b40eff5c9f6fd42687905352bdedfc21a2ab": 1,
+              "06d12f6c296291025280f0db41c7130e3af7aaba9f8f62463703fbbf571503e7": 1,
+              "25d27906e27b492033d97e27f1f75ff21666073e39e7970b69a181630816bfa7": 1,
+              "6e96366e86f248a0becaa0cfac32a1519aead70fef5c86b70dfae6944852cd04": 2,
+              "f8477df7330f0f405e2eb24635b4eefc84158967306c3c662f4a883ce448548f": 1,
+              "facb8496411e13503d9894ed2bbaf497288ecdda5a68620db3b1bcb759a34cbc": 1,
+              "9cb869048dd0bacf6f4248894de713be62206ebe5bce835bbcf93a5912435698": 1,
+              "077ecaf3f57f447cc81aa25681ec26431f1ab85df9d434f2f13364a860efcd83": 1,
+              "643b565d4f2fbed2ec19d39d368f9c52cfde8464a1273beb5a9dc6fd39050e5f": 1,
+              "1db3002aba5e82cda97ef6d137f03c71007c2713cd359506673632798b12d506": 2,
+              "b0300bf947cd9df6beefa33d35bbe127ebc21ee196efcf6dbed0876617946f69": 1,
+              "c825cdb744963b69012d2750a7664d483f469d1d9e4ec746e10a9bb1b8c72599": 1
+            },
+            "bindings": [
+              [
+                3
+              ]
+            ],
+            "independent_support": 2,
+            "best_source_loss": 7.534530840512062e-32,
+            "status": "deferred",
+            "reason": "trial capacity"
+          },
+          {
+            "name": "rd64_aaa84aec6ec1fa00f77afa3abcb8c811",
+            "body": [
+              "primitive",
+              "*",
+              [
+                [
+                  "argument",
+                  0,
+                  []
+                ],
+                [
+                  "primitive",
+                  "-",
+                  [
+                    [
+                      "argument",
+                      0,
+                      []
+                    ],
+                    [
+                      "argument",
+                      0,
+                      []
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "gain": -4,
+            "sources": [
+              "077ecaf3f57f447cc81aa25681ec26431f1ab85df9d434f2f13364a860efcd83",
+              "643b565d4f2fbed2ec19d39d368f9c52cfde8464a1273beb5a9dc6fd39050e5f",
+              "84a5e431acf0ba099221a1d341e5b40eff5c9f6fd42687905352bdedfc21a2ab"
+            ],
+            "occurrences": {
+              "84a5e431acf0ba099221a1d341e5b40eff5c9f6fd42687905352bdedfc21a2ab": 1,
+              "077ecaf3f57f447cc81aa25681ec26431f1ab85df9d434f2f13364a860efcd83": 1,
+              "643b565d4f2fbed2ec19d39d368f9c52cfde8464a1273beb5a9dc6fd39050e5f": 1
+            },
+            "bindings": [
+              [
+                3
+              ]
+            ],
+            "independent_support": 1,
+            "best_source_loss": 7.534530840512062e-32,
+            "status": "deferred",
+            "reason": "trial capacity"
+          },
+          {
+            "name": "rd64_86ff0f5233773d01fdf3fb3f30acc61c",
+            "body": [
+              "primitive",
+              "+",
+              [
+                [
+                  "argument",
+                  0,
+                  []
+                ],
+                [
+                  "argument",
+                  0,
+                  []
+                ]
+              ]
+            ],
+            "gain": -4,
+            "sources": [
+              "06d12f6c296291025280f0db41c7130e3af7aaba9f8f62463703fbbf571503e7",
+              "1db3002aba5e82cda97ef6d137f03c71007c2713cd359506673632798b12d506",
+              "2e35b6197f98838632d901cf808e7d00aad7a6fdc0ae064422837296a797d457",
+              "379cd0b811801c56b85d8adb3506deb49c4a5491457a5e11675c93da0fa18528",
+              "8c4a58801c4fad03794d65852b9001a667b9ac8b01d9705028da2984f6b431f1",
+              "a7952ce7812d1491d566b3178504db6efb9cd5400362f059f2c2231b64968fd5",
+              "b0300bf947cd9df6beefa33d35bbe127ebc21ee196efcf6dbed0876617946f69",
+              "c825cdb744963b69012d2750a7664d483f469d1d9e4ec746e10a9bb1b8c72599",
+              "f8477df7330f0f405e2eb24635b4eefc84158967306c3c662f4a883ce448548f"
+            ],
+            "occurrences": {
+              "06d12f6c296291025280f0db41c7130e3af7aaba9f8f62463703fbbf571503e7": 1,
+              "f8477df7330f0f405e2eb24635b4eefc84158967306c3c662f4a883ce448548f": 1,
+              "2e35b6197f98838632d901cf808e7d00aad7a6fdc0ae064422837296a797d457": 1,
+              "8c4a58801c4fad03794d65852b9001a667b9ac8b01d9705028da2984f6b431f1": 1,
+              "1db3002aba5e82cda97ef6d137f03c71007c2713cd359506673632798b12d506": 1,
+              "b0300bf947cd9df6beefa33d35bbe127ebc21ee196efcf6dbed0876617946f69": 1,
+              "a7952ce7812d1491d566b3178504db6efb9cd5400362f059f2c2231b64968fd5": 1,
+              "c825cdb744963b69012d2750a7664d483f469d1d9e4ec746e10a9bb1b8c72599": 1,
+              "379cd0b811801c56b85d8adb3506deb49c4a5491457a5e11675c93da0fa18528": 1
+            },
+            "bindings": [
+              [
+                3
+              ]
+            ],
+            "independent_support": 1,
+            "best_source_loss": 7.534530840512062e-32,
+            "status": "deferred",
+            "reason": "trial capacity"
+          }
+        ],
+        "evaluations": 26124.0,
+        "best": "149bbb125f1607f713bde24e71bee50cffc7677036b8bf8568b482cb6eb04e38",
+        "best_score": 7.000000000000001e-10
+      },
+      {
+        "round": 1,
+        "seed": 61,
+        "iterations": 20,
+        "active": [
+          "rd64_a6db3eff18b901371ad56857349cce40",
+          "rd64_e847d9d6dcff996e1f72e2c51262f5cb"
+        ],
+        "guesses": {
+          "149bbb125f1607f713bde24e71bee50cffc7677036b8bf8568b482cb6eb04e38": "((x0 + atan2(x2, x1)) - x3)",
+          "6d35868f2f6dee20c67b61c98999f7810d993321bc4c1396e95aa34ee7a704a6": "((x0 - x3) + atan2(x2, x1))",
+          "94f79b36c545792046e7f94fb716168912dff3e0408134942cad76ce9cf12ada": "((atan2(x2, x1) - x3) + x0)",
+          "9019633a42d4f11c4af783ce0238686e9c5183c8b7bd87e34595384b4cefd7e0": "(atan2(x2, (x1 + (x3 - x3))) + (x0 - x3))",
+          "84a5e431acf0ba099221a1d341e5b40eff5c9f6fd42687905352bdedfc21a2ab": "(atan2(x2, (x1 + (x3 * (x3 - x3)))) + (x0 - x3))",
+          "9bd30fc197bc40d47236afed21c2e50a3cb8d0ed0c09cd08e2da15a21b71a699": "rd64_e847d9d6dcff996e1f72e2c51262f5cb(((atan2(x2, x1) - (0.4721639077529037 + x3)) + x0))",
+          "023d7906dd070cc839c1822b19d27b91270b31968bd8aa37414b08c21d2fa0bb": "(0.4721639077529037 + ((atan2(x2, x1) - (0.4721639077529037 + x3)) + x0))",
+          "06d12f6c296291025280f0db41c7130e3af7aaba9f8f62463703fbbf571503e7": "((atan2(x2, x1) + ((x3 + x3) * (x3 - x3))) + (x0 - x3))",
+          "fdd53a83c5832dca87727d7826c378ac126c832e35ff0ecfac4f6880f844821d": "((atan2(x2, x1) - rd64_e847d9d6dcff996e1f72e2c51262f5cb(x3)) + rd64_e847d9d6dcff996e1f72e2c51262f5cb(x0))",
+          "1d40df8eff7c157c3a87e462052f303e0568ad7068ca2598bdbbdea4ca86121a": "((atan2(x2, x1) - (0.4721639077529037 + x3)) + (0.4721639077529037 + x0))"
+        },
+        "decisions": [
+          {
+            "name": "rd64_a6db3eff18b901371ad56857349cce40",
+            "status": "retired",
+            "reason": "outside winning model"
+          },
+          {
+            "name": "rd64_1c8f39a0faaf6ea5d6c15077bdd4262f",
+            "body": [
+              "primitive",
+              "-",
+              [
+                [
+                  "argument",
+                  0,
+                  []
+                ],
+                [
+                  "argument",
+                  0,
+                  []
+                ]
+              ]
+            ],
+            "gain": -3,
+            "sources": [
+              "05157b0cec1d784fc9bde3455c52c79a23e4ed4e2aa2ce495cd4ed8a3ad4264a",
+              "06d12f6c296291025280f0db41c7130e3af7aaba9f8f62463703fbbf571503e7",
+              "6342a4053d1b857fbfbfd102caf5782db722466ef0252f3006d6c41c215388f9",
+              "747ae6cf7a197baa2e096c8d3916b60f667dc351a93ecba5cd26d6f32bc84fd9",
+              "84a5e431acf0ba099221a1d341e5b40eff5c9f6fd42687905352bdedfc21a2ab",
+              "9019633a42d4f11c4af783ce0238686e9c5183c8b7bd87e34595384b4cefd7e0",
+              "9cb869048dd0bacf6f4248894de713be62206ebe5bce835bbcf93a5912435698",
+              "a212fef80363b10cac2d2b1269c38484fdee6366e7f728dca68eb1efc70a4db9"
+            ],
+            "occurrences": {
+              "9019633a42d4f11c4af783ce0238686e9c5183c8b7bd87e34595384b4cefd7e0": 1,
+              "6342a4053d1b857fbfbfd102caf5782db722466ef0252f3006d6c41c215388f9": 1,
+              "84a5e431acf0ba099221a1d341e5b40eff5c9f6fd42687905352bdedfc21a2ab": 1,
+              "a212fef80363b10cac2d2b1269c38484fdee6366e7f728dca68eb1efc70a4db9": 1,
+              "06d12f6c296291025280f0db41c7130e3af7aaba9f8f62463703fbbf571503e7": 1,
+              "747ae6cf7a197baa2e096c8d3916b60f667dc351a93ecba5cd26d6f32bc84fd9": 2,
+              "05157b0cec1d784fc9bde3455c52c79a23e4ed4e2aa2ce495cd4ed8a3ad4264a": 2,
+              "9cb869048dd0bacf6f4248894de713be62206ebe5bce835bbcf93a5912435698": 1
+            },
+            "bindings": [
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ],
+            "independent_support": 2,
+            "best_source_loss": 7.342486723931467e-32,
+            "status": "provisional"
+          },
+          {
+            "name": "rd64_86ff0f5233773d01fdf3fb3f30acc61c",
+            "body": [
+              "primitive",
+              "+",
+              [
+                [
+                  "argument",
+                  0,
+                  []
+                ],
+                [
+                  "argument",
+                  0,
+                  []
+                ]
+              ]
+            ],
+            "gain": -3,
+            "sources": [
+              "06d12f6c296291025280f0db41c7130e3af7aaba9f8f62463703fbbf571503e7",
+              "0949b9b5ba3d9c4569c47fe4877054af3f3507ea39dbf103fcacdd718ac8bdfb"
+            ],
+            "occurrences": {
+              "06d12f6c296291025280f0db41c7130e3af7aaba9f8f62463703fbbf571503e7": 1,
+              "0949b9b5ba3d9c4569c47fe4877054af3f3507ea39dbf103fcacdd718ac8bdfb": 1
+            },
+            "bindings": [
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ],
+            "independent_support": 2,
+            "best_source_loss": 7.534530840512062e-32,
+            "status": "deferred",
+            "reason": "trial capacity"
+          },
+          {
+            "name": "rd64_9ef2c8ab6e2414baeb11cecf97c0ac88",
+            "body": [
+              "primitive",
+              "*",
+              [
+                [
+                  "primitive",
+                  "-",
+                  [
+                    [
+                      "argument",
+                      0,
+                      []
+                    ],
+                    [
+                      "argument",
+                      0,
+                      []
+                    ]
+                  ]
+                ],
+                [
+                  "argument",
+                  0,
+                  []
+                ]
+              ]
+            ],
+            "gain": -4,
+            "sources": [
+              "6342a4053d1b857fbfbfd102caf5782db722466ef0252f3006d6c41c215388f9"
+            ],
+            "occurrences": {
+              "6342a4053d1b857fbfbfd102caf5782db722466ef0252f3006d6c41c215388f9": 1
+            },
+            "bindings": [
+              [
+                2
+              ]
+            ],
+            "independent_support": 1,
+            "best_source_loss": 7.342486723931467e-32,
+            "status": "deferred",
+            "reason": "trial capacity"
+          },
+          {
+            "name": "rd64_32bbf3a16e70b959b7c6cc75fc1ef251",
+            "body": [
+              "primitive",
+              "+",
+              [
+                [
+                  "primitive",
+                  "*",
+                  [
+                    [
+                      "primitive",
+                      "-",
+                      [
+                        [
+                          "argument",
+                          0,
+                          []
+                        ],
+                        [
+                          "argument",
+                          0,
+                          []
+                        ]
+                      ]
+                    ],
+                    [
+                      "argument",
+                      0,
+                      []
+                    ]
+                  ]
+                ],
+                [
+                  "argument",
+                  0,
+                  []
+                ]
+              ]
+            ],
+            "gain": -4,
+            "sources": [
+              "6342a4053d1b857fbfbfd102caf5782db722466ef0252f3006d6c41c215388f9"
+            ],
+            "occurrences": {
+              "6342a4053d1b857fbfbfd102caf5782db722466ef0252f3006d6c41c215388f9": 1
+            },
+            "bindings": [
+              [
+                2
+              ]
+            ],
+            "independent_support": 1,
+            "best_source_loss": 7.342486723931467e-32,
+            "status": "deferred",
+            "reason": "trial capacity"
+          }
+        ],
+        "evaluations": 24711.0,
+        "best": "149bbb125f1607f713bde24e71bee50cffc7677036b8bf8568b482cb6eb04e38",
+        "best_score": 7.000000000000001e-10
+      },
+      {
+        "round": 2,
+        "seed": 62,
+        "iterations": 20,
+        "active": [
+          "rd64_e847d9d6dcff996e1f72e2c51262f5cb",
+          "rd64_1c8f39a0faaf6ea5d6c15077bdd4262f"
+        ],
+        "guesses": {
+          "149bbb125f1607f713bde24e71bee50cffc7677036b8bf8568b482cb6eb04e38": "((x0 + atan2(x2, x1)) - x3)",
+          "6d35868f2f6dee20c67b61c98999f7810d993321bc4c1396e95aa34ee7a704a6": "((x0 - x3) + atan2(x2, x1))",
+          "94f79b36c545792046e7f94fb716168912dff3e0408134942cad76ce9cf12ada": "((atan2(x2, x1) - x3) + x0)",
+          "1522df774454ebbc42228dca02673ee918bd889eeb7abedcac96ddd91f9d7d44": "(((x2 + (x0 - x2)) + atan2(x2, x1)) - x3)",
+          "44628efd1e75f071fc330f9ae3ec03921662804ed57cdea088af9c0d00a04b24": "(x2 + ((x0 - x2) + (atan2(x2, x1) - x3)))",
+          "7e45198cdbfa1740648404dc34ef21c21d11e11cbc0d416531cbc4f097ebddd6": "((((x2 + x0) - x2) + atan2(x2, x1)) - x3)",
+          "540b668f751904f7629572d5d4fc22ebf2da4208f7b3c1f877d1b2eef17c720f": "(atan2(x2, (x1 + rd64_1c8f39a0faaf6ea5d6c15077bdd4262f(x3))) + (x0 - x3))",
+          "9019633a42d4f11c4af783ce0238686e9c5183c8b7bd87e34595384b4cefd7e0": "(atan2(x2, (x1 + (x3 - x3))) + (x0 - x3))",
+          "b5cac814a845522bc4f3499a5b2f0bedbc7ae915024c8f55d6e84e10f717b4fe": "((x0 - x2) + (x2 + (atan2(x2, x1) - x3)))"
+        },
+        "decisions": [
+          {
+            "name": "rd64_e847d9d6dcff996e1f72e2c51262f5cb",
+            "status": "retired",
+            "reason": "outside winning model"
+          },
+          {
+            "name": "rd64_86ff0f5233773d01fdf3fb3f30acc61c",
+            "body": [
+              "primitive",
+              "+",
+              [
+                [
+                  "argument",
+                  0,
+                  []
+                ],
+                [
+                  "argument",
+                  0,
+                  []
+                ]
+              ]
+            ],
+            "gain": -3,
+            "sources": [
+              "037d8c453542837a9902afbc050a961298f4f8f21420e89a20fdbb4d003019bd",
+              "06d12f6c296291025280f0db41c7130e3af7aaba9f8f62463703fbbf571503e7"
+            ],
+            "occurrences": {
+              "06d12f6c296291025280f0db41c7130e3af7aaba9f8f62463703fbbf571503e7": 1,
+              "037d8c453542837a9902afbc050a961298f4f8f21420e89a20fdbb4d003019bd": 1
+            },
+            "bindings": [
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ],
+            "independent_support": 2,
+            "best_source_loss": 7.431525359800652e-32,
+            "status": "provisional"
+          },
+          {
+            "name": "rd64_9ef2c8ab6e2414baeb11cecf97c0ac88",
+            "body": [
+              "primitive",
+              "*",
+              [
+                [
+                  "primitive",
+                  "-",
+                  [
+                    [
+                      "argument",
+                      0,
+                      []
+                    ],
+                    [
+                      "argument",
+                      0,
+                      []
+                    ]
+                  ]
+                ],
+                [
+                  "argument",
+                  0,
+                  []
+                ]
+              ]
+            ],
+            "gain": -4,
+            "sources": [
+              "6342a4053d1b857fbfbfd102caf5782db722466ef0252f3006d6c41c215388f9"
+            ],
+            "occurrences": {
+              "6342a4053d1b857fbfbfd102caf5782db722466ef0252f3006d6c41c215388f9": 1
+            },
+            "bindings": [
+              [
+                2
+              ]
+            ],
+            "independent_support": 1,
+            "best_source_loss": 7.342486723931467e-32,
+            "status": "deferred",
+            "reason": "trial capacity"
+          },
+          {
+            "name": "rd64_32bbf3a16e70b959b7c6cc75fc1ef251",
+            "body": [
+              "primitive",
+              "+",
+              [
+                [
+                  "primitive",
+                  "*",
+                  [
+                    [
+                      "primitive",
+                      "-",
+                      [
+                        [
+                          "argument",
+                          0,
+                          []
+                        ],
+                        [
+                          "argument",
+                          0,
+                          []
+                        ]
+                      ]
+                    ],
+                    [
+                      "argument",
+                      0,
+                      []
+                    ]
+                  ]
+                ],
+                [
+                  "argument",
+                  0,
+                  []
+                ]
+              ]
+            ],
+            "gain": -4,
+            "sources": [
+              "6342a4053d1b857fbfbfd102caf5782db722466ef0252f3006d6c41c215388f9"
+            ],
+            "occurrences": {
+              "6342a4053d1b857fbfbfd102caf5782db722466ef0252f3006d6c41c215388f9": 1
+            },
+            "bindings": [
+              [
+                2
+              ]
+            ],
+            "independent_support": 1,
+            "best_source_loss": 7.342486723931467e-32,
+            "status": "deferred",
+            "reason": "trial capacity"
+          },
+          {
+            "name": "rd64_cc3866c1afdb1e8662d9b310a17c3bd3",
+            "body": [
+              "primitive",
+              "-",
+              [
+                [
+                  "primitive",
+                  "+",
+                  [
+                    [
+                      "argument",
+                      0,
+                      []
+                    ],
+                    [
+                      "argument",
+                      0,
+                      []
+                    ]
+                  ]
+                ],
+                [
+                  "argument",
+                  0,
+                  []
+                ]
+              ]
+            ],
+            "gain": -4,
+            "sources": [
+              "037d8c453542837a9902afbc050a961298f4f8f21420e89a20fdbb4d003019bd"
+            ],
+            "occurrences": {
+              "037d8c453542837a9902afbc050a961298f4f8f21420e89a20fdbb4d003019bd": 1
+            },
+            "bindings": [
+              [
+                2
+              ]
+            ],
+            "independent_support": 1,
+            "best_source_loss": 7.431525359800652e-32,
+            "status": "deferred",
+            "reason": "trial capacity"
+          }
+        ],
+        "evaluations": 23489.0,
+        "best": "149bbb125f1607f713bde24e71bee50cffc7677036b8bf8568b482cb6eb04e38",
+        "best_score": 7.000000000000001e-10
+      },
+      {
+        "round": 3,
+        "seed": 63,
+        "iterations": 20,
+        "active": [
+          "rd64_1c8f39a0faaf6ea5d6c15077bdd4262f",
+          "rd64_86ff0f5233773d01fdf3fb3f30acc61c"
+        ],
+        "guesses": {
+          "149bbb125f1607f713bde24e71bee50cffc7677036b8bf8568b482cb6eb04e38": "((x0 + atan2(x2, x1)) - x3)",
+          "6d35868f2f6dee20c67b61c98999f7810d993321bc4c1396e95aa34ee7a704a6": "((x0 - x3) + atan2(x2, x1))",
+          "8b93dd36668b1196184500451f4cfb1b043b2921e25aa2dbb0f00a330d2d19f0": "((atan2(x2, x1) + x0) - x3)",
+          "94f79b36c545792046e7f94fb716168912dff3e0408134942cad76ce9cf12ada": "((atan2(x2, x1) - x3) + x0)",
+          "1522df774454ebbc42228dca02673ee918bd889eeb7abedcac96ddd91f9d7d44": "(((x2 + (x0 - x2)) + atan2(x2, x1)) - x3)",
+          "44628efd1e75f071fc330f9ae3ec03921662804ed57cdea088af9c0d00a04b24": "(x2 + ((x0 - x2) + (atan2(x2, x1) - x3)))",
+          "750239eadf46b43b5befabb0610780bc4e44b28784dd567d8f4d9c325cdba960": "(x2 + ((atan2(x2, x1) - x3) + (x0 - x2)))",
+          "7e45198cdbfa1740648404dc34ef21c21d11e11cbc0d416531cbc4f097ebddd6": "((((x2 + x0) - x2) + atan2(x2, x1)) - x3)"
+        },
+        "decisions": [
+          {
+            "name": "rd64_86ff0f5233773d01fdf3fb3f30acc61c",
+            "status": "retired",
+            "reason": "outside winning model"
+          },
+          {
+            "name": "rd64_1c8f39a0faaf6ea5d6c15077bdd4262f",
+            "status": "retired",
+            "reason": "outside winning model"
+          }
+        ],
+        "evaluations": 23283.0,
+        "best": "149bbb125f1607f713bde24e71bee50cffc7677036b8bf8568b482cb6eb04e38",
+        "best_score": 7.000000000000001e-10
+      }
+    ]
+  }
+}

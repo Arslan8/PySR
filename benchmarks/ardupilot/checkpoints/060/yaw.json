@@ -1,0 +1,86 @@
+{
+  "fault_and_retry": [
+    {
+      "bad_yaw": true,
+      "last_update": 0,
+      "max_error": 2.7755575615628914e-17
+    },
+    {
+      "bad_yaw": false,
+      "last_update": 22,
+      "max_error": 7.632783294297951e-17
+    }
+  ],
+  "body_hash": "cd73af1470121faa73c1190cb150068964a5c1bca277dae09c71b8dd00ccc717",
+  "seed": 6001,
+  "frames": 2048,
+  "failed_frames": 0,
+  "accepted": 1340,
+  "changed_posteriors": 1340,
+  "skipped_with_identical_posterior": 708,
+  "ground_overrides": 684,
+  "conditioning_probes": [
+    {
+      "selector": [
+        0,
+        1
+      ],
+      "offset": 0,
+      "early_return": true,
+      "max_error": 0.0
+    },
+    {
+      "selector": [
+        0,
+        1
+      ],
+      "offset": 0.0005,
+      "early_return": true,
+      "max_error": 0.0
+    },
+    {
+      "selector": [
+        0,
+        1
+      ],
+      "offset": 0.002,
+      "early_return": false,
+      "max_error": 5.551115123125783e-17
+    },
+    {
+      "selector": [
+        1,
+        0
+      ],
+      "offset": 0,
+      "early_return": true,
+      "max_error": 0.0
+    },
+    {
+      "selector": [
+        1,
+        0
+      ],
+      "offset": 0.0005,
+      "early_return": true,
+      "max_error": 0.0
+    },
+    {
+      "selector": [
+        1,
+        0
+      ],
+      "offset": 0.002,
+      "early_return": false,
+      "max_error": 2.7755575615628914e-16
+    }
+  ],
+  "skipped": 708,
+  "max_errors": [
+    1.5543122344752192e-15,
+    2.7755575615628914e-16,
+    2.2737367544323206e-13
+  ],
+  "first": null,
+  "innovation_limit": 0.5
+}

@@ -1,0 +1,119 @@
+{
+  "rows": [
+    384,
+    128,
+    1024
+  ],
+  "reports": [
+    {
+      "transfer": false,
+      "equation": "y = x0 + atan2(x2, x1) - x3",
+      "expanded_tree": [
+        "primitive",
+        "-",
+        [
+          [
+            "primitive",
+            "+",
+            [
+              [
+                "variable",
+                0,
+                []
+              ],
+              [
+                "primitive",
+                "atan2",
+                [
+                  [
+                    "variable",
+                    2,
+                    []
+                  ],
+                  [
+                    "variable",
+                    1,
+                    []
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "variable",
+            3,
+            []
+          ]
+        ]
+      ],
+      "selected_donor_calls": 0,
+      "searched_candidates_using_donor": 0,
+      "example": null,
+      "description_length": 7,
+      "max_error": 8.881784197001252e-16,
+      "failures": 0,
+      "iterations": 80,
+      "evaluations": 99722.0,
+      "seconds": 34.03051718394272
+    },
+    {
+      "transfer": true,
+      "equation": "y = x0 + atan2(x2, x1) - x3",
+      "expanded_tree": [
+        "primitive",
+        "-",
+        [
+          [
+            "primitive",
+            "+",
+            [
+              [
+                "variable",
+                0,
+                []
+              ],
+              [
+                "primitive",
+                "atan2",
+                [
+                  [
+                    "variable",
+                    2,
+                    []
+                  ],
+                  [
+                    "variable",
+                    1,
+                    []
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "variable",
+            3,
+            []
+          ]
+        ]
+      ],
+      "selected_donor_calls": 0,
+      "searched_candidates_using_donor": 36,
+      "example": {
+        "id": "eead0998fd7d21757cc6d1869a841945c241a331c5165c6580bed558f32d76f6",
+        "origin": "population",
+        "used": [
+          "rd64_a6db3eff18b901371ad56857349cce40"
+        ],
+        "expression": "rd64_a6db3eff18b901371ad56857349cce40(x0, -0.012974727720124883, x1)",
+        "supplied_guess": false
+      },
+      "description_length": 7,
+      "max_error": 8.881784197001252e-16,
+      "failures": 0,
+      "iterations": 80,
+      "evaluations": 97607.0,
+      "seconds": 34.4734704059083
+    }
+  ]
+}
