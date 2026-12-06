@@ -160,3 +160,45 @@ families failed training on `crc_sum8_with_carry` and `crc_fletcher16`.
 See [per-function decisions](checkpoints/004/progress.jsonl) and
 [fitted models](checkpoints/004/models.json). Each new run also writes
 every training query to the target's `queries.jsonl`.
+
+### Checkpoint 005 — coupled byte updates
+
+The same byte-input command now recovers all 19 functions in the checkpoint
+004 suite on the same finite domain. All 19 also passed the longer sampled
+checks. The old 17 fitted models are identical. [Run ledger](checkpoints/005/progress.jsonl)
+and [serialized models](checkpoints/005/models.json).
+
+When the two whole-word hypotheses fail, the learner splits an 8-, 16-,
+24- or 32-bit output into bytes. Each next byte can depend on a constant,
+the input byte and every prior output byte, with coefficients in {-1,0,1}.
+It tries three common arithmetic rules for all lanes together. These
+reduce modulo 256, reduce modulo 255, or preserve values in [0,255] and
+reduce values outside that range modulo 255. It tries sparse rows first.
+Fourteen extra training calls on all buffers of lengths 1–3 over {0,255}
+probe whether the function distinguishes the two representations of zero.
+The learner uses these arithmetic rules as priors. It estimates the
+initial state and chooses the rules and coefficients from observed calls.
+
+The two newly fitted models admit a direct source check for every input
+buffer of representable length. In each case the following argument applies
+to the pinned revision and assumes readable input for the declared length.
+
+* **Fletcher16.** Let L and H be the low and high output bytes. Both start
+  at zero. The fitted rows give L' = (L + b) mod 255 and
+  H' = (H + L + b) mod 255. Upstream adds the freshly updated L' to H.
+  Since L' and L + b have the same residue, both updates yield the same
+  H'. Both pack H and L into the same return word, so equality holds
+  after every prefix by induction.
+  [Upstream loop](https://github.com/ArduPilot/ardupilot/blob/2a3dc4b7bf2507120f7378a7b2fde73185e0c325/libraries/AP_Math/crc.cpp#L441-L450)
+* **Sum with carry.** The fitted state S starts at 255. The fitted row
+  computes S − b, adding 255 if the result is negative. Let A be the
+  upstream accumulator before a byte. Initially S = 255 − A. The largest
+  possible A + b is 510. Upstream's carry fold yields A + b when that
+  sum is at most 255, and A + b − 255 otherwise. Complementing either
+  result gives exactly the fitted update, preserving S = 255 − A after
+  every byte. This also accounts for the distinct outputs on an empty
+  buffer and on one byte equal to 255.
+  [Upstream loop](https://github.com/ArduPilot/ardupilot/blob/2a3dc4b7bf2507120f7378a7b2fde73185e0c325/libraries/AP_Math/crc.cpp#L484-L495)
+
+The native runner accepts up to 255 bytes. The argument above also applies
+to the longer lengths supported by the upstream Fletcher signature.

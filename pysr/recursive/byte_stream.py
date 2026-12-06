@@ -3,6 +3,25 @@
 import operator
 import random
 from dataclasses import dataclass
+from itertools import product
+
+_LANE_FAMILIES = ("lanes_mod256", "lanes_mod255", "lanes_bounded255")
+
+
+def _reduce_lane(value, family):
+    if family == "lanes_mod256":
+        return value % 256
+    if family == "lanes_bounded255" and 0 <= value <= 255:
+        return value
+    return value % 255
+
+
+def _lane_inputs(state, byte, bits):
+    return (1, byte, *((state >> shift) & 255 for shift in range(0, bits, 8)))
+
+
+def _linear(row, inputs):
+    return sum(a * b for a, b in zip(row, inputs))
 
 
 @dataclass(frozen=True)
@@ -16,7 +35,7 @@ class ByteRecurrence:
         if (
             type(self.bits) is not int
             or not 1 <= self.bits <= 64
-            or self.family not in ("xor", "modular")
+            or self.family not in ("xor", "modular", *_LANE_FAMILIES)
         ):
             raise ValueError("invalid recurrence type")
         count = self.bits + 9 if self.family == "xor" else 3
@@ -24,9 +43,17 @@ class ByteRecurrence:
             self, "coefficients", tuple(map(operator.index, self.coefficients))
         )
         object.__setattr__(self, "initial", operator.index(self.initial))
-        if len(self.coefficients) != count or any(
-            not 0 <= v < 1 << self.bits for v in (self.initial, *self.coefficients)
-        ):
+        if not 0 <= self.initial < 1 << self.bits:
+            raise ValueError("invalid initial state")
+        if self.family in _LANE_FAMILIES:
+            lanes, remainder = divmod(self.bits, 8)
+            if remainder or lanes > 4:
+                raise ValueError("invalid lane count")
+            count = lanes * (lanes + 2)
+            valid = all(v in (-1, 0, 1) for v in self.coefficients)
+        else:
+            valid = all(0 <= v < 1 << self.bits for v in self.coefficients)
+        if len(self.coefficients) != count or not valid:
             raise ValueError("invalid coefficients")
 
     def step(self, state, byte):
@@ -36,6 +63,14 @@ class ByteRecurrence:
         if self.family == "modular":
             offset, a, b = self.coefficients
             return (offset + a * state + b * byte) % (1 << self.bits)
+        if self.family in _LANE_FAMILIES:
+            inputs = _lane_inputs(state, byte, self.bits)
+            width = len(inputs)
+            result = 0
+            for lane in range(self.bits // 8):
+                row = self.coefficients[lane * width : (lane + 1) * width]
+                result |= _reduce_lane(_linear(row, inputs), self.family) << (8 * lane)
+            return result
         # Features in ascending bit order: intercept, old output, next byte.
         mask = 1 | (state << 1) | (byte << (self.bits + 1))
         output = 0
@@ -93,6 +128,33 @@ def _modular_coefficients(observations, bits):
     return tuple(row[-1] for row in rows[:3])
 
 
+def _lane_coefficients(observations, bits, family):
+    inputs = [_lane_inputs(s, b, bits) for s, b, _ in observations]
+    # Prefer the fewest nonzero coefficients among exact solutions.
+    candidates = sorted(
+        product((0, 1, -1), repeat=len(inputs[0])),
+        key=lambda row: sum(bool(v) for v in row),
+    )
+    rows = []
+    for shift in range(0, bits, 8):
+        outputs = [(y >> shift) & 255 for _, _, y in observations]
+        match = next(
+            (
+                row
+                for row in candidates
+                if all(
+                    _reduce_lane(_linear(row, x), family) == y
+                    for x, y in zip(inputs, outputs)
+                )
+            ),
+            None,
+        )
+        if match is None:
+            return None
+        rows.extend(match)
+    return tuple(rows)
+
+
 def fit_byte_callable(function, *, bits, seed=0, episodes=32, length=16, log=None):
     """Probe complete prefixes; fit an observable-state transition with exact arithmetic.
 
@@ -138,4 +200,19 @@ def fit_byte_callable(function, *, bits, seed=0, episodes=32, length=16, log=Non
                 decisions[family] = "fits"
                 return model, decisions
         decisions[family] = "inconsistent or underidentified"
+    if bits in (8, 16, 24, 32):
+        # Probe endpoints explicitly to distinguish byte encodings of residue zero.
+        states = {b"": initial}
+        for size in (1, 2, 3):
+            for values in product((0, 255), repeat=size):
+                data = bytes(values)
+                result = query(data)
+                observations.append((states[data[:-1]], data[-1], result))
+                states[data] = result
+        for family in _LANE_FAMILIES:
+            coef = _lane_coefficients(observations, bits, family)
+            if coef is not None:
+                decisions[family] = "fits"
+                return ByteRecurrence(bits, initial, family, coef), decisions
+            decisions[family] = "no exact coefficient rows"
     return None, decisions

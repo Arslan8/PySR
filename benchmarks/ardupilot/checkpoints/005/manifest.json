@@ -1,0 +1,8 @@
+{
+  "source": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "source_file": "libraries/AP_Math/crc.cpp",
+  "wrapper_sha256": "f51d228f3991af9a9a762fa9cad726f8586428fe80dd2bdeac5298f3a84e48cd",
+  "exhaustive_domain": "all byte strings of lengths 0, 1, 2",
+  "training_seed": 472,
+  "test_seed": 473
+}

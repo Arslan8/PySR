@@ -34,9 +34,38 @@ def test_buffer_callable(function, family):
 def test_inconsistent_oracle():
     model, decisions = fit_byte_callable(lambda d: sum(x * x for x in d) % 256, bits=8)
     assert model is None
-    assert set(decisions) == {"modular", "xor"}
+    assert all(status != "fits" for status in decisions.values())
 
 
 def test_invalid_output_width():
     with pytest.raises(ValueError, match="unsigned range"):
         fit_byte_callable(lambda _: 256, bits=8)
+
+
+def test_learns_coupled_byte_lanes():
+    def coupled(data):
+        lo, hi = 12, 62
+        for byte in data:
+            lo, hi = (1 + hi - byte) % 255, (lo + hi + byte) % 255
+        return lo + (hi << 8)
+
+    model, _ = fit_byte_callable(coupled, bits=16)
+    assert model.family == "lanes_mod255"
+    assert model.coefficients == (1, -1, 0, 1, 0, 1, 1, 1)
+    restored = ByteRecurrence(**json.loads(json.dumps(asdict(model))))
+    assert restored.predict(bytes(range(256))) == coupled(bytes(range(256)))
+
+
+def test_zero_representations():
+    def subtract(data):
+        value = 255
+        for byte in data:
+            value -= byte
+            if value < 0:
+                value += 255
+        return value
+
+    model, _ = fit_byte_callable(subtract, bits=8)
+    assert model.family == "lanes_bounded255"
+    for data in (b"", bytes([255]), bytes([0, 255, 255]), bytes(range(256))):
+        assert model.predict(data) == subtract(data)
