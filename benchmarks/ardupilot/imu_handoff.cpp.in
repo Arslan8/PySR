@@ -1,0 +1,24 @@
+// Continue reading the same ring after the caller sees bootstrap succeed.
+extern "C" bool handoff(const double *u, unsigned n, unsigned depth, double *d) {
+    NavEKF2_core c{};
+    if (!c.storedIMU.init(depth)) return false;
+    c.imu_buffer_length = depth;
+    bool ready = false;
+    for (unsigned i=0; i<n; ++i, u+=27) {
+        c.dal.u = u;
+        c.startPredictEnabled = u[9];
+        // InitialiseVariables sets the clock once. UpdateFilter resumes it after readiness.
+        if (i == 0 || ready) c.imuSampleTime_ms = uint32_t(u[10]);
+        if (ready) c.readIMUData();
+        else ready = c.InitialiseFilterBootstrap();
+        *d++ = ready;
+        *d++ = c.runUpdates;
+        *d++ = c.storedIMU.get_youngest_index();
+        *d++ = c.storedIMU.get_oldest_index();
+        *d++ = c.dtEkfAvg;
+        write_sample(d,c.imuDataNew);
+        write_sample(d,c.imuDataDelayed);
+        for (unsigned j=0;j<depth;j++) write_sample(d,c.storedIMU.at(j));
+    }
+    return true;
+}

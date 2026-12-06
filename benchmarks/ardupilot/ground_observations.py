@@ -7,7 +7,7 @@ from cold_receiver import frozen
 from pysr.recursive.expressions import Node
 
 
-def packets(run, times, rng):
+def packets(run, times, rng, horizons=None):
     # Fixed barometer source and no takeoff compensation. Under these settings
     # height selection does not depend on either trajectory's estimated height.
     n = len(times)
@@ -19,7 +19,11 @@ def packets(run, times, rng):
     rows[:, 12] = 1.0
     rows[:, 20] = times
     start = (int(times[0]) - 80) % 2**32
+    if horizons is not None:
+        rows[:, 1] = horizons[0]
     native = run(rows, start, 0)
+    if horizons is not None:
+        rows[:, 1] = horizons[1]
     fitted = height_selection.predict(
         rows,
         start,

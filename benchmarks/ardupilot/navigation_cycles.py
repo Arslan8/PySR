@@ -13,6 +13,7 @@ import covariance_prediction
 import gps_alignment
 import ground_observations
 import height_selection
+import imu_handoff
 import initial_covariance
 import mag_arrivals
 import mag_heading
@@ -105,9 +106,12 @@ def experiment(args):
     active, _ = cov_native(u0, prior, 0)
     if not np.all(active.diagonal()[cleared] > 0):
         raise ValueError("unexcited covariance directions")
+    noise_model = cold_receiver.frozen("057", "covariance.json")
+    if args.imu_handoff and noise_setting:
+        noise_model = covariance_prediction.calibrated_noise(noise_model, noise_setting)
     cov_fitted = covariance_prediction.predictor(
-        cold_receiver.frozen("057", "covariance.json"),
-        fixed_noise=noise_setting,
+        noise_model,
+        fixed_noise=None if args.imu_handoff else noise_setting,
         growth_guard=(
             cold_receiver.frozen("061", "guard.json")["model"]
             if args.ground_frames and not args.omit_growth_guard
@@ -186,6 +190,11 @@ def experiment(args):
         barometer, _ = height_selection.oracle(
             args.source, args.inventory, args.out / "barometer"
         )
+    handoff_events = []
+    if args.imu_handoff:
+        read_handoff, _ = imu_handoff.oracle(
+            args.source, args.inventory, args.out / "imu_handoff"
+        )
     startup_events = []
     if args.bootstrap:
         start_native, _ = bootstrap.oracle(
@@ -215,12 +224,6 @@ def experiment(args):
             rows[:ground_frames, 3] = 3
             rows[:ground_frames, 23:25] = rows[0, 23:25]
             rows[:ground_frames, 25:28] = 0.0
-            height_packets = ground_observations.packets(
-                barometer, rows[:, 0], ground_rng
-            )
-            baro_error = max(
-                baro_error, float(np.max(np.abs(height_packets[0] - height_packets[1])))
-            )
         # Matched quiet warmup from the production initial error of one.
         alignment = np.zeros((2, 14))
         alignment[:, 0] = 1.0
@@ -322,6 +325,49 @@ def experiment(args):
                     "quaternion": ref[first_ready[0], 6:10].tolist(),
                 }
             )
+        if args.imu_handoff:
+            if first_ready[0] != first_ready[1]:
+                raise ValueError("startup lanes diverged before handoff")
+            traces = imu_handoff.timeline(
+                raw[: first_ready[0] + 1],
+                rows[:, 0],
+                acceleration,
+                np.random.default_rng([seed, ep, 63]),
+                2 if args.fast_imu else 1,
+                read_handoff,
+                imu_model,
+            )
+            prior_packets = [trace[0] for trace in traces]
+            raw_tail = [trace[1:] for trace in traces]
+            packets = [a[a[:, 1].astype(bool)] for a in raw_tail]
+            horizons = [a[:, 22] for a in packets]
+            native_rows[:, 1], fitted_rows[:, 1] = horizons
+            handoff_events.append(
+                {
+                    "episode": ep,
+                    "first_delayed_packet": packets[0][0, 14:23].tolist(),
+                    "first_current_packet": packets[0][0, 5:14].tolist(),
+                    "raw_calls": len(raw_tail[0]),
+                    "observer_only_calls": len(raw_tail[0]) - n,
+                    "first_indices": packets[0][0, 2:4].tolist(),
+                    "max_packet_difference": float(
+                        np.max(np.abs(raw_tail[0] - raw_tail[1]))
+                    ),
+                    "different_horizons": int(
+                        np.count_nonzero(horizons[0] != horizons[1])
+                    ),
+                }
+            )
+        if ground_frames:
+            height_packets = ground_observations.packets(
+                barometer,
+                rows[:, 0],
+                ground_rng,
+                horizons if args.imu_handoff else None,
+            )
+            baro_error = max(
+                baro_error, float(np.max(np.abs(height_packets[0] - height_packets[1])))
+            )
         if args.initial_covariance:
             # Vary configured noise independently without perturbing the arrival generator.
             config = np.r_[
@@ -353,7 +399,11 @@ def experiment(args):
                     # Inject an isolated magnetic reversal after the stationary prefix.
                     arrivals[ground_frames + 96 : ground_frames + 120, 9:11] *= -1
                 capacity = 1 + ep % 8
+                if args.imu_handoff:
+                    arrivals[:, 2] = horizons[0]
                 native_packets = read_compass(arrivals, capacity, initial_stamp)
+                if args.imu_handoff:
+                    arrivals[:, 2] = horizons[1]
                 fitted_packets = mag_arrivals.predict(
                     arrivals, capacity, initial_stamp, compass_model
                 )
@@ -404,6 +454,15 @@ def experiment(args):
                 )
             ):
                 x, aux, buf, mem, p, d, height, last = states[k]
+                if args.imu_handoff:
+                    prev = packets[k][j - 1] if j else prior_packets[k]
+                    if args.fast_imu:
+                        fast = raw_tail[k][2 * j]
+                        buf, mem = imu_handoff.advance_output(
+                            stages[4], x, buf, mem, fast, 0.005
+                        )
+                        prev = fast
+                    alignment[k, 4] = prev[20]
                 row = (native_rows if k == 0 else fitted_rows)[j]
                 row[18:20] = d[22:24]
                 row[35:37] = [x[8], buf[0, 9]]
@@ -423,6 +482,8 @@ def experiment(args):
                 if last != rx[0] and rx[25]:
                     d[18] = 0
                 gate = h.copy()
+                if args.imu_handoff:
+                    gate[9] = prev[4]
                 if not args.aligned_start:
                     ar = alignment[k]
                     # An external heading service acknowledges the previous reset request.
@@ -496,9 +557,19 @@ def experiment(args):
                     and not d[15]
                 ):
                     gyro_blocked_after_loss += 1
-                u = np.r_[increments[j], 0.01, 0.01, rx[31:34], x[9:12], x[15], 0.01]
+                if args.imu_handoff:
+                    packet_row = packets[k][j]
+                    delayed = packet_row[14:22]
+                    if args.newest_imu and k == 1:
+                        young = int(packet_row[2])
+                        delayed = packet_row[23:].reshape(4, 9)[young, :8]
+                    avg = packet_row[4]
+                else:
+                    delayed = np.r_[increments[j], 0.01, 0.01]
+                    avg = 0.01
+                u = np.r_[delayed, rx[31:34], x[9:12], x[15], avg]
                 x, aux = stages[1](x, aux, u, mode != 1)
-                cov_input = np.r_[x[24:], u[:7], x[9:16], x[5], 0.01]
+                cov_input = np.r_[x[24:], u[:7], x[9:16], x[5], avg]
                 if k == 0 or args.reference_stage == "covariance":
                     p, height = cov_native(np.r_[cov_input, mode], p, height)
                 else:
@@ -550,7 +621,15 @@ def experiment(args):
                 baro_ready = bool(ground_frames and height_packets[k][j, 6])
                 if ground_frames:
                     hh = height_packets[k][j]
-                    request = [mode, rx[17], baro_ready, 0, 0, 0.01, row[6]]
+                    request = [
+                        mode,
+                        rx[17],
+                        baro_ready,
+                        0,
+                        0,
+                        0.005 if args.fast_imu else 0.01,
+                        row[6],
+                    ]
                     source_values = np.r_[
                         previous_observation[k], rx[20:25], d[19:21], hh[8]
                     ]
@@ -578,7 +657,7 @@ def experiment(args):
                         x,
                         p,
                         z,
-                        np.array([rx[4], rx[5], variance, rx[7], aux[20], 0.01]),
+                        np.array([rx[4], rx[5], variance, rx[7], aux[20], avg]),
                         flags,
                     )
                     if ground_frames:
@@ -596,11 +675,22 @@ def experiment(args):
                     if k == 0 and mode == 0 and rx[17]:
                         passed += int(accepted.sum())
                         rejected += int((~accepted).sum())
-                obs = np.r_[u[:8], np.zeros(3), u[11:15], 0.01, 1.0, 25.0, 0.01]
                 previous_down_integral = mem[11]
-                buf, mem = stages[4](
-                    x, obs, buf, mem, j % 4, (j + 1) % 4, now, 30, True
-                )
+                if args.imu_handoff:
+                    buf, mem = imu_handoff.advance_output(
+                        stages[4],
+                        x,
+                        buf,
+                        mem,
+                        packet_row,
+                        0.005 if args.fast_imu else 0.01,
+                        bias=u[11:15],
+                    )
+                else:
+                    obs = np.r_[u[:8], np.zeros(3), u[11:15], 0.01, 1.0, 25.0, 0.01]
+                    buf, mem = stages[4](
+                        x, obs, buf, mem, j % 4, (j + 1) % 4, now, 30, True
+                    )
                 if magnetic:
                     observer_trace.append(
                         {
@@ -735,6 +825,9 @@ def experiment(args):
         report["started_from_covariance_init"] = True
         report["gyro_bias_qualified_frames"] = bias_qualified
         report["minimum_maximum_gyro_bias_variance"] = min_worst_bias_var
+    if args.imu_handoff:
+        report["imu_handoff"] = handoff_events
+        report["newest_imu_control"] = args.newest_imu
     if args.yaw_gate_challenge:
         report["tail_inflight_yaw_gate_with_reversed_field"] = True
     if args.cold_readers:
@@ -769,6 +862,10 @@ def experiment(args):
     print(json.dumps(report))
     if (
         bad
+        or any(
+            e["different_horizons"] or not (e["max_packet_difference"] <= 1e-9)
+            for e in handoff_events
+        )
         or any(not (e["max_error"] <= 1e-9) for e in startup_events)
         or (
             args.yaw_fusion
@@ -801,6 +898,17 @@ if __name__ == "__main__":
         "--yaw-gate-challenge",
         action="store_true",
         help="Supply the yaw service in-flight gate and reverse the horizontal field briefly after ground startup",
+    )
+    p.add_argument(
+        "--fast-imu",
+        action="store_true",
+        help="Two raw IMU and output-observer calls per navigation prediction",
+    )
+    p.add_argument("--imu-handoff", action="store_true")
+    p.add_argument(
+        "--newest-imu",
+        action="store_true",
+        help="Use the youngest IMU increment for fitted strapdown and covariance",
     )
     p.add_argument("--seed", type=int, default=5718)
     p.add_argument("--episodes", type=int, default=24)
@@ -864,6 +972,12 @@ if __name__ == "__main__":
         help="control suppressing unaided horizontal observations on both trajectories",
     )
     args = p.parse_args()
+    if args.imu_handoff and not (args.bootstrap and args.cold_readers):
+        p.error("IMU handoff requires bootstrap with cold readers")
+    if args.fast_imu and not args.imu_handoff:
+        p.error("fast IMU requires a handoff")
+    if args.newest_imu and not args.imu_handoff:
+        p.error("newest IMU control requires a handoff")
     if args.yaw_gate_challenge and not (
         args.bootstrap and args.compass_arrivals and args.yaw_fusion
     ):

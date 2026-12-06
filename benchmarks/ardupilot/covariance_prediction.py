@@ -156,6 +156,21 @@ def fit(observe):
     }
 
 
+def calibrated_noise(model, calibration):
+    """Rescale fitted power laws to an independent zero-prior observation."""
+    coefs = np.asarray(model["noise"])
+    original = np.zeros(N * N)
+    for degree, slot, weight in coefs:
+        original[int(slot)] += weight * calibration["dt"] ** (2 + 2 * int(degree))
+    target = np.diag(calibration["diagonal"]).ravel()
+    if np.any((original == 0) != (target == 0)):
+        raise ValueError("calibration and fitted noise have different support")
+    return {
+        **model,
+        "noise": [[i, j, w * (target[j] / original[j])] for i, j, w in model["noise"]],
+    }
+
+
 def predictor(model, *, fixed_noise=None, growth_guard=None):
     caps = json.loads((CHECKS / "040/model.json").read_text())["caps"]
 

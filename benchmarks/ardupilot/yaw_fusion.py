@@ -116,7 +116,7 @@ class Correction:
             frozen("060", "search.json")["reports"][-1]["expanded_tree"]
         )
 
-    def step(self, x, p, r, d):
+    def step(self, x, p, r, d, *, predicted_heading=False):
         x, p, d = x.copy(), p.copy(), d.copy()
         w, a, b, c = x[24:]
         rot = np.array(
@@ -164,7 +164,11 @@ class Correction:
         axis = np.eye(3)[col]
         h = (den * np.cross(axis, dn) - num * np.cross(axis, dd)) / (den**2 + num**2)
         features = np.array([[yaw, field[0], field[1], r[3]]])
-        innovation = wrap(evaluate(self.innovation, features, {})[0])
+        innovation = (
+            0.0
+            if predicted_heading
+            else wrap(evaluate(self.innovation, features, {})[0])
+        )
         d[0] = innovation
         projected = p[:, :3] @ h
         noise = float(np.float32(r[4])) ** 2

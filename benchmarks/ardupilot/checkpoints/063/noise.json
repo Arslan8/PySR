@@ -1,0 +1,24 @@
+{
+  "wrapper": "4294cfc5a7cc15ce2ae7c257e1a1a7d4dc499077baa40f48be8c3ccfee57c140",
+  "cases": 2048,
+  "failures": 0,
+  "peak": 8.673617379884035e-19,
+  "searches": [
+    {
+      "discovery": false,
+      "equation": "y = x0 * (x0 * x0) * x0",
+      "peak": 4.263256414560601e-14,
+      "failures": 0,
+      "learned_calls": 0,
+      "evaluations": 106054.0
+    },
+    {
+      "discovery": true,
+      "equation": "y = x0 * (x0 * x0) * x0",
+      "peak": 4.263256414560601e-14,
+      "failures": 0,
+      "learned_calls": 0,
+      "evaluations": 96838.0
+    }
+  ]
+}

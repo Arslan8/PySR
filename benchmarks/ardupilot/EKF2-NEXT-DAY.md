@@ -311,3 +311,11 @@ carries the native and fitted delayed IMU packets and their timing into
 navigation. Startup still has supplied reset-service results. The symbolic
 angle comparisons and pole failures are recorded separately from the
 source-guided numerical repair. [Evidence and replay](checkpoints/062/README.md)
+
+**Checkpoint 063 outcome.** The fitted model now reproduces nine logged
+channels from the unmodified native Replay executable on 6,000 held-out
+single-IMU, no-GPS ground frames with optional pressure measurements.
+Delayed IMU handoff also passed in the separate GPS member harness.
+The next comparison is to supply GPS and compass arrivals to the full
+executable and track the first differing reset, aiding transition or output.
+[Whole-executable and member-harness evidence](checkpoints/063/README.md)

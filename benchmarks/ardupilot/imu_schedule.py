@@ -18,7 +18,9 @@ from run import SOURCE_REV
 from strapdown import ATOL, qbasis
 
 
-def build_oracle(source, inventory, out, *, feedback=False, bootstrap=False):
+def build_oracle(
+    source, inventory, out, *, feedback=False, bootstrap=False, packet_handoff=False
+):
     if json.loads((inventory / "inventory.json").read_text())["commit"] != SOURCE_REV:
         raise ValueError("unexpected inventory revision")
     with gzip.open(inventory / "functions.jsonl.gz", "rt") as f:
@@ -84,6 +86,10 @@ def build_oracle(source, inventory, out, *, feedback=False, bootstrap=False):
         "TARGET": header[53],
     }.items():
         text = text.replace("@" + k + "@", v)
+    if packet_handoff:
+        if not bootstrap:
+            raise ValueError("packet handoff needs the startup members")
+        text += Path(__file__).with_name("imu_handoff.cpp.in").read_text()
     out.mkdir(exist_ok=True, parents=True)
     wrapper = out / "imu.cpp"
     wrapper.write_text(text)
@@ -201,7 +207,9 @@ def fit(observe):
     }
 
 
-def predict(u, depth, m, after=None):
+def predict(
+    u, depth, m, after=None, *, startup_history=False, hold_startup_clock=False
+):
     rotation = MixedCorrection()
     matrix = json.loads((CHECKS / "046/model.json").read_text())["matrix"]
     ring = np.zeros((depth, 9))
@@ -212,10 +220,13 @@ def predict(u, depth, m, after=None):
     timing = np.zeros(9)
     frames = young = old = 0
     filled = False
+    bootstrap_ready = False
     avg = 0.01
     result = []
     for i, row in enumerate(u):
         sample = np.r_[row[:8].astype(np.float32).astype(float), row[10]]
+        if hold_startup_clock and not bootstrap_ready:
+            sample[8] = u[0, 10]
         sample[6:8] = np.clip(sample[6:8], *m["interval_limits"])
         dt = float(np.float32(row[8]))
         frames += 1
@@ -263,6 +274,10 @@ def predict(u, depth, m, after=None):
             timing[1::2] = np.minimum(timing[1::2], values) if timing[0] else values
             timing[2::2] = np.maximum(timing[2::2], values) if timing[0] else values
             timing[0] += 1
+        bootstrap_ready = i > 0 and filled
+        if startup_history and i == 0:
+            ring[:] = sample
+            delayed = sample.copy()
         result.append(
             np.r_[
                 update,
