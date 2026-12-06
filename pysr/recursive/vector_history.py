@@ -1,7 +1,7 @@
 """Fit affine vector recurrences and select them by autonomous episode replay."""
 
 import json
-from itertools import chain, combinations_with_replacement, islice
+from itertools import chain, combinations, combinations_with_replacement, islice
 from pathlib import Path
 
 import numpy as np
@@ -66,39 +66,63 @@ def _harmonic_trials(train, targets, config):
     scaled = targets / np.where(scale > 0, scale, 1.0)
     upper = config["max_frequency"]
     grid = np.linspace(0.0, upper, 33)[1:]
-    for channel in range(limit):
-        # Multiplication by the upper frequency must be representable.
-        with np.errstate(over="ignore"):
-            if any(not np.isfinite(x[:, channel] * upper).all() for x, _ in train):
-                continue
 
-        def residual(w, channel=channel):
-            blocks = []
-            for x, _ in train:
-                phase = w[0] * x[:, channel]
-                harmonic = np.column_stack((np.sin(phase), np.cos(phase)))
-                blocks.append(
-                    np.column_stack([_lagged(harmonic, k) for k in range(p + 1)])
-                )
-            design = np.column_stack((affine, np.vstack(blocks)))
-            weights = np.linalg.lstsq(design, scaled, rcond=None)[0]
-            return (design @ weights - scaled).ravel()
+    def residual(frequencies, channels):
+        blocks = []
+        for x, _ in train:
+            features = _periodic_columns(x, zip(channels, frequencies))
+            blocks.append(np.column_stack([_lagged(features, k) for k in range(p + 1)]))
+        design = np.column_stack((affine, np.vstack(blocks)))
+        weights = np.linalg.lstsq(design, scaled, rcond=None)[0]
+        return (design @ weights - scaled).ravel()
 
-        i = int(np.argmin([np.linalg.norm(residual([w])) for w in grid]))
-        w = grid[i]
+    def refine(initial, channels, lo, hi):
         fitted = least_squares(
             residual,
-            [w],
-            bounds=([grid[i - 1] if i else 0.0], [grid[min(i + 1, len(grid) - 1)]]),
+            initial,
+            args=(channels,),
+            bounds=(lo, hi),
             max_nfev=64,
             gtol=1e-14,
             ftol=1e-13,
             xtol=1e-13,
         )
-        frequency = min(
-            (float(w), float(fitted.x[0])), key=lambda v: np.linalg.norm(residual([v]))
+        return min(
+            (initial, fitted.x), key=lambda w: np.linalg.norm(residual(w, channels))
         )
+
+    singles = []
+    for channel in range(limit):
+        with np.errstate(over="ignore"):
+            if any(not np.isfinite(x[:, channel] * upper).all() for x, _ in train):
+                continue
+        i = int(np.argmin([np.linalg.norm(residual([w], [channel])) for w in grid]))
+        lo = grid[i - 1] if i else 0.0
+        hi = grid[min(i + 1, len(grid) - 1)]
+        frequency = float(refine([grid[i]], [channel], lo, hi)[0])
+        singles.append((channel, frequency))
         yield {"harmonic": (channel, frequency)}
+
+    for first, second in islice(
+        combinations(singles, 2), config["max_harmonic_pair_trials"]
+    ):
+        channels, starts = zip(first, second)
+        frequencies = refine(starts, channels, 0.0, upper)
+        yield {"harmonics": tuple(zip(channels, map(float, frequencies)))}
+
+
+def _periodic_columns(x, terms):
+    columns = []
+    for channel, frequency in terms:
+        phase = frequency * x[:, channel]
+        columns.extend((np.sin(phase), np.cos(phase)))
+    return np.column_stack(columns)
+
+
+def _terms(feature):
+    if "harmonic" in feature:
+        return (feature["harmonic"],)
+    return feature.get("harmonics", ())
 
 
 class VectorAffineHistoryRegressor:
@@ -119,6 +143,7 @@ class VectorAffineHistoryRegressor:
         max_product_trials=0,
         max_harmonic_trials=0,
         max_frequency=16.0,
+        max_harmonic_pair_trials=0,
     ):
         if any(
             type(v) is not int or v < 0
@@ -127,6 +152,7 @@ class VectorAffineHistoryRegressor:
                 max_feedback_lags,
                 max_product_trials,
                 max_harmonic_trials,
+                max_harmonic_pair_trials,
             )
         ):
             raise ValueError("lag and trial bounds must be nonnegative integers")
@@ -141,6 +167,7 @@ class VectorAffineHistoryRegressor:
             "penalty": penalty,
             "max_product_trials": max_product_trials,
             "max_harmonic_trials": max_harmonic_trials,
+            "max_harmonic_pair_trials": max_harmonic_pair_trials,
             "max_frequency": float(max_frequency),
         }
 
@@ -164,10 +191,10 @@ class VectorAffineHistoryRegressor:
             _harmonic_trials(train, targets, self.config),
         ):
             pair = feature.get("product")
-            harmonic = feature.get("harmonic")
+            harmonics = _terms(feature)
             with np.errstate(over="ignore", invalid="ignore"):
-                tr = [(self._augment(x, pair, harmonic), y) for x, y in train]
-                va = [(self._augment(x, pair, harmonic), y) for x, y in valid]
+                tr = [(self._augment(x, pair, harmonics), y) for x, y in train]
+                va = [(self._augment(x, pair, harmonics), y) for x, y in valid]
             if any(not np.isfinite(x).all() for x, _ in tr + va):
                 history.append({**feature, "status": "invalid_feature"})
                 continue
@@ -179,16 +206,19 @@ class VectorAffineHistoryRegressor:
             raise ValueError("no identifiable finite vector recurrence")
         self.intercept_, self.input_weights_, self.feedback_weights_ = best[1]
         self.product_ = best[2].get("product")
-        self.harmonic_ = best[2].get("harmonic")
+        self.harmonics_ = _terms(best[2])
         self.history_ = history
         return self
 
+    @property
+    def harmonic_(self):
+        """Return the single selected harmonic for one-channel models."""
+        return self.harmonics_[0] if len(self.harmonics_) == 1 else None
+
     @staticmethod
-    def _augment(x, pair, harmonic):
-        if harmonic is not None:
-            channel, w = harmonic
-            phase = w * x[:, channel]
-            return np.column_stack((x, np.sin(phase), np.cos(phase)))
+    def _augment(x, pair, harmonics):
+        if harmonics:
+            return np.column_stack((x, _periodic_columns(x, harmonics)))
         if pair is None:
             return x
         i, j = pair
@@ -244,9 +274,7 @@ class VectorAffineHistoryRegressor:
                             entry["status"] = "invalid_rollout"
                             continue
                         score = error + self.config["penalty"] * (
-                            count
-                            + int("product" in feature)
-                            + 4 * int("harmonic" in feature)
+                            count + int("product" in feature) + 4 * len(_terms(feature))
                         )
                         entry.update(
                             normalized_mse=error, score=score, coefficients=count
@@ -271,14 +299,12 @@ class VectorAffineHistoryRegressor:
     def predict(self, x):
         x = _inputs(x)
         if (
-            x.shape[1]
-            + int(self.product_ is not None)
-            + 2 * int(self.harmonic_ is not None)
+            x.shape[1] + int(self.product_ is not None) + 2 * len(self.harmonics_)
             != self.input_weights_.shape[1]
         ):
             raise ValueError("input width differs from fitted model")
         return self._rollout(
-            self._augment(x, self.product_, self.harmonic_),
+            self._augment(x, self.product_, self.harmonics_),
             self.intercept_,
             self.input_weights_,
             self.feedback_weights_,
@@ -302,20 +328,22 @@ class VectorAffineHistoryRegressor:
             i, j = self.product_
             lines[0] = lines[0].replace("@ x[", "@ z[")
             lines.insert(1, f"z[t] = concat(x[t], x[t][{i}] * x[t][{j}])")
-        if self.harmonic_ is not None:
-            j, w = self.harmonic_
+        if self.harmonics_:
             lines[0] = lines[0].replace("@ x[", "@ z[")
-            lines.insert(
-                1, f"z[t] = concat(x[t], sin({w} * x[t][{j}]), cos({w} * x[t][{j}]))"
-            )
+            expressions = [
+                f"{fn}({w} * x[t][{j}])"
+                for j, w in self.harmonics_
+                for fn in ("sin", "cos")
+            ]
+            lines.insert(1, "z[t] = concat(x[t], " + ", ".join(expressions) + ")")
         return "\n".join(lines)
 
     def save(self, directory):
         path = Path(directory)
         path.mkdir(parents=True, exist_ok=True)
         data = {
-            "schema": 3,
-            "harmonic": self.harmonic_,
+            "schema": 4,
+            "harmonics": self.harmonics_,
             "product": self.product_,
             "config": self.config,
             "intercept": self.intercept_.tolist(),
@@ -330,7 +358,7 @@ class VectorAffineHistoryRegressor:
     @classmethod
     def load(cls, directory):
         data = json.loads((Path(directory) / "vector_history.json").read_text())
-        if data["schema"] not in (1, 2, 3):
+        if data["schema"] not in (1, 2, 3, 4):
             raise ValueError("unsupported vector history schema")
         model = cls(**data["config"])
         c, b, a = (
@@ -372,22 +400,33 @@ class VectorAffineHistoryRegressor:
             ):
                 raise ValueError("invalid stored input product")
             pair = tuple(pair)
-        harmonic = data["harmonic"] if data["schema"] >= 3 else None
-        if harmonic is not None:
+        if data["schema"] == 4:
+            terms = data["harmonics"]
+        elif data["schema"] == 3 and data["harmonic"] is not None:
+            terms = [data["harmonic"]]
+        else:
+            terms = []
+        if (
+            not isinstance(terms, list)
+            or len(terms) > 2
+            or (terms and pair is not None)
+            or (len(terms) == 2 and not model.config["max_harmonic_pair_trials"])
+        ):
+            raise ValueError("invalid stored harmonic list")
+        width = b.shape[1] - 2 * len(terms)
+        prior = -1
+        for term in terms:
             if (
-                pair is not None
-                or not isinstance(harmonic, list)
-                or len(harmonic) != 2
-                or type(harmonic[0]) is not int
-                or not 0
-                <= harmonic[0]
-                < min(b.shape[1] - 2, model.config["max_harmonic_trials"])
-                or type(harmonic[1]) not in (int, float)
-                or not 0 < harmonic[1] <= model.config["max_frequency"]
+                not isinstance(term, list)
+                or len(term) != 2
+                or type(term[0]) is not int
+                or not prior < term[0] < min(width, model.config["max_harmonic_trials"])
+                or type(term[1]) not in (float, int)
+                or not 0 < term[1] <= model.config["max_frequency"]
             ):
                 raise ValueError("invalid stored harmonic")
-            harmonic = tuple(harmonic)
-        model.harmonic_ = harmonic
+            prior = term[0]
+        model.harmonics_ = tuple(tuple(term) for term in terms)
         model.product_ = pair
         model.intercept_, model.input_weights_, model.feedback_weights_ = c, b, a
         model.history_ = data["search"]

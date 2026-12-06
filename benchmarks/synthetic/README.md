@@ -507,3 +507,39 @@ PYTHONPATH=. python benchmarks/synthetic/vector_history.py periodic-runs --compa
 
 A fresh process reproduced the per-model records. The five scoped test
 suites passed (58 tests). [Equations, timings, errors and challenge witnesses](checkpoints/030/results.json)
+
+### Checkpoint 031 — additive periodic effects on two inputs
+
+The baseline considers both individual input channels for periodic effects;
+the extended arm also fits one two-channel candidate. The two arms receive
+identical callable transcripts (320 training and 128 selection calls).
+Each frozen model predicts 1,152 held-out uniform steps and then undergoes a
+separate 768-step challenge at absolute tolerance 1e-10, with fresh seeds for
+both evaluations. Worst uniform errors across three seeds:
+
+| Synthetic workload | Individual channels | Pair trial enabled | Challenge passes with pair option |
+|---|---:|---:|---:|
+| Coupled affine | 7.99e-15 | 7.99e-15 | 3/3 |
+| Squared input | 3.55e-15 | 3.55e-15 | 3/3 |
+| One phase-shifted input | 9.66e-15 | 9.66e-15 | 3/3 |
+| Additive, equal frequencies | 2.404 | 6.00e-15 | 3/3 |
+| Additive, different frequencies | 1.632 | 2.04e-14 | 3/3 |
+| Product of two periodic signals | 2.033 | 2.033 | 0/3 |
+
+For seed zero of the distinct-frequency workload, the selected frequencies
+were 5.131821 and 1.592157 radians per input unit. All six additive targets
+failed the baseline challenge and passed with the pair option. All three
+product targets yielded counterexamples in both arms. These measurements
+test the bounded recurrence estimator on synthetic callables. They do not
+establish universal behavioral equivalence or invention of trigonometry.
+
+```sh
+PYTHONPATH=. python benchmarks/synthetic/vector_history.py pair-runs --compare-pairs
+PYTHONPATH=. python benchmarks/synthetic/vector_history.py pair-runs --compare-pairs --audit-only
+```
+
+[Per-fit equations, timings and challenge witnesses](checkpoints/031/results.json)
+
+All 36 records reproduced after model reload in a fresh process. The same
+loader reproduced the 42 archived checkpoint 030 records. The five scoped
+test suites passed (59 tests).

@@ -123,6 +123,10 @@ def test_delayed_harmonic_round_trip(tmp_path):
     assert "cos(" in model.format_model()
     path = tmp_path / "vector_history.json"
     data = json.loads(path.read_text())
+    data["schema"] = 3
+    data["harmonic"] = data.pop("harmonics")[0]
+    path.write_text(json.dumps(data))
+    np.testing.assert_array_equal(model.load(tmp_path).predict(x), model.predict(x))
     data["harmonic"] = [2, 1.0]
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError, match="stored harmonic"):
@@ -136,3 +140,32 @@ def test_flat_frequency_objective():
     model.fit([episode], validation_data=[episode])
     assert model.harmonic_ is None
     assert np.all(model.predict(x) == 0)
+
+
+def test_joint_frequency_fit_and_budget(tmp_path):
+    rng = np.random.default_rng(208)
+
+    def episode(length):
+        x = rng.uniform(-1, 1, (length, 3))
+        y = x[:, :1].copy()
+        y[:, 0] += np.sin(3.2 * x[:, 0]) + 0.7 * np.cos(7.23 * x[:, 1])
+        return x, y
+
+    model = VectorAffineHistoryRegressor(
+        max_harmonic_trials=3, max_harmonic_pair_trials=1, max_feedback_lags=0
+    )
+    model.fit([episode(203)], validation_data=[episode(64)])
+    paired = [r for r in model.history_ if "harmonics" in r]
+    assert len(paired) == 1
+    np.testing.assert_allclose(
+        model.harmonics_, [(0, 3.2), (1, 7.23)], atol=1e-10, rtol=0.0
+    )
+    model.save(tmp_path)
+    x, y = episode(100)
+    np.testing.assert_allclose(model.load(tmp_path).predict(x), y, atol=1e-10, rtol=0.0)
+    path = tmp_path / "vector_history.json"
+    data = json.loads(path.read_text())
+    data["harmonics"][1][0] = 0
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="stored harmonic"):
+        model.load(tmp_path)

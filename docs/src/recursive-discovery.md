@@ -590,3 +590,21 @@ models. A fitted equation supports one harmonic input channel. Unexcited
 inputs, aliasing, mixtures and frequencies outside the configured interval
 can give poor predictions. This option supplies the periodic function family;
 it does not test recursive invention of trigonometric operators.
+
+To try additive periodic effects on two distinct inputs, set
+`max_harmonic_pair_trials` as well as `max_harmonic_trials`. For example,
+limits of one and two, respectively, test the first pair alongside both
+single-channel models. The default pair budget is zero. Each pair trial
+starts from the two individual frequency estimates and jointly refines
+them on the training residuals over the full configured frequency interval.
+The search fits the sine/cosine amplitudes for both inputs and allows
+different frequencies, phase shifts, output weights and input lags.
+Each periodic term incurs the same four-unit feature cost as a single one,
+in addition to all fitted matrix coefficients. Read `model.harmonics_`
+for the selected ordered sequence of (input index, angular frequency) pairs.
+
+Pairs are tried in input-index order up to the budget. An early cutoff can
+miss a later pair, and joint refinement from individual estimates can find a
+local minimum. Each candidate supports at most two distinct periodic inputs
+combined additively. Schema 4 stores all selected terms and also loads
+schemas 1 through 3.

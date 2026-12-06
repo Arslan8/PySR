@@ -20,6 +20,7 @@ def generator(seed, family):
     b = rng.uniform(-1, 1, (2, 2))
     c = rng.uniform(-0.3, 0.3, 2)
     omega, phase = rng.uniform(1.5, 9.5), rng.uniform(-2.0, 2.0)
+    other = rng.uniform(2.1, 11.8)
     last = np.zeros(2)
 
     def reset():
@@ -37,28 +38,56 @@ def generator(seed, family):
             last[1] += 0.6 * np.cos(omega * v + phase)
         elif family == "two_channels":
             last[0] += np.sin(omega * u) + np.cos(omega * v + phase)
+        elif family == "distinct_frequencies":
+            last[1] += np.cos(other * u + phase) - 0.65 * np.sin(omega * v)
+        elif family == "periodic_product":
+            last[0] += np.sin(omega * u) * np.cos(other * v + phase)
         return last
 
     return step, reset, (c, b, a)
 
 
-def evaluate(out, audit_only, compare_products=False, compare_harmonics=False):
+def evaluate(
+    out,
+    audit_only,
+    compare_products=False,
+    compare_harmonics=False,
+    compare_pairs=False,
+):
     if not audit_only:
         out.mkdir(parents=True, exist_ok=False)
     rows = []
     families = ("coupled", "diagonal", "nonlinear")
-    if compare_products or compare_harmonics:
+    if compare_pairs:
+        families = (
+            "coupled",
+            "square",
+            "phase_shifted",
+            "two_channels",
+            "distinct_frequencies",
+            "periodic_product",
+        )
+    elif compare_products or compare_harmonics:
         families += ("square", "sinusoidal")
     if compare_harmonics:
         families += ("phase_shifted", "two_channels")
     for seed in range(3):
         for family in families:
             for extended in (False, True):
-                coupled = extended or compare_products or compare_harmonics
-                product_trials = (
-                    3 if compare_harmonics or (compare_products and extended) else 0
+                coupled = (
+                    extended or compare_products or compare_harmonics or compare_pairs
                 )
-                harmonic_trials = 2 if compare_harmonics and extended else 0
+                product_trials = (
+                    3
+                    if compare_pairs
+                    or compare_harmonics
+                    or (compare_products and extended)
+                    else 0
+                )
+                harmonic_trials = (
+                    2 if compare_pairs or (compare_harmonics and extended) else 0
+                )
+                pair_trials = int(compare_pairs and extended)
                 run = out / f"{family}-{seed}-{extended}"
                 step, reset, (c, b, a) = generator(seed, family)
                 if not audit_only:
@@ -76,13 +105,14 @@ def evaluate(out, audit_only, compare_products=False, compare_harmonics=False):
                             coupled=coupled,
                             max_product_trials=product_trials,
                             max_harmonic_trials=harmonic_trials,
+                            max_harmonic_pair_trials=pair_trials,
                         ),
                     )
                     (run / "elapsed.json").write_text(
                         json.dumps(time.monotonic() - start)
                     )
                 frozen = VectorAffineHistoryRegressor.load(run)
-                rng = np.random.default_rng(8000 + seed)
+                rng = np.random.default_rng((31800 if compare_pairs else 8000) + seed)
                 errors = []
                 for _ in range(12):
                     x = rng.uniform(-1, 1, (96, 2))
@@ -98,7 +128,7 @@ def evaluate(out, audit_only, compare_products=False, compare_harmonics=False):
                 if (
                     family in ("coupled", "diagonal")
                     and frozen.product_ is None
-                    and frozen.harmonic_ is None
+                    and not frozen.harmonics_
                     and winner["feedback_lags"] == 1
                     and winner["input_lags"] == 0
                 ):
@@ -110,8 +140,13 @@ def evaluate(out, audit_only, compare_products=False, compare_harmonics=False):
                         )
                     )
                 audit = {}
-                if compare_harmonics:
+                if compare_pairs or compare_harmonics:
                     audit = {
+                        **(
+                            {"max_harmonic_pair_trials": pair_trials}
+                            if compare_pairs
+                            else {}
+                        ),
                         "max_harmonic_trials": harmonic_trials,
                         "max_product_trials": product_trials,
                         "challenge": challenge_callable(
@@ -119,7 +154,7 @@ def evaluate(out, audit_only, compare_products=False, compare_harmonics=False):
                             reset=reset,
                             predict=frozen.predict,
                             bounds=[(-1, 1)] * 2,
-                            seed=213400 + seed,
+                            seed=(73100 if compare_pairs else 213400) + seed,
                             episodes=12,
                             length=64,
                             atol=1e-10,
@@ -163,5 +198,12 @@ if __name__ == "__main__":
     group = p.add_mutually_exclusive_group()
     group.add_argument("--compare-products", action="store_true")
     group.add_argument("--compare-harmonics", action="store_true")
+    group.add_argument("--compare-pairs", action="store_true")
     args = p.parse_args()
-    evaluate(args.out, args.audit_only, args.compare_products, args.compare_harmonics)
+    evaluate(
+        args.out,
+        args.audit_only,
+        args.compare_products,
+        args.compare_harmonics,
+        args.compare_pairs,
+    )
