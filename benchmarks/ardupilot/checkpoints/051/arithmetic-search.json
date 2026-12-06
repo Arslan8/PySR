@@ -1,0 +1,38 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "member_sha256": "204dd3e6eb511faefc313a49dc2edabac875fbad54630e008700236f1280a217",
+  "inputs": [
+    "noise",
+    "takeoff",
+    "touchdown"
+  ],
+  "held_out": 1024,
+  "results": [
+    {
+      "discovery": false,
+      "equation": "y = (x0 - -2.4692609587425967) * (x0 * x1 + (x1 + (x0 - 4.474163423330733) + x0 + x2 * x0)) - -3.195794452686321",
+      "expanded": "(((x0 - -2.4692609587425967) * ((x0 * x1) + (((x1 + (x0 - 4.474163423330733)) + x0) + (x2 * x0)))) - -3.195794452686321)",
+      "selected_calls": 0,
+      "unsupplied_candidates_using_calls": 0,
+      "max_abs_error": 95.27952788433092,
+      "rmse": 33.59236445487553,
+      "passed_at_1e-9": 0,
+      "seconds": 24.27360329707153,
+      "iterations": 36,
+      "evaluations": 59222.0
+    },
+    {
+      "discovery": true,
+      "equation": "f1(a0, a1) = a0 + a0 + a0 * a1\ny = f1(x0 * x0, f1(x1 + -0.23258566066430875, 0.47565804916153576) + f1(x2, f1(x1, -4.000317765364881))) - 1.4726531568529255 + x0",
+      "expanded": "(((((x0 * x0) + (x0 * x0)) + ((x0 * x0) * ((((x1 + -0.23258566066430875) + (x1 + -0.23258566066430875)) + ((x1 + -0.23258566066430875) * 0.47565804916153576)) + ((x2 + x2) + (x2 * ((x1 + x1) + (x1 * -4.000317765364881))))))) - 1.4726531568529255) + x0)",
+      "selected_calls": 4,
+      "unsupplied_candidates_using_calls": 143,
+      "max_abs_error": 50.2461693073426,
+      "rmse": 15.803013327871083,
+      "passed_at_1e-9": 0,
+      "seconds": 12.70052872179076,
+      "iterations": 36,
+      "evaluations": 68558.0
+    }
+  ]
+}

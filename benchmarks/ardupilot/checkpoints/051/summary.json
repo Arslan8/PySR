@@ -1,0 +1,469 @@
+{
+  "by_area": {
+    "AntennaTracker": {
+      "unassessed": 110
+    },
+    "ArduCopter": {
+      "unassessed": 946
+    },
+    "ArduPlane": {
+      "unassessed": 811
+    },
+    "ArduSub": {
+      "unassessed": 348
+    },
+    "Blimp": {
+      "unassessed": 236
+    },
+    "Rover": {
+      "unassessed": 429
+    },
+    "Tools": {
+      "unassessed": 392
+    },
+    "benchmarks": {
+      "unassessed": 2
+    },
+    "libraries/AC_AttitudeControl": {
+      "unassessed": 324
+    },
+    "libraries/AC_AutoTune": {
+      "unassessed": 118
+    },
+    "libraries/AC_Autorotation": {
+      "unassessed": 22
+    },
+    "libraries/AC_Avoidance": {
+      "unassessed": 119
+    },
+    "libraries/AC_CustomControl": {
+      "unassessed": 19
+    },
+    "libraries/AC_Fence": {
+      "unassessed": 127
+    },
+    "libraries/AC_InputManager": {
+      "unassessed": 7
+    },
+    "libraries/AC_PID": {
+      "unassessed": 182
+    },
+    "libraries/AC_PrecLand": {
+      "unassessed": 82
+    },
+    "libraries/AC_Sprayer": {
+      "unassessed": 10
+    },
+    "libraries/AC_WPNav": {
+      "unassessed": 110
+    },
+    "libraries/APM_Control": {
+      "unassessed": 135
+    },
+    "libraries/AP_ADC": {
+      "unassessed": 8
+    },
+    "libraries/AP_ADSB": {
+      "unassessed": 149
+    },
+    "libraries/AP_AHRS": {
+      "unassessed": 382
+    },
+    "libraries/AP_AIS": {
+      "unassessed": 27
+    },
+    "libraries/AP_AccelCal": {
+      "unassessed": 45
+    },
+    "libraries/AP_AdvancedFailsafe": {
+      "unassessed": 12
+    },
+    "libraries/AP_Airspeed": {
+      "unassessed": 174
+    },
+    "libraries/AP_Arming": {
+      "unassessed": 67
+    },
+    "libraries/AP_Avoidance": {
+      "unassessed": 28
+    },
+    "libraries/AP_BLHeli": {
+      "unassessed": 43
+    },
+    "libraries/AP_Baro": {
+      "unassessed": 253
+    },
+    "libraries/AP_BattMonitor": {
+      "unassessed": 258
+    },
+    "libraries/AP_Beacon": {
+      "unassessed": 56
+    },
+    "libraries/AP_BoardConfig": {
+      "unassessed": 45
+    },
+    "libraries/AP_Button": {
+      "unassessed": 13
+    },
+    "libraries/AP_CANManager": {
+      "unassessed": 67
+    },
+    "libraries/AP_CSVReader": {
+      "unassessed": 8
+    },
+    "libraries/AP_Camera": {
+      "unassessed": 175
+    },
+    "libraries/AP_CheckFirmware": {
+      "unassessed": 162
+    },
+    "libraries/AP_Common": {
+      "unassessed": 202
+    },
+    "libraries/AP_Compass": {
+      "unassessed": 436
+    },
+    "libraries/AP_CustomRotations": {
+      "unassessed": 14
+    },
+    "libraries/AP_DAL": {
+      "unassessed": 214
+    },
+    "libraries/AP_DDS": {
+      "unassessed": 50
+    },
+    "libraries/AP_Declination": {
+      "unassessed": 7
+    },
+    "libraries/AP_Devo_Telem": {
+      "unassessed": 5
+    },
+    "libraries/AP_DroneCAN": {
+      "unassessed": 126
+    },
+    "libraries/AP_EFI": {
+      "unassessed": 62
+    },
+    "libraries/AP_ESC_Telem": {
+      "unassessed": 39
+    },
+    "libraries/AP_ExternalAHRS": {
+      "unassessed": 121
+    },
+    "libraries/AP_ExternalControl": {
+      "unassessed": 6
+    },
+    "libraries/AP_FETtecOneWire": {
+      "unassessed": 37
+    },
+    "libraries/AP_Filesystem": {
+      "unassessed": 193
+    },
+    "libraries/AP_FlashIface": {
+      "unassessed": 41
+    },
+    "libraries/AP_FlashStorage": {
+      "unassessed": 26
+    },
+    "libraries/AP_Follow": {
+      "unassessed": 24
+    },
+    "libraries/AP_Frsky_Telem": {
+      "unassessed": 106
+    },
+    "libraries/AP_GPS": {
+      "unassessed": 433
+    },
+    "libraries/AP_Generator": {
+      "unassessed": 84
+    },
+    "libraries/AP_Gripper": {
+      "unassessed": 28
+    },
+    "libraries/AP_GyroFFT": {
+      "unassessed": 150
+    },
+    "libraries/AP_HAL": {
+      "unassessed": 616
+    },
+    "libraries/AP_HAL_ChibiOS": {
+      "unassessed": 800
+    },
+    "libraries/AP_HAL_ESP32": {
+      "unassessed": 284
+    },
+    "libraries/AP_HAL_Empty": {
+      "unassessed": 117
+    },
+    "libraries/AP_HAL_Linux": {
+      "unassessed": 708
+    },
+    "libraries/AP_HAL_SITL": {
+      "unassessed": 326
+    },
+    "libraries/AP_Hott_Telem": {
+      "unassessed": 10
+    },
+    "libraries/AP_ICEngine": {
+      "unassessed": 16
+    },
+    "libraries/AP_IOMCU": {
+      "unassessed": 133
+    },
+    "libraries/AP_IRLock": {
+      "unassessed": 16
+    },
+    "libraries/AP_InertialNav": {
+      "unassessed": 10
+    },
+    "libraries/AP_InertialSensor": {
+      "unassessed": 501
+    },
+    "libraries/AP_InternalError": {
+      "unassessed": 9
+    },
+    "libraries/AP_JSButton": {
+      "unassessed": 4
+    },
+    "libraries/AP_KDECAN": {
+      "unassessed": 11
+    },
+    "libraries/AP_L1_Control": {
+      "unassessed": 23
+    },
+    "libraries/AP_LTM_Telem": {
+      "unassessed": 8
+    },
+    "libraries/AP_Landing": {
+      "unassessed": 70
+    },
+    "libraries/AP_LandingGear": {
+      "unassessed": 17
+    },
+    "libraries/AP_LeakDetector": {
+      "unassessed": 10
+    },
+    "libraries/AP_Logger": {
+      "unassessed": 418
+    },
+    "libraries/AP_MSP": {
+      "unassessed": 98
+    },
+    "libraries/AP_Math": {
+      "agreement_on_recorded_domain": 42,
+      "unassessed": 547
+    },
+    "libraries/AP_Menu": {
+      "unassessed": 11
+    },
+    "libraries/AP_Mission": {
+      "unassessed": 153
+    },
+    "libraries/AP_Module": {
+      "unassessed": 14
+    },
+    "libraries/AP_Motors": {
+      "unassessed": 381
+    },
+    "libraries/AP_Mount": {
+      "unassessed": 384
+    },
+    "libraries/AP_NMEA_Output": {
+      "unassessed": 8
+    },
+    "libraries/AP_NavEKF": {
+      "unassessed": 74
+    },
+    "libraries/AP_NavEKF2": {
+      "agreement_on_recorded_domain": 14,
+      "unassessed": 208
+    },
+    "libraries/AP_NavEKF3": {
+      "agreement_on_recorded_domain": 1,
+      "compared_only": 1,
+      "unassessed": 281
+    },
+    "libraries/AP_Networking": {
+      "unassessed": 108
+    },
+    "libraries/AP_Notify": {
+      "unassessed": 249
+    },
+    "libraries/AP_OLC": {
+      "unassessed": 7
+    },
+    "libraries/AP_ONVIF": {
+      "unassessed": 23
+    },
+    "libraries/AP_OSD": {
+      "unassessed": 180
+    },
+    "libraries/AP_OpenDroneID": {
+      "unassessed": 37
+    },
+    "libraries/AP_OpticalFlow": {
+      "unassessed": 92
+    },
+    "libraries/AP_Parachute": {
+      "unassessed": 18
+    },
+    "libraries/AP_Param": {
+      "unassessed": 138
+    },
+    "libraries/AP_PiccoloCAN": {
+      "unassessed": 616
+    },
+    "libraries/AP_Proximity": {
+      "unassessed": 213
+    },
+    "libraries/AP_RAMTRON": {
+      "unassessed": 5
+    },
+    "libraries/AP_RCMapper": {
+      "unassessed": 9
+    },
+    "libraries/AP_RCProtocol": {
+      "unassessed": 233
+    },
+    "libraries/AP_RCTelemetry": {
+      "unassessed": 158
+    },
+    "libraries/AP_ROMFS": {
+      "unassessed": 23
+    },
+    "libraries/AP_RPM": {
+      "unassessed": 32
+    },
+    "libraries/AP_RSSI": {
+      "unassessed": 14
+    },
+    "libraries/AP_RTC": {
+      "unassessed": 22
+    },
+    "libraries/AP_Radio": {
+      "unassessed": 238
+    },
+    "libraries/AP_Rally": {
+      "unassessed": 16
+    },
+    "libraries/AP_RangeFinder": {
+      "unassessed": 354
+    },
+    "libraries/AP_Relay": {
+      "unassessed": 27
+    },
+    "libraries/AP_RobotisServo": {
+      "unassessed": 10
+    },
+    "libraries/AP_SBusOut": {
+      "unassessed": 4
+    },
+    "libraries/AP_Scheduler": {
+      "unassessed": 53
+    },
+    "libraries/AP_Scripting": {
+      "unassessed": 1151
+    },
+    "libraries/AP_SerialLED": {
+      "unassessed": 6
+    },
+    "libraries/AP_SerialManager": {
+      "unassessed": 22
+    },
+    "libraries/AP_ServoRelayEvents": {
+      "unassessed": 8
+    },
+    "libraries/AP_SmartRTL": {
+      "unassessed": 38
+    },
+    "libraries/AP_Soaring": {
+      "unassessed": 44
+    },
+    "libraries/AP_Stats": {
+      "unassessed": 12
+    },
+    "libraries/AP_TECS": {
+      "unassessed": 33
+    },
+    "libraries/AP_TempCalibration": {
+      "unassessed": 8
+    },
+    "libraries/AP_TemperatureSensor": {
+      "unassessed": 43
+    },
+    "libraries/AP_Terrain": {
+      "unassessed": 48
+    },
+    "libraries/AP_Torqeedo": {
+      "unassessed": 31
+    },
+    "libraries/AP_Tuning": {
+      "unassessed": 9
+    },
+    "libraries/AP_Vehicle": {
+      "unassessed": 61
+    },
+    "libraries/AP_VideoTX": {
+      "unassessed": 107
+    },
+    "libraries/AP_VisualOdom": {
+      "unassessed": 55
+    },
+    "libraries/AP_Volz_Protocol": {
+      "unassessed": 5
+    },
+    "libraries/AP_WheelEncoder": {
+      "unassessed": 36
+    },
+    "libraries/AP_Winch": {
+      "unassessed": 34
+    },
+    "libraries/AP_WindVane": {
+      "unassessed": 47
+    },
+    "libraries/AR_Motors": {
+      "unassessed": 52
+    },
+    "libraries/AR_WPNav": {
+      "unassessed": 61
+    },
+    "libraries/Filter": {
+      "agreement_on_recorded_domain": 3,
+      "unassessed": 128
+    },
+    "libraries/GCS_MAVLink": {
+      "unassessed": 434
+    },
+    "libraries/PID": {
+      "unassessed": 17
+    },
+    "libraries/RC_Channel": {
+      "unassessed": 126
+    },
+    "libraries/SITL": {
+      "unassessed": 1135
+    },
+    "libraries/SRV_Channel": {
+      "unassessed": 101
+    },
+    "libraries/StorageManager": {
+      "unassessed": 23
+    }
+  },
+  "commit": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "definition_count": 21986,
+  "evidence_record_counts": {
+    "exhaustive": 68,
+    "mismatch": 8,
+    "sampled": 42,
+    "source_comparison": 19,
+    "source_only": 1,
+    "unrecovered": 3
+  },
+  "files_with_parse_errors": 718,
+  "status_counts": {
+    "agreement_on_recorded_domain": 60,
+    "compared_only": 1,
+    "unassessed": 21925
+  }
+}

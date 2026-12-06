@@ -1,0 +1,91 @@
+// Stand-ins for unavailable sensors. The tested configuration has no rangefinder,
+// external navigation or beacon, and GPS-origin correction is disabled.
+#include <AP_Math/AP_Math.h>
+#include <AP_NavEKF/EKF_Buffer.h>
+#include <cstdlib>
+
+@SOURCE_IDS@
+@CLAMP@
+
+struct Sensor {
+    uint32_t stamp{};
+    float altitude{};
+    uint32_t get_last_update() const { return stamp; }
+    float get_altitude() const { return altitude; }
+};
+struct Range {
+    Vector3f get_pos_offset() const { std::abort(); }
+    const Range *get_backend(int) const { std::abort(); }
+    float max_distance_cm_orient(int) const { std::abort(); }
+};
+struct Inputs {
+    Sensor sensor;
+    bool takeoff{}, touchdown{};
+    const Sensor &baro() const { return sensor; }
+    const Range *rangefinder() const { return nullptr; }
+    bool get_takeoff_expected() const { return takeoff; }
+    bool get_touchdown_expected() const { return touchdown; }
+};
+struct NavEKF2_core {
+    struct Packet : EKF_obs_element_t { ftype hgt; };
+    struct RangePacket : EKF_obs_element_t { ftype rng; uint8_t sensor_idx; };
+    struct Parameters {
+        int16_t _hgtDelay_ms{20};
+        int8_t _altSource{}, _useRngSwHgt{}, _originHgtMode{};
+        float _baroAltNoise{}, _gpsHorizPosNoise{}, _rngNoise{}, _terrGradMax{}, _useRngSwSpd{};
+        @CONSTANTS@
+    } params{}, *frontend=&params;
+    Inputs dal{};
+    EKF_obs_buffer_t<Packet> storedBaro;
+    EKF_obs_buffer_t<RangePacket> storedRange;
+    Packet imuDataDelayed{}, baroDataNew{}, baroDataDelayed{}, gpsDataDelayed{}, rngBcnDataDelayed{};
+    RangePacket rangeDataDelayed{};
+    struct { Vector3F pos; ftype posErr; } extNavDataDelayed{};
+    struct { Vector3F position, velocity; } stateStruct{};
+    struct { struct { bool horiz_vel; } flags; } filterStatus{};
+    Matrix3F prevTnb{};
+    Vector3F accelPosOffset{};
+    bool useGpsVertVel{}, useExtNavVel{}, velTimeout{}, hgtTimeout{}, sideslip{}, motorsArmed{};
+    bool rangeDataToFuse{}, baroDataToFuse{}, gpsDataToFuse{}, extNavDataToFuse{}, fuseHgtData{};
+    bool extNavUsedForPos{}, terrainHgtStable{}, validOrigin{}, gpsAccuracyGood{}, rngBcnGoodToAlign{};
+    ftype meaHgtAtTakeOff{}, baroHgtOffset{}, gpsHgtAccuracy{}, hgtMea{}, posDownObsNoise{};
+    ftype terrainState{}, rngOnGnd{}, velPosObs[6]{};
+    uint32_t lastBaroReceived_ms{}, imuSampleTime_ms{}, rngValidMeaTime_ms{}, extNavMeasTime_ms{};
+    uint32_t lastTimeGpsReceived_ms{}, lastHgtPassTime_ms{};
+    uint16_t hgtRetryTime_ms{};
+    uint8_t activeHgtSource{}, localFilterTimeStep_ms{10};
+    bool assume_zero_sideslip() const { return sideslip; }
+    void readRangeFinder() {}
+    void correctEkfOriginHeight() { std::abort(); }
+    void readBaroData();
+    void calcFiltBaroOffset();
+    void selectHeightForFusion();
+};
+@MEMBERS@
+
+extern "C" bool selection(const double *r, unsigned n, uint32_t start, uint8_t initial,
+                          double *out) {
+    static NavEKF2_core c;
+    if (!c.storedBaro.init(4) || !c.storedRange.init(4)) return false;
+    c.activeHgtSource=initial;
+    c.lastBaroReceived_ms=start;
+    c.meaHgtAtTakeOff=c.baroHgtOffset=c.velPosObs[5]=c.hgtMea=c.posDownObsNoise=0;
+    c.baroDataNew={}; c.baroDataDelayed={};
+    for (unsigned i=0;i<n;++i,r+=21,out+=13) {
+        c.imuSampleTime_ms=uint32_t(r[0]); c.imuDataDelayed.time_ms=uint32_t(r[1]);
+        c.dal.sensor={uint32_t(r[2]),float(r[3])};
+        c.params._altSource=int8_t(r[4]); c.lastTimeGpsReceived_ms=uint32_t(r[5]);
+        c.validOrigin=r[6]; c.gpsAccuracyGood=r[7]; c.gpsDataToFuse=r[8];
+        c.gpsDataDelayed.hgt=r[9]; c.gpsHgtAccuracy=r[10]; c.params._gpsHorizPosNoise=r[11];
+        c.params._baroAltNoise=r[12]; c.stateStruct.position.z=r[13];
+        c.dal.takeoff=r[14]; c.dal.touchdown=r[15]; c.motorsArmed=r[16]; c.sideslip=r[17];
+        c.useGpsVertVel=r[18]; c.velTimeout=r[19]; c.lastHgtPassTime_ms=uint32_t(r[20]);
+        c.selectHeightForFusion();
+        out[0]=c.activeHgtSource; out[1]=c.baroDataToFuse; out[2]=c.baroDataDelayed.time_ms;
+        out[3]=c.baroDataDelayed.hgt; out[4]=c.baroHgtOffset; out[5]=c.meaHgtAtTakeOff;
+        out[6]=c.fuseHgtData; out[7]=c.hgtMea; out[8]=c.velPosObs[5];
+        out[9]=c.posDownObsNoise; out[10]=c.hgtRetryTime_ms; out[11]=c.hgtTimeout;
+        out[12]=c.lastBaroReceived_ms;
+    }
+    return true;
+}

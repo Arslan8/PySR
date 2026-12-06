@@ -144,3 +144,10 @@ requests over 8,192 coupled frames with zero packet mismatches. Sampled
 coverage reached 13/222. The remaining height-selection boundary is source
 arbitration and the associated state and noise updates in
 `selectHeightForFusion()`. [Measured results and replay](checkpoints/050/README.md)
+
+**Checkpoint 051 outcome.** The complete height selector ran on barometer
+and GPS inputs. The candidate matched 670 source switches on the isolated
+challenge, then supplied observations and variances to the coupled filter.
+Sampled definition coverage reached 14/222. The next upstream gap is GPS
+packet ingestion and delayed recall; the current test supplies GPS packet
+availability and accuracy. [Methods, controls and outputs](checkpoints/051/README.md)

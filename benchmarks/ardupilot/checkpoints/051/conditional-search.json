@@ -1,0 +1,38 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "member_sha256": "204dd3e6eb511faefc313a49dc2edabac875fbad54630e008700236f1280a217",
+  "inputs": [
+    "noise",
+    "takeoff",
+    "touchdown"
+  ],
+  "held_out": 1024,
+  "results": [
+    {
+      "discovery": false,
+      "equation": "y = x0 * (where_positive(x2 + x1, x0 + (x0 + x0), x2) + x0)",
+      "expanded": "(x0 * (where_positive((x2 + x1), (x0 + (x0 + x0)), x2) + x0))",
+      "selected_calls": 0,
+      "unsupplied_candidates_using_calls": 0,
+      "max_abs_error": 0.0,
+      "rmse": 0.0,
+      "passed_at_1e-9": 1024,
+      "seconds": 28.362026643007994,
+      "iterations": 36,
+      "evaluations": 51287.0
+    },
+    {
+      "discovery": true,
+      "equation": "y = x0 * (where_positive(x2 + x1, x0 + (x0 + x0), x2) + x0)",
+      "expanded": "(x0 * (where_positive((x2 + x1), (x0 + (x0 + x0)), x2) + x0))",
+      "selected_calls": 0,
+      "unsupplied_candidates_using_calls": 203,
+      "max_abs_error": 0.0,
+      "rmse": 0.0,
+      "passed_at_1e-9": 1024,
+      "seconds": 8.73431133502163,
+      "iterations": 36,
+      "evaluations": 49600.0
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "body_hash": "204dd3e6eb511faefc313a49dc2edabac875fbad54630e008700236f1280a217",
+  "seed": 5101,
+  "frames": 8192,
+  "failed_frames": 0,
+  "first_failure": null,
+  "max_errors": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.1368683772161603e-13,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "source_changes": 670,
+  "baro_gps_by_skip_fuse": [
+    [
+      5638,
+      1884
+    ],
+    [
+      363,
+      307
+    ]
+  ],
+  "memoryless_wrong_source": 316
+}

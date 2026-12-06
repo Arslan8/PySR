@@ -69,10 +69,9 @@ def fit(run):
     return {"minimum_interval_ms": minimum, "exclusive_age_limit_ms": limit}
 
 
-def predict(rows, capacity, start, model, *, newest=False):
+def packets(rows, capacity, start, model, *, newest=False):
     pending = deque(maxlen=capacity)
     time, height = 0, 0.0
-    result = []
     for stamp, altitude, horizon, delay, period, takeoff, slip, floor, request in rows:
         stamp, horizon = int(stamp), int(horizon)
         admit = (stamp - start) % MOD >= model["minimum_interval_ms"]
@@ -95,10 +94,11 @@ def predict(rows, capacity, start, model, *, newest=False):
                 packet = pending.popleft()
                 if age < model["exclusive_age_limit_ms"]:
                     selected = packet
-        result.append(
-            (admit, time, height, selected is not None, *(selected or (0, 0)))
-        )
-    return np.array(result)
+        yield admit, time, height, selected is not None, *(selected or (0, 0))
+
+
+def predict(rows, capacity, start, model, *, newest=False):
+    return np.asarray(list(packets(rows, capacity, start, model, newest=newest)))
 
 
 def evaluate(run, model):

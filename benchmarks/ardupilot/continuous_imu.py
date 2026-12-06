@@ -6,6 +6,7 @@ from pathlib import Path
 
 import baro_arrivals
 import covariance_prediction as cov
+import height_selection
 import imu_schedule
 import mixed_fusion
 import numpy as np
@@ -13,6 +14,8 @@ import output_observer
 import strapdown
 from height_gate_attitude import CHECKS
 from run import SOURCE_REV
+
+from pysr.recursive.expressions import Node
 
 ATOL = 1e-9
 
@@ -22,7 +25,16 @@ def frozen(checkpoint, file="model.json"):
 
 
 def trajectory(
-    initial, inputs, schedule, prop, covariance, fuse, observer, *, newest=False
+    initial,
+    inputs,
+    schedule,
+    prop,
+    covariance,
+    fuse,
+    observer,
+    *,
+    newest=False,
+    selector=None,
 ):
     x, s, p, b, t = (v.copy() for v in initial)
     rows, earth_rate, measurements, noise, fuse_mode = inputs
@@ -55,13 +67,10 @@ def trajectory(
             err = s[22:28] - trace[37:43]
             covariance_input = np.r_[x[24:], packet[:7], x[9:16], x[5], avg]
             p, height = covariance(covariance_input, p, height)
-            x, p, d = fuse(
-                x,
-                p,
-                measurements[i],
-                np.r_[noise[i], s[20], avg],
-                int(fuse_mode[i]),
-            )
+            z, variance, mode = measurements[i], noise[i].copy(), int(fuse_mode[i])
+            if selector is not None:
+                z, variance[2], mode = selector(i, packet[8], x[8])
+            x, p, d = fuse(x, p, z, np.r_[variance, s[20], avg], mode)
         now = int(raw[8])
         delay = (now - int(packet[8])) % 2**32
         current = np.r_[
@@ -113,7 +122,9 @@ def baro_inputs(timeline, reader, events, start_stamp, inputs):
     return (rows, earth_rate, z, noise, modes), packets
 
 
-def evaluate(source, inventory, out, *, barometer=False):
+def evaluate(
+    source, inventory, out, *, barometer=False, selection=False, learned_noise=False
+):
     imu, h1 = imu_schedule.oracle(source, inventory, out / "imu", feedback=True)
     prop, h2 = strapdown.oracle(source, inventory, out / "strapdown", dynamic_dt=True)
     covariance, h3 = cov.oracle(source, inventory, out / "covariance", dynamic_dt=True)
@@ -141,10 +152,21 @@ def evaluate(source, inventory, out, *, barometer=False):
         native_baro, baro_hash = baro_arrivals.oracle(source, inventory, out / "baro")
         baro_model = frozen("050")
         packet_errors = requested = 0
+    if selection:
+        select_run, select_hash = height_selection.oracle(
+            source, inventory, out / "selection"
+        )
+        select_model, baro_model = frozen("051"), frozen("050")
+        variance_tree = (
+            Node.unpack(frozen("051", "variance-tree.json")) if learned_noise else None
+        )
+        selection_failures = 0
+        source_requests = np.zeros((2, 2), int)
     example = None
     control_frames = control_failures = 0
     control_max = 0.0
-    rng = np.random.default_rng(5002 if barometer else 4900)
+    seed = 5103 if learned_noise else 5102 if selection else 5002 if barometer else 4900
+    rng = np.random.default_rng(seed)
     worst = np.zeros(6)
     first = None
     failed = updates = forced = 0
@@ -202,16 +224,60 @@ def evaluate(source, inventory, out, *, barometer=False):
                     lambda *args: baro_arrivals.predict(*args, baro_model, newest=True),
                     *context,
                 )
+        native_select = fit_select = wrong_select = None
+        if selection:
+            arrivals = height_selection.coupled_inputs(rng, rows[:, 10])
+            native_select = height_selection.CoupledSelector(arrivals, select_run)
+            fit_select = height_selection.CoupledSelector(
+                arrivals,
+                lambda *args: height_selection.predict(
+                    *args, select_model, baro_model, variance_tree=variance_tree
+                ),
+            )
+            wrong_select = height_selection.CoupledSelector(
+                arrivals,
+                lambda *args: height_selection.predict(
+                    *args,
+                    select_model,
+                    baro_model,
+                    forget=True,
+                    variance_tree=variance_tree,
+                ),
+            )
         native = trajectory(
-            initial, native_inputs, imu, prop, covariance, fuse, observer
+            initial,
+            native_inputs,
+            imu,
+            prop,
+            covariance,
+            fuse,
+            observer,
+            selector=native_select,
         )
-        fitted = trajectory(initial, fitted_inputs, *fit_stages)
+        fitted = trajectory(initial, fitted_inputs, *fit_stages, selector=fit_select)
+        if selection:
+            left, right = (
+                np.asarray(native_select.outputs),
+                np.asarray(fit_select.outputs),
+            )
+            selection_failures += int(np.any(np.abs(left - right) > ATOL, axis=1).sum())
+            np.add.at(
+                source_requests,
+                ((left[:, 0] == 2).astype(int), left[:, 6].astype(int)),
+                1,
+            )
         if barometer:
             for pre, actual in ((ref_times, native[0]), (fit_times, fitted[0])):
                 if not np.array_equal(pre[:, [0, 23]], actual[:, [0, 23]]):
                     raise RuntimeError("feedback changed barometer request timing")
         if episode < 4:
-            wrong = trajectory(initial, wrong_inputs, *fit_stages, newest=not barometer)
+            wrong = trajectory(
+                initial,
+                wrong_inputs,
+                *fit_stages,
+                newest=not (selection or barometer),
+                selector=wrong_select,
+            )
             errors = np.max(np.abs(native[2][:, :10] - wrong[2][:, :10]), axis=1)
             control_frames += len(errors)
             control_failures += int(np.sum(errors > ATOL))
@@ -251,7 +317,16 @@ def evaluate(source, inventory, out, *, barometer=False):
     return {
         "revision": SOURCE_REV,
         "native_hashes": [h1, h2, h3, h4, h5],
-        "seed": 5002 if barometer else 4900,
+        "seed": seed,
+        **(
+            {
+                "selection_member_sha256": select_hash,
+                "selection_failures": selection_failures,
+                "baro_gps_by_skip_fuse": source_requests.tolist(),
+            }
+            if selection
+            else {}
+        ),
         **(
             {
                 "barometer_member_sha256": baro_hash,
@@ -265,7 +340,7 @@ def evaluate(source, inventory, out, *, barometer=False):
         "frames": 8192,
         "filter_updates": updates,
         "example": example,
-        "newest_packet_control": {
+        ("memoryless_source_control" if selection else "newest_packet_control"): {
             "frames": control_frames,
             "current_output_failures": control_failures,
             "max_abs_current_output": control_max,
@@ -284,9 +359,19 @@ if __name__ == "__main__":
     for key in ["source", "inventory", "out"]:
         p.add_argument(key, type=Path)
     p.add_argument("--replay", action="store_true")
-    p.add_argument("--barometer", action="store_true")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--barometer", action="store_true")
+    mode.add_argument("--height-selection", action="store_true")
+    mode.add_argument("--learned-height-noise", action="store_true")
     args = p.parse_args()
-    result = evaluate(args.source, args.inventory, args.out, barometer=args.barometer)
+    result = evaluate(
+        args.source,
+        args.inventory,
+        args.out,
+        barometer=args.barometer,
+        selection=args.height_selection or args.learned_height_noise,
+        learned_noise=args.learned_height_noise,
+    )
     path = args.out / "results.json"
     if args.replay:
         if result != json.loads(path.read_text()):
@@ -294,5 +379,9 @@ if __name__ == "__main__":
     else:
         path.write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
-    if result["failed_frames"] or result.get("packet_mismatches"):
+    if (
+        result["failed_frames"]
+        or result.get("packet_mismatches")
+        or result.get("selection_failures")
+    ):
         raise SystemExit(1)
