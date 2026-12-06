@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pysr.recursive import VectorAffineHistoryRegressor
+from pysr.recursive import VectorAffineHistoryRegressor, challenge_callable
 from pysr.recursive.callable import recover_callable
 
 
@@ -19,6 +19,7 @@ def generator(seed, family):
         a = np.diag(np.diag(a))
     b = rng.uniform(-1, 1, (2, 2))
     c = rng.uniform(-0.3, 0.3, 2)
+    omega, phase = rng.uniform(1.5, 9.5), rng.uniform(-2.0, 2.0)
     last = np.zeros(2)
 
     def reset():
@@ -32,23 +33,32 @@ def generator(seed, family):
             last[1] -= 0.7 * v * v
         elif family == "sinusoidal":
             last[0] += np.sin(3 * u)
+        elif family == "phase_shifted":
+            last[1] += 0.6 * np.cos(omega * v + phase)
+        elif family == "two_channels":
+            last[0] += np.sin(omega * u) + np.cos(omega * v + phase)
         return last
 
     return step, reset, (c, b, a)
 
 
-def evaluate(out, audit_only, compare_products=False):
+def evaluate(out, audit_only, compare_products=False, compare_harmonics=False):
     if not audit_only:
         out.mkdir(parents=True, exist_ok=False)
     rows = []
     families = ("coupled", "diagonal", "nonlinear")
-    if compare_products:
+    if compare_products or compare_harmonics:
         families += ("square", "sinusoidal")
+    if compare_harmonics:
+        families += ("phase_shifted", "two_channels")
     for seed in range(3):
         for family in families:
             for extended in (False, True):
-                coupled = extended or compare_products
-                product_trials = 3 if compare_products and extended else 0
+                coupled = extended or compare_products or compare_harmonics
+                product_trials = (
+                    3 if compare_harmonics or (compare_products and extended) else 0
+                )
+                harmonic_trials = 2 if compare_harmonics and extended else 0
                 run = out / f"{family}-{seed}-{extended}"
                 step, reset, (c, b, a) = generator(seed, family)
                 if not audit_only:
@@ -63,7 +73,9 @@ def evaluate(out, audit_only, compare_products=False):
                         selection=8,
                         episode_length=16,
                         estimator=VectorAffineHistoryRegressor(
-                            coupled=coupled, max_product_trials=product_trials
+                            coupled=coupled,
+                            max_product_trials=product_trials,
+                            max_harmonic_trials=harmonic_trials,
                         ),
                     )
                     (run / "elapsed.json").write_text(
@@ -86,6 +98,7 @@ def evaluate(out, audit_only, compare_products=False):
                 if (
                     family in ("coupled", "diagonal")
                     and frozen.product_ is None
+                    and frozen.harmonic_ is None
                     and winner["feedback_lags"] == 1
                     and winner["input_lags"] == 0
                 ):
@@ -96,8 +109,25 @@ def evaluate(out, audit_only, compare_products=False):
                             np.max(np.abs(frozen.feedback_weights_[0].T - a)),
                         )
                     )
+                audit = {}
+                if compare_harmonics:
+                    audit = {
+                        "max_harmonic_trials": harmonic_trials,
+                        "max_product_trials": product_trials,
+                        "challenge": challenge_callable(
+                            step,
+                            reset=reset,
+                            predict=frozen.predict,
+                            bounds=[(-1, 1)] * 2,
+                            seed=213400 + seed,
+                            episodes=12,
+                            length=64,
+                            atol=1e-10,
+                        ),
+                    }
                 rows.append(
                     {
+                        **audit,
                         "seed": seed,
                         "family": family,
                         "coupled_search": coupled,
@@ -130,6 +160,8 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("out", type=Path)
     p.add_argument("--audit-only", action="store_true")
-    p.add_argument("--compare-products", action="store_true")
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--compare-products", action="store_true")
+    group.add_argument("--compare-harmonics", action="store_true")
     args = p.parse_args()
-    evaluate(args.out, args.audit_only, args.compare_products)
+    evaluate(args.out, args.audit_only, args.compare_products, args.compare_harmonics)

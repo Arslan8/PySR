@@ -469,3 +469,41 @@ PYTHONPATH=. python benchmarks/synthetic/challenge_history.py vector-runs challe
 The challenge, vector history, recursive callable, recursive scalar and
 finite-stream test suites passed (56 tests). Repeating the challenge in a
 fresh process produced an identical JSON report.
+
+### Checkpoint 030 — periodic input effects in coupled vector updates
+
+The two arms use the same three input-product trials and allow dense
+feedback. The extended arm also fits one shared sine/cosine frequency on
+each of the two inputs in turn. It never sees the generator or its
+parameters. There are 42 fits (seven families, three seeds, two arms).
+Each paired fit received identical 320 training and 128 selection calls.
+Frozen models were evaluated on 1,152 uniform held-out steps per fit and
+a separate fresh challenge of 768 steps with absolute tolerance 1e-10.
+
+| Target | Worst uniform error, existing search | Worst uniform error, periodic option | Challenge passes with option |
+|---|---:|---:|---:|
+| Coupled affine | 6.66e-15 | 6.66e-15 | 3/3 |
+| Independent affine | 7.11e-15 | 7.11e-15 | 3/3 |
+| Cross-product | 4.44e-15 | 4.44e-15 | 3/3 |
+| Squared input | 3.28e-15 | 3.28e-15 | 3/3 |
+| Sinusoidal first input | 1.586 | 9.60e-15 | 3/3 |
+| Phase-shifted second input | 1.596 | 9.33e-15 | 3/3 |
+| Periodic effects on both inputs | 3.863 | 2.417 | 0/3 |
+
+On the first sinusoidal workload each extended fit selected channel zero
+and frequency 3. On the phase-shifted family each selected channel one;
+the fitted frequencies were 1.59216, 9.07927 and 5.77472 radians per
+input unit. All nine baseline fits on the three periodic families failed
+the challenge. The two-channel family exceeded the extended model's
+one-channel limit. Median collection-and-fit times on this machine were
+0.014 s (baseline) and 0.035 s (extended).
+
+Run and recheck the experiment from the repository root:
+
+```sh
+PYTHONPATH=. python benchmarks/synthetic/vector_history.py periodic-runs --compare-harmonics
+PYTHONPATH=. python benchmarks/synthetic/vector_history.py periodic-runs --compare-harmonics --audit-only
+```
+
+A fresh process reproduced the per-model records. The five scoped test
+suites passed (58 tests). [Equations, timings, errors and challenge witnesses](checkpoints/030/results.json)

@@ -1,0 +1,2022 @@
+[
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213400,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 0,
+    "family": "coupled",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "normalized_mse": 2.435458087344346e-30,
+      "score": 1e-06,
+      "coefficients": 10
+    },
+    "test_steps": 1152,
+    "max_error": 3.3306690738754696e-15,
+    "mse": 1.037797382724294e-30,
+    "matrix_and_offset_max_error": 1.582067810090848e-15,
+    "equation": "y[t] = c + B0 @ x[t] + A1 @ y[t-1]\nc = [0.18598346539155924, -0.035131903489476986]\nB0 = [[-0.5787668994642075, -0.42707175536462705], [0.822065791314869, -0.8666369014571338]]\nA1 = [[-0.06538264804746718, 0.5875894881915175], [-0.3984183889471287, 0.36446312969871797]]",
+    "fit_seconds": 0.01411235611885786
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213400,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 0,
+    "family": "coupled",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "normalized_mse": 2.435458087344346e-30,
+      "score": 1e-06,
+      "coefficients": 10
+    },
+    "test_steps": 1152,
+    "max_error": 3.3306690738754696e-15,
+    "mse": 1.037797382724294e-30,
+    "matrix_and_offset_max_error": 1.582067810090848e-15,
+    "equation": "y[t] = c + B0 @ x[t] + A1 @ y[t-1]\nc = [0.18598346539155924, -0.035131903489476986]\nB0 = [[-0.5787668994642075, -0.42707175536462705], [0.822065791314869, -0.8666369014571338]]\nA1 = [[-0.06538264804746718, 0.5875894881915175], [-0.3984183889471287, 0.36446312969871797]]",
+    "fit_seconds": 0.029750015819445252
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213400,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 0,
+    "family": "diagonal",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "diagonal",
+      "normalized_mse": 5.641308558212874e-31,
+      "score": 8e-07,
+      "coefficients": 8
+    },
+    "test_steps": 1152,
+    "max_error": 1.9984014443252818e-15,
+    "mse": 2.306306875060637e-31,
+    "matrix_and_offset_max_error": 7.771561172376096e-16,
+    "equation": "y[t] = c + B0 @ x[t] + A1 @ y[t-1]\nc = [0.18598346539155952, -0.035131903489476916]\nB0 = [[-0.578766899464208, -0.42707175536462805], [0.8220657913148686, -0.8666369014571346]]\nA1 = [[-0.06538264804746854, 0.0], [0.0, 0.3644631296987189]]",
+    "fit_seconds": 0.013157406821846962
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213400,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 0,
+    "family": "diagonal",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "diagonal",
+      "normalized_mse": 5.641308558212874e-31,
+      "score": 8e-07,
+      "coefficients": 8
+    },
+    "test_steps": 1152,
+    "max_error": 1.9984014443252818e-15,
+    "mse": 2.306306875060637e-31,
+    "matrix_and_offset_max_error": 7.771561172376096e-16,
+    "equation": "y[t] = c + B0 @ x[t] + A1 @ y[t-1]\nc = [0.18598346539155952, -0.035131903489476916]\nB0 = [[-0.578766899464208, -0.42707175536462805], [0.8220657913148686, -0.8666369014571346]]\nA1 = [[-0.06538264804746854, 0.0], [0.0, 0.3644631296987189]]",
+    "fit_seconds": 0.02914272784255445
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213400,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 0,
+    "family": "nonlinear",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "product": [
+        0,
+        1
+      ],
+      "normalized_mse": 2.9834918545426248e-30,
+      "score": 1.2999999999999998e-06,
+      "coefficients": 12
+    },
+    "test_steps": 1152,
+    "max_error": 4.440892098500626e-15,
+    "mse": 1.5319554954227727e-30,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], x[t][0] * x[t][1])\nc = [0.18598346539155935, -0.035131903489477034]\nB0 = [[-0.5787668994642061, -0.4270717553646298, 0.9999999999999991], [0.822065791314869, -0.8666369014571336, 1.8087847716721486e-17]]\nA1 = [[-0.06538264804746861, 0.5875894881915176], [-0.3984183889471271, 0.36446312969871836]]",
+    "fit_seconds": 0.014170588925480843
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213400,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 0,
+    "family": "nonlinear",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "product": [
+        0,
+        1
+      ],
+      "normalized_mse": 2.9834918545426248e-30,
+      "score": 1.2999999999999998e-06,
+      "coefficients": 12
+    },
+    "test_steps": 1152,
+    "max_error": 4.440892098500626e-15,
+    "mse": 1.5319554954227727e-30,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], x[t][0] * x[t][1])\nc = [0.18598346539155935, -0.035131903489477034]\nB0 = [[-0.5787668994642061, -0.4270717553646298, 0.9999999999999991], [0.822065791314869, -0.8666369014571336, 1.8087847716721486e-17]]\nA1 = [[-0.06538264804746861, 0.5875894881915176], [-0.3984183889471271, 0.36446312969871836]]",
+    "fit_seconds": 0.049281683983281255
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213400,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 0,
+    "family": "square",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "product": [
+        1,
+        1
+      ],
+      "normalized_mse": 7.0114153867847485e-31,
+      "score": 1.2999999999999998e-06,
+      "coefficients": 12
+    },
+    "test_steps": 1152,
+    "max_error": 1.887379141862766e-15,
+    "mse": 2.980136446055476e-31,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], x[t][1] * x[t][1])\nc = [0.1859834653915591, -0.03513190348947723]\nB0 = [[-0.5787668994642075, -0.42707175536462777, 1.79181601889156e-16], [0.8220657913148688, -0.8666369014571337, -0.7]]\nA1 = [[-0.06538264804746884, 0.5875894881915182], [-0.39841838894712794, 0.36446312969871847]]",
+    "fit_seconds": 0.014800507109612226
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213400,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 0,
+    "family": "square",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "product": [
+        1,
+        1
+      ],
+      "normalized_mse": 7.0114153867847485e-31,
+      "score": 1.2999999999999998e-06,
+      "coefficients": 12
+    },
+    "test_steps": 1152,
+    "max_error": 1.887379141862766e-15,
+    "mse": 2.980136446055476e-31,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], x[t][1] * x[t][1])\nc = [0.1859834653915591, -0.03513190348947723]\nB0 = [[-0.5787668994642075, -0.42707175536462777, 1.79181601889156e-16], [0.8220657913148688, -0.8666369014571337, -0.7]]\nA1 = [[-0.06538264804746884, 0.5875894881915182], [-0.39841838894712794, 0.36446312969871847]]",
+    "fit_seconds": 0.06453853216953576
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "counterexample",
+      "seed": 213400,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 12,
+      "witness": {
+        "episode": 0,
+        "mode": "uniform",
+        "inputs": [
+          [
+            0.005917020229667003,
+            -0.9522710955127236
+          ]
+        ],
+        "channel": 0,
+        "observed": 0.6069971067594752,
+        "predicted": 0.7374058965204645
+      }
+    },
+    "seed": 0,
+    "family": "sinusoidal",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 2,
+      "feedback": "full",
+      "product": [
+        0,
+        0
+      ],
+      "normalized_mse": 0.22911962082245502,
+      "score": 0.229121320822455,
+      "coefficients": 16
+    },
+    "test_steps": 1152,
+    "max_error": 1.1092088918093712,
+    "mse": 0.10512396469545027,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1] + A2 @ y[t-2]\nz[t] = concat(x[t], x[t][0] * x[t][0])\nc = [0.27504566350580006, -0.03513190348947675]\nB0 = [[0.44932786245377687, -0.4827481964692894, -0.16003328329294234], [0.8220657913148686, -0.8666369014571335, -5.237826348003851e-16]]\nA1 = [[-0.11227011459240645, 0.5986856687981252], [-0.39841838894712767, 0.36446312969871747]]\nA2 = [[-0.009942015010507971, 0.029458001799424163], [-8.718251753517374e-16, -1.857875218003755e-15]]",
+    "fit_seconds": 0.014261698815971613
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213400,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 0,
+    "family": "sinusoidal",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "harmonic": [
+        0,
+        3.0
+      ],
+      "normalized_mse": 3.619248005691854e-31,
+      "score": 1.8e-06,
+      "coefficients": 14
+    },
+    "test_steps": 1152,
+    "max_error": 1.4432899320127035e-15,
+    "mse": 1.8673613301889657e-31,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], sin(3.0 * x[t][0]), cos(3.0 * x[t][0]))\nc = [0.18598346539155947, -0.03513190348947681]\nB0 = [[-0.5787668994642068, -0.4270717553646281, 0.9999999999999993, -1.8296361009541488e-16], [0.8220657913148685, -0.8666369014571338, -3.537062266064202e-16, 1.3703243998345173e-16]]\nA1 = [[-0.06538264804746857, 0.587589488191518], [-0.39841838894712794, 0.36446312969871875]]",
+    "fit_seconds": 0.03311816416680813
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "counterexample",
+      "seed": 213400,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 12,
+      "witness": {
+        "episode": 0,
+        "mode": "uniform",
+        "inputs": [
+          [
+            0.005917020229667003,
+            -0.9522710955127236
+          ]
+        ],
+        "channel": 1,
+        "observed": 0.6698948259478746,
+        "predicted": 0.6233505520534057
+      }
+    },
+    "seed": 0,
+    "family": "phase_shifted",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "product": [
+        1,
+        1
+      ],
+      "normalized_mse": 0.0006500859879575711,
+      "score": 0.0006513859879575711,
+      "coefficients": 12
+    },
+    "test_steps": 1152,
+    "max_error": 0.07922414615222295,
+    "mse": 0.0002306592387158602,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], x[t][1] * x[t][1])\nc = [0.18598346539155897, 0.532780954200318]\nB0 = [[-0.5787668994642075, -0.427071755364628, 2.773939843052342e-16], [0.82100199849095, -0.6735622657001417, -0.6128030012142422]]\nA1 = [[-0.06538264804746872, 0.5875894881915182], [-0.39908949857762516, 0.3650658662526971]]",
+    "fit_seconds": 0.014838716015219688
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213400,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 0,
+    "family": "phase_shifted",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "harmonic": [
+        1,
+        1.592157201749519
+      ],
+      "normalized_mse": 1.3407287831552712e-30,
+      "score": 1.8e-06,
+      "coefficients": 14
+    },
+    "test_steps": 1152,
+    "max_error": 3.3306690738754696e-15,
+    "mse": 5.684993252822484e-31,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], sin(1.592157201749519 * x[t][1]), cos(1.592157201749519 * x[t][1]))\nc = [0.18598346539155963, -0.03513190348950771]\nB0 = [[-0.5787668994642077, -0.4270717553646272, -8.695197188702538e-16, -1.2094622324595135e-16], [0.8220657913148689, -0.8666369014571491, 0.1569662296056555, 0.5791041380990334]]\nA1 = [[-0.06538264804746856, 0.5875894881915178], [-0.39841838894712783, 0.3644631296987188]]",
+    "fit_seconds": 0.033451792085543275
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "counterexample",
+      "seed": 213400,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 12,
+      "witness": {
+        "episode": 0,
+        "mode": "uniform",
+        "inputs": [
+          [
+            0.005917020229667003,
+            -0.9522710955127236
+          ]
+        ],
+        "channel": 0,
+        "observed": 0.39014979523162796,
+        "predicted": 0.3233298421131543
+      }
+    },
+    "seed": 0,
+    "family": "two_channels",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "product": [
+        1,
+        1
+      ],
+      "normalized_mse": 0.012816281085512908,
+      "score": 0.012817581085512907,
+      "coefficients": 12
+    },
+    "test_steps": 1152,
+    "max_error": 0.29574220292202397,
+    "mse": 0.0054198148273256735,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], x[t][1] * x[t][1])\nc = [1.1481787284078284, -0.0351319034894769]\nB0 = [[0.6400223132761304, -0.11769329571187333, -1.0373741057953707], [0.8220657913148682, -0.8666369014571339, 2.681767036147279e-17]]\nA1 = [[-0.07321987148253015, 0.5918475440158156], [-0.3984183889471279, 0.3644631296987187]]",
+    "fit_seconds": 0.01684221299365163
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "counterexample",
+      "seed": 213400,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 12,
+      "witness": {
+        "episode": 0,
+        "mode": "uniform",
+        "inputs": [
+          [
+            0.005917020229667003,
+            -0.9522710955127236
+          ]
+        ],
+        "channel": 0,
+        "observed": 0.39014979523162796,
+        "predicted": 0.40345216487677266
+      }
+    },
+    "seed": 0,
+    "family": "two_channels",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 2,
+      "feedback": "full",
+      "harmonic": [
+        1,
+        1.4220442522598522
+      ],
+      "normalized_mse": 0.01199645728953759,
+      "score": 0.011998657289537591,
+      "coefficients": 18
+    },
+    "test_steps": 1152,
+    "max_error": 0.24921722420442957,
+    "mse": 0.004866125797458348,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1] + A2 @ y[t-2]\nz[t] = concat(x[t], sin(1.4220442522598522 * x[t][1]), cos(1.4220442522598522 * x[t][1]))\nc = [-0.021006933355788893, -0.03513190348947774]\nB0 = [[0.6429518468680829, -0.6175785092640117, 0.4314919763553102, 1.1815693321433218], [0.8220657913148683, -0.8666369014571342, -2.4431507817523816e-16, 7.899138006851255e-16]]\nA1 = [[-0.07485333447462782, 0.5894651276330009], [-0.3984183889471283, 0.3644631296987184]]\nA2 = [[0.004280519007452295, 0.001483607403070222], [3.13900945941315e-16, -4.612406834198393e-17]]",
+    "fit_seconds": 0.03368997108191252
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213401,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 1,
+    "family": "coupled",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "normalized_mse": 2.8442525088235857e-30,
+      "score": 1e-06,
+      "coefficients": 10
+    },
+    "test_steps": 1152,
+    "max_error": 6.661338147750939e-15,
+    "mse": 2.5026494468083816e-30,
+    "matrix_and_offset_max_error": 1.1102230246251565e-15,
+    "equation": "y[t] = c + B0 @ x[t] + A1 @ y[t-1]\nc = [0.16136174677671014, -0.02540915216581501]\nB0 = [[-0.9955802703054292, 0.17385007347147344], [-0.7015403400700202, -0.8007631971925098]]\nA1 = [[-0.6354122672694752, 0.08829236563566338], [-0.2560765660518632, -0.6507969267675718]]",
+    "fit_seconds": 0.01412888104096055
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213401,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 1,
+    "family": "coupled",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "normalized_mse": 2.8442525088235857e-30,
+      "score": 1e-06,
+      "coefficients": 10
+    },
+    "test_steps": 1152,
+    "max_error": 6.661338147750939e-15,
+    "mse": 2.5026494468083816e-30,
+    "matrix_and_offset_max_error": 1.1102230246251565e-15,
+    "equation": "y[t] = c + B0 @ x[t] + A1 @ y[t-1]\nc = [0.16136174677671014, -0.02540915216581501]\nB0 = [[-0.9955802703054292, 0.17385007347147344], [-0.7015403400700202, -0.8007631971925098]]\nA1 = [[-0.6354122672694752, 0.08829236563566338], [-0.2560765660518632, -0.6507969267675718]]",
+    "fit_seconds": 0.02985665202140808
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213401,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 1,
+    "family": "diagonal",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "diagonal",
+      "normalized_mse": 6.345046059503788e-30,
+      "score": 8e-07,
+      "coefficients": 8
+    },
+    "test_steps": 1152,
+    "max_error": 7.105427357601002e-15,
+    "mse": 3.4437194182880845e-30,
+    "matrix_and_offset_max_error": 2.886579864025407e-15,
+    "equation": "y[t] = c + B0 @ x[t] + A1 @ y[t-1]\nc = [0.1613617467767104, -0.025409152165815213]\nB0 = [[-0.9955802703054288, 0.17385007347147377], [-0.7015403400700196, -0.8007631971925115]]\nA1 = [[-0.6354122672694754, 0.0], [0.0, -0.6507969267675714]]",
+    "fit_seconds": 0.014052727958187461
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213401,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 1,
+    "family": "diagonal",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "diagonal",
+      "normalized_mse": 6.345046059503788e-30,
+      "score": 8e-07,
+      "coefficients": 8
+    },
+    "test_steps": 1152,
+    "max_error": 7.105427357601002e-15,
+    "mse": 3.4437194182880845e-30,
+    "matrix_and_offset_max_error": 2.886579864025407e-15,
+    "equation": "y[t] = c + B0 @ x[t] + A1 @ y[t-1]\nc = [0.1613617467767104, -0.025409152165815213]\nB0 = [[-0.9955802703054288, 0.17385007347147377], [-0.7015403400700196, -0.8007631971925115]]\nA1 = [[-0.6354122672694754, 0.0], [0.0, -0.6507969267675714]]",
+    "fit_seconds": 0.02982558193616569
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213401,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 1,
+    "family": "nonlinear",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "product": [
+        0,
+        1
+      ],
+      "normalized_mse": 1.0763985752951309e-30,
+      "score": 1.2999999999999998e-06,
+      "coefficients": 12
+    },
+    "test_steps": 1152,
+    "max_error": 3.2751579226442118e-15,
+    "mse": 6.811608275915169e-31,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], x[t][0] * x[t][1])\nc = [0.16136174677671034, -0.025409152165815112]\nB0 = [[-0.9955802703054281, 0.1738500734714738, 0.9999999999999999], [-0.7015403400700196, -0.8007631971925079, -1.355411022225575e-16]]\nA1 = [[-0.6354122672694755, 0.0882923656356635], [-0.2560765660518633, -0.6507969267675711]]",
+    "fit_seconds": 0.013314273906871676
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213401,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 1,
+    "family": "nonlinear",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "product": [
+        0,
+        1
+      ],
+      "normalized_mse": 1.0763985752951309e-30,
+      "score": 1.2999999999999998e-06,
+      "coefficients": 12
+    },
+    "test_steps": 1152,
+    "max_error": 3.2751579226442118e-15,
+    "mse": 6.811608275915169e-31,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], x[t][0] * x[t][1])\nc = [0.16136174677671034, -0.025409152165815112]\nB0 = [[-0.9955802703054281, 0.1738500734714738, 0.9999999999999999], [-0.7015403400700196, -0.8007631971925079, -1.355411022225575e-16]]\nA1 = [[-0.6354122672694755, 0.0882923656356635], [-0.2560765660518633, -0.6507969267675711]]",
+    "fit_seconds": 0.042016781866550446
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213401,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 1,
+    "family": "square",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "product": [
+        1,
+        1
+      ],
+      "normalized_mse": 1.4283733853042505e-30,
+      "score": 1.2999999999999998e-06,
+      "coefficients": 12
+    },
+    "test_steps": 1152,
+    "max_error": 3.2751579226442118e-15,
+    "mse": 8.120324431679362e-31,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], x[t][1] * x[t][1])\nc = [0.16136174677671045, -0.02540915216581508]\nB0 = [[-0.9955802703054287, 0.17385007347147297, -3.300710002281098e-16], [-0.7015403400700199, -0.8007631971925072, -0.7000000000000001]]\nA1 = [[-0.6354122672694748, 0.0882923656356632], [-0.2560765660518638, -0.6507969267675708]]",
+    "fit_seconds": 0.01413323194719851
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213401,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 1,
+    "family": "square",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "product": [
+        1,
+        1
+      ],
+      "normalized_mse": 1.4283733853042505e-30,
+      "score": 1.2999999999999998e-06,
+      "coefficients": 12
+    },
+    "test_steps": 1152,
+    "max_error": 3.2751579226442118e-15,
+    "mse": 8.120324431679362e-31,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], x[t][1] * x[t][1])\nc = [0.16136174677671045, -0.02540915216581508]\nB0 = [[-0.9955802703054287, 0.17385007347147297, -3.300710002281098e-16], [-0.7015403400700199, -0.8007631971925072, -0.7000000000000001]]\nA1 = [[-0.6354122672694748, 0.0882923656356632], [-0.2560765660518638, -0.6507969267675708]]",
+    "fit_seconds": 0.06264136615209281
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "counterexample",
+      "seed": 213401,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 12,
+      "witness": {
+        "episode": 0,
+        "mode": "uniform",
+        "inputs": [
+          [
+            -0.5878182997850825,
+            0.37316364914815336
+          ]
+        ],
+        "channel": 0,
+        "observed": -0.17004209383938662,
+        "predicted": 0.08466952425546362
+      }
+    },
+    "seed": 1,
+    "family": "sinusoidal",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "product": [
+        0,
+        1
+      ],
+      "normalized_mse": 0.4215864714953545,
+      "score": 0.4215877714953545,
+      "coefficients": 12
+    },
+    "test_steps": 1152,
+    "max_error": 1.5855528917524022,
+    "mse": 0.18570953748389954,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], x[t][0] * x[t][1])\nc = [0.14283069267482204, -0.025409152165815206]\nB0 = [[0.15031606061471797, 0.13788689487038785, 0.09690804380044854], [-0.7015403400700202, -0.8007631971925082, 1.6459417210719615e-16]]\nA1 = [[-0.6295720231602895, 0.03292091170924452], [-0.2560765660518633, -0.6507969267675706]]",
+    "fit_seconds": 0.013956882990896702
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213401,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 1,
+    "family": "sinusoidal",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "harmonic": [
+        0,
+        3.0
+      ],
+      "normalized_mse": 3.945844886770557e-30,
+      "score": 1.8e-06,
+      "coefficients": 14
+    },
+    "test_steps": 1152,
+    "max_error": 4.385380947269368e-15,
+    "mse": 1.5236906044379274e-30,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], sin(3.0 * x[t][0]), cos(3.0 * x[t][0]))\nc = [0.16136174677671014, -0.025409152165815338]\nB0 = [[-0.9955802703054292, 0.17385007347147338, 1.0000000000000004, -1.883292574881402e-16], [-0.701540340070021, -0.8007631971925083, -2.7040699230185494e-16, -6.118545612528977e-17]]\nA1 = [[-0.6354122672694742, 0.08829236563566271], [-0.25607656605186413, -0.6507969267675705]]",
+    "fit_seconds": 0.03493805509060621
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "counterexample",
+      "seed": 213401,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 12,
+      "witness": {
+        "episode": 0,
+        "mode": "uniform",
+        "inputs": [
+          [
+            -0.5878182997850825,
+            0.37316364914815336
+          ]
+        ],
+        "channel": 1,
+        "observed": -0.15208898225758868,
+        "predicted": 0.14836237405129693
+      }
+    },
+    "seed": 1,
+    "family": "phase_shifted",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "normalized_mse": 0.14606366567645507,
+      "score": 0.14606466567645507,
+      "coefficients": 10
+    },
+    "test_steps": 1152,
+    "max_error": 1.5962973985686286,
+    "mse": 0.14828752134499873,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ x[t] + A1 @ y[t-1]\nc = [0.16136174677671009, -0.039771260850543604]\nB0 = [[-0.9955802703054285, 0.17385007347147327], [-0.6842202352876339, -0.5736452116173246]]\nA1 = [[-0.635412267269475, 0.08829236563566324], [-0.20096697680344794, -0.68263100899104]]",
+    "fit_seconds": 0.014898749999701977
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213401,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 1,
+    "family": "phase_shifted",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "harmonic": [
+        1,
+        9.079271858780224
+      ],
+      "normalized_mse": 4.1650908378187666e-30,
+      "score": 1.8e-06,
+      "coefficients": 14
+    },
+    "test_steps": 1152,
+    "max_error": 9.325873406851315e-15,
+    "mse": 4.662410205971859e-30,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], sin(9.079271858780224 * x[t][1]), cos(9.079271858780224 * x[t][1]))\nc = [0.16136174677671003, -0.025409152165814495]\nB0 = [[-0.9955802703054291, 0.17385007347147333, 3.382999538010829e-17, 1.4566381233956363e-17], [-0.7015403400700195, -0.8007631971925081, 0.5918020532840605, 0.09884497826784364]]\nA1 = [[-0.6354122672694744, 0.08829236563566338], [-0.2560765660518638, -0.6507969267675723]]",
+    "fit_seconds": 0.03662403719499707
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "counterexample",
+      "seed": 213401,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 12,
+      "witness": {
+        "episode": 0,
+        "mode": "uniform",
+        "inputs": [
+          [
+            -0.5878182997850825,
+            0.37316364914815336
+          ]
+        ],
+        "channel": 0,
+        "observed": 1.2222654221206515,
+        "predicted": 0.8135998683097686
+      }
+    },
+    "seed": 1,
+    "family": "two_channels",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "normalized_mse": 0.5567859847931824,
+      "score": 0.5567869847931824,
+      "coefficients": 10
+    },
+    "test_steps": 1152,
+    "max_error": 3.8632234810562354,
+    "mse": 0.9627266393987903,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ x[t] + A1 @ y[t-1]\nc = [0.1578487064678682, -0.025409152165814828]\nB0 = [[-0.7801562588978074, 0.528350059337167], [-0.7015403400700199, -0.8007631971925075]]\nA1 = [[-0.6457179973543902, 0.04926389582685431], [-0.2560765660518637, -0.6507969267675703]]",
+    "fit_seconds": 0.014893508050590754
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "counterexample",
+      "seed": 213401,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 12,
+      "witness": {
+        "episode": 0,
+        "mode": "uniform",
+        "inputs": [
+          [
+            -0.5878182997850825,
+            0.37316364914815336
+          ]
+        ],
+        "channel": 0,
+        "observed": 1.2222654221206515,
+        "predicted": 0.24642407917102546
+      }
+    },
+    "seed": 1,
+    "family": "two_channels",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "harmonic": [
+        1,
+        9.239597723739179
+      ],
+      "normalized_mse": 0.2803162680315644,
+      "score": 0.2803180680315644,
+      "coefficients": 14
+    },
+    "test_steps": 1152,
+    "max_error": 2.416923862828999,
+    "mse": 0.4905001154151977,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], sin(9.239597723739179 * x[t][1]), cos(9.239597723739179 * x[t][1]))\nc = [0.17292712015487277, -0.02540915216581518]\nB0 = [[-0.8035758111433745, 0.17418453550035393, 0.9096896227543888, 0.19882010332261646], [-0.7015403400700193, -0.8007631971925079, 2.016846571724449e-16, -1.5690729138569666e-16]]\nA1 = [[-0.6621637310185958, 0.10209398633158434], [-0.25607656605186396, -0.6507969267675714]]",
+    "fit_seconds": 0.03545690583996475
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213402,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 2,
+    "family": "coupled",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "normalized_mse": 1.5154190290292249e-30,
+      "score": 1e-06,
+      "coefficients": 10
+    },
+    "test_steps": 1152,
+    "max_error": 2.220446049250313e-15,
+    "mse": 5.381339068859282e-31,
+    "matrix_and_offset_max_error": 1.1102230246251565e-15,
+    "equation": "y[t] = c + B0 @ x[t] + A1 @ y[t-1]\nc = [0.07902202831007198, 0.25386946957377915]\nB0 = [[-0.9272788870422795, -0.5436850554995258], [0.6142586280307719, 0.4823134664629915]]\nA1 = [[0.13046494467727635, 0.39583963292796265], [-0.5590493587824445, -0.3608480726556603]]",
+    "fit_seconds": 0.014652197947725654
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213402,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 2,
+    "family": "coupled",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "normalized_mse": 1.5154190290292249e-30,
+      "score": 1e-06,
+      "coefficients": 10
+    },
+    "test_steps": 1152,
+    "max_error": 2.220446049250313e-15,
+    "mse": 5.381339068859282e-31,
+    "matrix_and_offset_max_error": 1.1102230246251565e-15,
+    "equation": "y[t] = c + B0 @ x[t] + A1 @ y[t-1]\nc = [0.07902202831007198, 0.25386946957377915]\nB0 = [[-0.9272788870422795, -0.5436850554995258], [0.6142586280307719, 0.4823134664629915]]\nA1 = [[0.13046494467727635, 0.39583963292796265], [-0.5590493587824445, -0.3608480726556603]]",
+    "fit_seconds": 0.029260703129693866
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213402,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 2,
+    "family": "diagonal",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "diagonal",
+      "normalized_mse": 2.493165992597277e-31,
+      "score": 8e-07,
+      "coefficients": 8
+    },
+    "test_steps": 1152,
+    "max_error": 1.1102230246251565e-15,
+    "mse": 8.200917227216705e-32,
+    "matrix_and_offset_max_error": 4.440892098500626e-16,
+    "equation": "y[t] = c + B0 @ x[t] + A1 @ y[t-1]\nc = [0.07902202831007188, 0.2538694695737792]\nB0 = [[-0.9272788870422782, -0.5436850554995256], [0.6142586280307705, 0.482313466462991]]\nA1 = [[0.13046494467727646, 0.0], [0.0, -0.36084807265566093]]",
+    "fit_seconds": 0.014921037945896387
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213402,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 2,
+    "family": "diagonal",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "diagonal",
+      "normalized_mse": 2.493165992597277e-31,
+      "score": 8e-07,
+      "coefficients": 8
+    },
+    "test_steps": 1152,
+    "max_error": 1.1102230246251565e-15,
+    "mse": 8.200917227216705e-32,
+    "matrix_and_offset_max_error": 4.440892098500626e-16,
+    "equation": "y[t] = c + B0 @ x[t] + A1 @ y[t-1]\nc = [0.07902202831007188, 0.2538694695737792]\nB0 = [[-0.9272788870422782, -0.5436850554995256], [0.6142586280307705, 0.482313466462991]]\nA1 = [[0.13046494467727646, 0.0], [0.0, -0.36084807265566093]]",
+    "fit_seconds": 0.029330830089747906
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213402,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 2,
+    "family": "nonlinear",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "product": [
+        0,
+        1
+      ],
+      "normalized_mse": 1.1893721000135476e-30,
+      "score": 1.2999999999999998e-06,
+      "coefficients": 12
+    },
+    "test_steps": 1152,
+    "max_error": 2.220446049250313e-15,
+    "mse": 5.443712901942696e-31,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], x[t][0] * x[t][1])\nc = [0.079022028310072, 0.2538694695737792]\nB0 = [[-0.9272788870422797, -0.5436850554995256, 1.0000000000000004], [0.6142586280307714, 0.4823134664629907, -5.512543478294758e-17]]\nA1 = [[0.1304649446772765, 0.3958396329279624], [-0.5590493587824447, -0.3608480726556604]]",
+    "fit_seconds": 0.014838265953585505
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213402,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 2,
+    "family": "nonlinear",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "product": [
+        0,
+        1
+      ],
+      "normalized_mse": 1.1893721000135476e-30,
+      "score": 1.2999999999999998e-06,
+      "coefficients": 12
+    },
+    "test_steps": 1152,
+    "max_error": 2.220446049250313e-15,
+    "mse": 5.443712901942696e-31,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], x[t][0] * x[t][1])\nc = [0.079022028310072, 0.2538694695737792]\nB0 = [[-0.9272788870422797, -0.5436850554995256, 1.0000000000000004], [0.6142586280307714, 0.4823134664629907, -5.512543478294758e-17]]\nA1 = [[0.1304649446772765, 0.3958396329279624], [-0.5590493587824447, -0.3608480726556604]]",
+    "fit_seconds": 0.04472476686351001
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213402,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 2,
+    "family": "square",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "product": [
+        1,
+        1
+      ],
+      "normalized_mse": 9.694035229804782e-31,
+      "score": 1.2999999999999998e-06,
+      "coefficients": 12
+    },
+    "test_steps": 1152,
+    "max_error": 1.887379141862766e-15,
+    "mse": 3.485483096023443e-31,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], x[t][1] * x[t][1])\nc = [0.07902202831007206, 0.25386946957377887]\nB0 = [[-0.9272788870422786, -0.5436850554995266, -1.9392622787661232e-16], [0.6142586280307712, 0.482313466462992, -0.6999999999999994]]\nA1 = [[0.1304649446772769, 0.3958396329279627], [-0.5590493587824448, -0.36084807265566016]]",
+    "fit_seconds": 0.01398336491547525
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213402,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 2,
+    "family": "square",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "product": [
+        1,
+        1
+      ],
+      "normalized_mse": 9.694035229804782e-31,
+      "score": 1.2999999999999998e-06,
+      "coefficients": 12
+    },
+    "test_steps": 1152,
+    "max_error": 1.887379141862766e-15,
+    "mse": 3.485483096023443e-31,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], x[t][1] * x[t][1])\nc = [0.07902202831007206, 0.25386946957377887]\nB0 = [[-0.9272788870422786, -0.5436850554995266, -1.9392622787661232e-16], [0.6142586280307712, 0.482313466462992, -0.6999999999999994]]\nA1 = [[0.1304649446772769, 0.3958396329279627], [-0.5590493587824448, -0.36084807265566016]]",
+    "fit_seconds": 0.05638840002939105
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "counterexample",
+      "seed": 213402,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 12,
+      "witness": {
+        "episode": 0,
+        "mode": "uniform",
+        "inputs": [
+          [
+            0.31446678191655675,
+            -0.9661410906344889
+          ]
+        ],
+        "channel": 0,
+        "observed": 1.1222590043585643,
+        "predicted": 0.6878295810189048
+      }
+    },
+    "seed": 2,
+    "family": "sinusoidal",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "product": [
+        0,
+        0
+      ],
+      "normalized_mse": 0.34959493682736703,
+      "score": 0.349596236827367,
+      "coefficients": 12
+    },
+    "test_steps": 1152,
+    "max_error": 1.092249968554174,
+    "mse": 0.11687471378263863,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], x[t][0] * x[t][0])\nc = [0.14458955517767252, 0.25386946957377915]\nB0 = [[0.07860980753130441, -0.5432181034331148, -0.06376296154919044], [0.6142586280307707, 0.4823134664629912, -1.1564337629537612e-16]]\nA1 = [[0.11989829031847093, 0.37593600958515605], [-0.5590493587824448, -0.3608480726556604]]",
+    "fit_seconds": 0.013738415902480483
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213402,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 2,
+    "family": "sinusoidal",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "harmonic": [
+        0,
+        3.0
+      ],
+      "normalized_mse": 1.896048288371444e-29,
+      "score": 1.8e-06,
+      "coefficients": 14
+    },
+    "test_steps": 1152,
+    "max_error": 9.603429163007604e-15,
+    "mse": 6.725473275612354e-30,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], sin(3.0 * x[t][0]), cos(3.0 * x[t][0]))\nc = [0.07902202831007187, 0.2538694695737794]\nB0 = [[-0.9272788870422773, -0.5436850554995273, 0.9999999999999993, -5.354952829914338e-16], [0.6142586280307674, 0.48231346646299633, 2.3720159904641356e-15, 4.106293657784227e-16]]\nA1 = [[0.13046494467727682, 0.39583963292796226], [-0.5590493587824462, -0.3608480726556597]]",
+    "fit_seconds": 0.03700037789531052
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "counterexample",
+      "seed": 213402,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 12,
+      "witness": {
+        "episode": 0,
+        "mode": "uniform",
+        "inputs": [
+          [
+            0.31446678191655675,
+            -0.9661410906344889
+          ]
+        ],
+        "channel": 1,
+        "observed": 0.525393225487217,
+        "predicted": -0.06206864494193884
+      }
+    },
+    "seed": 2,
+    "family": "phase_shifted",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "product": [
+        0,
+        0
+      ],
+      "normalized_mse": 0.27412769018157335,
+      "score": 0.27412899018157333,
+      "coefficients": 12
+    },
+    "test_steps": 1152,
+    "max_error": 0.9728764143335262,
+    "mse": 0.10782960811833411,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], x[t][0] * x[t][0])\nc = [0.07902202831007205, 0.17443990974419943]\nB0 = [[-0.9272788870422786, -0.5436850554995268, -2.2783060923751124e-16], [0.6568738388222198, 0.45641086036038003, -0.021400386911749055]]\nA1 = [[0.13046494467727723, 0.3958396329279623], [-0.5662097607726826, -0.33153039213841723]]",
+    "fit_seconds": 0.014716746052727103
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "sampled_agreement",
+      "seed": 213402,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 0,
+      "witness": null
+    },
+    "seed": 2,
+    "family": "phase_shifted",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "harmonic": [
+        1,
+        5.77472324192159
+      ],
+      "normalized_mse": 6.65675047068661e-30,
+      "score": 1.8e-06,
+      "coefficients": 14
+    },
+    "test_steps": 1152,
+    "max_error": 6.5503158452884236e-15,
+    "mse": 2.6435877909467837e-30,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], sin(5.77472324192159 * x[t][1]), cos(5.77472324192159 * x[t][1]))\nc = [0.07902202831007181, 0.25386946957377904]\nB0 = [[-0.9272788870422788, -0.5436850554995256, -2.5496788296866297e-16, 5.477680088287124e-16], [0.6142586280307708, 0.4823134664629909, 0.15995871436270523, 0.5782847133544432]]\nA1 = [[0.13046494467727693, 0.3958396329279616], [-0.5590493587824459, -0.36084807265565905]]",
+    "fit_seconds": 0.03530768281780183
+  },
+  {
+    "max_harmonic_trials": 0,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "counterexample",
+      "seed": 213402,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 12,
+      "witness": {
+        "episode": 0,
+        "mode": "uniform",
+        "inputs": [
+          [
+            0.31446678191655675,
+            -0.9661410906344889
+          ]
+        ],
+        "channel": 0,
+        "observed": 2.1900358373965796,
+        "predicted": 0.23663663279808067
+      }
+    },
+    "seed": 2,
+    "family": "two_channels",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 1,
+      "feedback": "full",
+      "product": [
+        0,
+        0
+      ],
+      "normalized_mse": 0.5519841622959019,
+      "score": 0.5519854622959018,
+      "coefficients": 12
+    },
+    "test_steps": 1152,
+    "max_error": 2.6612582551957287,
+    "mse": 0.610953553688082,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1]\nz[t] = concat(x[t], x[t][0] * x[t][0])\nc = [0.07078483452851063, 0.2538694695737792]\nB0 = [[-1.433544118210514, -0.6634043598644638, -0.24561195124303467], [0.6142586280307709, 0.4823134664629913, 8.629286245517953e-17]]\nA1 = [[0.09819374518734256, 0.4937402155783679], [-0.5590493587824447, -0.3608480726556605]]",
+    "fit_seconds": 0.014810961904004216
+  },
+  {
+    "max_harmonic_trials": 2,
+    "max_product_trials": 3,
+    "challenge": {
+      "status": "counterexample",
+      "seed": 213402,
+      "episodes": 12,
+      "length": 64,
+      "bounds": [
+        [
+          -1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0
+        ]
+      ],
+      "atol": 1e-10,
+      "rtol": 0.0,
+      "target_calls": 768,
+      "failing_episodes": 12,
+      "witness": {
+        "episode": 0,
+        "mode": "uniform",
+        "inputs": [
+          [
+            0.31446678191655675,
+            -0.9661410906344889
+          ]
+        ],
+        "channel": 0,
+        "observed": 2.1900358373965796,
+        "predicted": 1.1037636359098788
+      }
+    },
+    "seed": 2,
+    "family": "two_channels",
+    "coupled_search": true,
+    "selected": {
+      "input_lags": 0,
+      "feedback_lags": 2,
+      "feedback": "full",
+      "harmonic": [
+        0,
+        5.742177464195821
+      ],
+      "normalized_mse": 0.24058457991709586,
+      "score": 0.24058677991709587,
+      "coefficients": 18
+    },
+    "test_steps": 1152,
+    "max_error": 1.5777038753332262,
+    "mse": 0.3209343813776488,
+    "matrix_and_offset_max_error": null,
+    "equation": "y[t] = c + B0 @ z[t] + A1 @ y[t-1] + A2 @ y[t-2]\nz[t] = concat(x[t], sin(5.742177464195821 * x[t][0]), cos(5.742177464195821 * x[t][0]))\nc = [-0.06810033724904657, 0.2538694695737793]\nB0 = [[-0.9241091015305448, -0.5972119738454755, 0.8835720736333966, -0.1124409449418596], [0.6142586280307708, 0.48231346646299095, -1.6917800155868017e-16, 6.354541523320421e-17]]\nA1 = [[0.10007844425447981, 0.41663394227422096], [-0.5590493587824455, -0.36084807265566055]]\nA2 = [[-0.03605459412470986, -0.0028161764819128864], [-3.956454713039864e-16, -4.534475832526478e-16]]",
+    "fit_seconds": 0.03475733217783272
+  }
+]

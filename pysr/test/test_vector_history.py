@@ -99,3 +99,40 @@ def test_product_budget_and_legacy_reload(tmp_path):
     del data["product"], data["config"]["max_product_trials"]
     path.write_text(json.dumps(data))
     assert np.array_equal(model.load(tmp_path).predict(x), model.predict(x))
+
+
+def test_delayed_harmonic_round_trip(tmp_path):
+    rng = np.random.default_rng(33)
+
+    def episode(length):
+        x = rng.uniform(-1, 1, (length, 2))
+        y = x.copy()
+        y[1:, 0] += np.cos(4.317 * x[:-1, 1] + 0.9)
+        for t in range(1, length):
+            y[t] += 0.2 * y[t - 1, ::-1]
+        return x, y
+
+    model = VectorAffineHistoryRegressor(
+        max_input_lags=1, max_feedback_lags=1, max_harmonic_trials=2
+    )
+    model.fit([episode(40), episode(94)], validation_data=[episode(25)])
+    assert model.harmonic_ == pytest.approx((1, 4.317), abs=1e-10)
+    model.save(tmp_path)
+    x, y = episode(63)
+    np.testing.assert_allclose(model.load(tmp_path).predict(x), y, atol=1e-10)
+    assert "cos(" in model.format_model()
+    path = tmp_path / "vector_history.json"
+    data = json.loads(path.read_text())
+    data["harmonic"] = [2, 1.0]
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="stored harmonic"):
+        model.load(tmp_path)
+
+
+def test_flat_frequency_objective():
+    x = np.arange(12.0)[:, None]
+    episode = (x, np.zeros_like(x))
+    model = VectorAffineHistoryRegressor(max_harmonic_trials=1)
+    model.fit([episode], validation_data=[episode])
+    assert model.harmonic_ is None
+    assert np.all(model.predict(x) == 0)

@@ -562,3 +562,31 @@ row of `witness["inputs"]` in order. The reported channel and values belong
 to the last row. A passing report establishes agreement at the tested
 points. Using audit observations for future fitting makes a fresh challenge
 necessary for an independent assessment.
+
+### Periodic input effects in vector updates
+
+Set `max_harmonic_trials` on `VectorAffineHistoryRegressor` to try an
+unknown frequency on each of the first that many input channels. Zero
+(default) disables the search. The `max_frequency` bound is in radians
+per unit of the raw channel. No operand, phase or fitted frequency is
+required. Each candidate adds sine and cosine of the same phase to the
+input vector, allowing the fitted weights to encode different amplitudes
+and phase offsets for each output and lag.
+
+Frequency fitting uses training episodes only. With the maximum configured
+lags, the learner fits linear nuisance coefficients (offset, inputs and
+previous outputs) jointly with the sine and cosine weights. It tries 32
+positive frequencies up to the bound, then refines the best interval by
+bounded least squares (up to 64 optimizer evaluations). It normalizes
+training residuals by channel standard deviation, using one for constant
+channels. For the resulting frequency it searches lag orders and feedback
+structures and scores complete selection rollouts. Complexity charges each
+free matrix weight and four units for the shared frequency, scale
+multiplication, sine and cosine.
+
+The affine and enabled product alternatives remain eligible. Schema 3 saves
+the selected periodic operand and frequency and reads older schema 1 and 2
+models. A fitted equation supports one harmonic input channel. Unexcited
+inputs, aliasing, mixtures and frequencies outside the configured interval
+can give poor predictions. This option supplies the periodic function family;
+it does not test recursive invention of trigonometric operators.
