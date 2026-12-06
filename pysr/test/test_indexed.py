@@ -77,3 +77,30 @@ def test_soft_guide_preserves_fallback(noise):
     assert stats["verified_early"] == (noise == 0)
     if noise:
         assert stats["training_candidates"] == stats["compatible_candidates"]
+
+
+def test_callable_projection_composes_and_checks_validation():
+    from pysr.recursive.indexed import fit_indexed_callable, fit_indexed_projection
+
+    rows = []
+    rule = fit_indexed_callable(lambda a, b: a - b, (4, 4), log=rows.append)
+    assert len(rows) == 18
+
+    def examples(split):
+        for row in rows:
+            if row["split"] == split:
+                yield row["a"], row["b"], np.array(row["y"])[[2, 0]]
+
+    train, selection = list(examples("training")), list(examples("selection"))
+    model = fit_indexed_projection(
+        train, validation_data=selection, library=[(rule, 4)]
+    )
+    assert model.indices == (2, 0)
+    assert (
+        fit_indexed_projection(
+            train,
+            validation_data=[(a, b, y + 1) for a, b, y in selection],
+            library=[(rule, 4)],
+        )
+        is None
+    )

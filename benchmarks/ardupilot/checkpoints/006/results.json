@@ -1,0 +1,163 @@
+{
+  "source": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "results": [
+    {
+      "name": "matrix_product",
+      "operator_id": "op_01",
+      "model": [
+        [
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        2,
+        "*",
+        false,
+        "sum"
+      ],
+      "equation": "Y[i,j] = sum_k(A[i,k] * B[k,j])",
+      "search": {
+        "compatible_candidates": 678,
+        "guided": false,
+        "exact_tolerance": 0.0,
+        "verified_early": true,
+        "training_candidates": 451,
+        "selection_candidates": 1,
+        "training_loss": 0.0,
+        "selection_loss": 0.0
+      },
+      "signed_basis": {
+        "calls": 361,
+        "tolerance": 0,
+        "max_absolute_error": 0.0,
+        "failures": 0
+      },
+      "dense_float32": {
+        "calls": 512,
+        "tolerance": 2e-05,
+        "max_absolute_error": 8.641232511763519e-06,
+        "failures": 0
+      }
+    },
+    {
+      "name": "matrix_vector",
+      "operator_id": "op_02",
+      "model": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        1,
+        "*",
+        false,
+        "sum"
+      ],
+      "equation": "Y[i] = sum_j(A[i,j] * B[j])",
+      "search": {
+        "compatible_candidates": 408,
+        "guided": false,
+        "exact_tolerance": 0.0,
+        "verified_early": true,
+        "training_candidates": 61,
+        "selection_candidates": 1,
+        "training_loss": 0.0,
+        "selection_loss": 0.0
+      },
+      "signed_basis": {
+        "calls": 133,
+        "tolerance": 0,
+        "max_absolute_error": 0.0,
+        "failures": 0
+      },
+      "dense_float32": {
+        "calls": 512,
+        "tolerance": 2e-05,
+        "max_absolute_error": 7.913677677606756e-06,
+        "failures": 0
+      }
+    },
+    {
+      "name": "transpose_vector",
+      "operator_id": "op_03",
+      "model": [
+        [
+          [
+            1,
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        1,
+        "*",
+        false,
+        "sum"
+      ],
+      "equation": "Y[i] = sum_j(A[j,i] * B[j])",
+      "search": {
+        "compatible_candidates": 408,
+        "guided": false,
+        "exact_tolerance": 0.0,
+        "verified_early": true,
+        "training_candidates": 109,
+        "selection_candidates": 1,
+        "training_loss": 0.0,
+        "selection_loss": 0.0
+      },
+      "signed_basis": {
+        "calls": 133,
+        "tolerance": 0,
+        "max_absolute_error": 0.0,
+        "failures": 0
+      },
+      "dense_float32": {
+        "calls": 512,
+        "tolerance": 2e-05,
+        "max_absolute_error": 8.23281226303152e-06,
+        "failures": 0
+      }
+    }
+  ],
+  "consumer": {
+    "name": "Matrix3f::mulXY",
+    "status": "sample_agreement",
+    "equation": "gather(op_02(A, v), [0, 1])",
+    "signed_basis": {
+      "calls": 133,
+      "failures": 0
+    },
+    "model": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      1,
+      "*",
+      false,
+      "sum"
+    ],
+    "source_length": 3,
+    "indices": [
+      0,
+      1
+    ],
+    "calls": 512,
+    "failures": 0
+  }
+}

@@ -277,3 +277,88 @@ def fit_indexed_operator(
             selection_loss=best[0][0],
         )
     return best[1]
+
+
+def fit_indexed_callable(
+    function,
+    operand_lengths,
+    *,
+    training_calls=12,
+    selection_calls=6,
+    random_state=0,
+    log=None,
+    **search_options,
+):
+    """Infer an indexed rule by querying a pure function of two flat buffers.
+
+    Only ABI lengths are supplied. Integer-valued Float64 probes in [-8, 8]
+    avoid roundoff in small sums and products. The log callback receives
+    JSON-compatible snapshots. Use separate inputs for subsequent verification.
+    """
+    lengths = tuple(operand_lengths)
+    if len(lengths) != 2 or any(type(n) is not int or n < 1 for n in lengths):
+        raise ValueError("expected two positive operand lengths")
+    if any(type(n) is not int or n < 1 for n in (training_calls, selection_calls)):
+        raise ValueError("expected positive call counts")
+    rng = np.random.default_rng(random_state)
+
+    def probe(split, count):
+        rows = []
+        for _ in range(count):
+            a, b = (rng.integers(-8, 9, size=n).astype(float) for n in lengths)
+            y = _buffer(function(a.copy(), b.copy()), flat=True).copy()
+            if log is not None:
+                log({"split": split, "a": a.tolist(), "b": b.tolist(), "y": y.tolist()})
+            rows.append((a, b, y))
+        return rows
+
+    return fit_indexed_operator(
+        probe("training", training_calls),
+        validation_data=probe("selection", selection_calls),
+        **search_options,
+    )
+
+
+@dataclass(frozen=True)
+class IndexedProjection:
+    """A gather from the flattened result of an earlier indexed operator."""
+
+    operator: IndexedOperator
+    source_length: int
+    indices: tuple[int, ...]
+
+    def predict_flat(self, a, b):
+        full = self.operator.predict_flat(a, b, output_length=self.source_length)
+        return full[list(self.indices)]
+
+
+def fit_indexed_projection(training, *, validation_data, library):
+    """Find a fixed output projection of an existing rule using exact examples.
+
+    Library entries are (operator, flat output length) from earlier calls.
+    Reject ambiguous coordinate matches and require independent validation.
+    """
+    train, selection = map(_observations, (training, validation_data))
+    for op, length in library:
+        if any(
+            op.layout.infer((a.size, b.size), length) is None
+            for a, b, _ in train + selection
+        ):
+            continue
+        targets = np.stack([y for _, _, y in train])
+        full = np.stack(
+            [op.predict_flat(a, b, output_length=length) for a, b, _ in train]
+        )
+        indices = []
+        for target in targets.T:
+            choices = np.flatnonzero(np.all(full == target[:, None], axis=0))
+            if choices.size != 1:
+                break
+            indices.append(int(choices[0]))
+        if len(indices) == targets.shape[1]:
+            candidate = IndexedProjection(op, length, tuple(indices))
+            if all(
+                np.array_equal(candidate.predict_flat(a, b), y) for a, b, y in selection
+            ):
+                return candidate
+    return None

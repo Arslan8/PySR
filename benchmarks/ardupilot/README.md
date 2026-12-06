@@ -202,3 +202,40 @@ to the pinned revision and assumes readable input for the declared length.
 
 The native runner accepts up to 255 bytes. The argument above also applies
 to the longer lengths supported by the upstream Fletcher signature.
+
+### Checkpoint 006 — matrix operators and a real consumer
+
+The runner compiles four operations from pinned ArduPilot `AP_Math/matrix3.cpp`.
+The adapter provides the ABI buffer lengths and copies values into native
+objects. The indexed learner receives two flat numeric buffers per call.
+It chooses operand ranks, index access patterns, scalar operations and
+reductions using 12 training calls and 6 selection calls per operation.
+The probe distribution is uniform over the integers from −8 through 8.
+This checkpoint runs the indexed search and operator reuse in Python.
+
+| Native operation | Recovered equation |
+|---|---|
+| Matrix times matrix | op_01(A,B)[i,j] = sum over k of A[i,k] × B[k,j] |
+| Matrix times vector | op_02(A,v)[i] = sum over j of A[i,j] × v[j] |
+| Transposed matrix times vector | op_03(A,v)[i] = sum over j of A[j,i] × v[j] |
+| mulXY | gather(op_02(A,v), [0,1]) |
+
+For the fourth callable the learner tries the previously fitted operators
+and fits an output projection. It chose the matrix–vector rule and its
+first two components. The pinned implementation spells out two scalar dot
+products. The discovered equation captures their behavior.
+
+The signed-basis domain for each input consists of zero and every positive
+or negative coordinate unit vector. Exhaustive checks over both operands
+matched exactly for all four functions. Independent dense Float32 probes
+in [-8,8] tested the first three rules with absolute tolerance 2e-5.
+The projection model was also checked exactly on 512 dense integer-valued
+examples. These tests cover the native 3×3 shape. The indexed evaluator
+uses Float64, so agreement is sensitive to magnitude and native rounding.
+The successful shape inference assumes contiguous row-major packing.
+
+```bash
+python benchmarks/ardupilot/matrix_input.py --source "$ARDUPILOT_SOURCE" --out new-matrix-run
+```
+
+[Search counts, models and verification results](checkpoints/006/results.json)
