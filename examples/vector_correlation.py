@@ -5,8 +5,6 @@ from pathlib import Path
 
 import numpy as np
 
-from pysr.recursive import RecursiveVectorPySRRegressor
-
 
 def pairs(seed, count, lengths):
     rng = np.random.default_rng(seed)
@@ -36,6 +34,8 @@ def measure(model, rows):
 
 
 if __name__ == "__main__":
+    from pysr.recursive import RecursiveVectorPySRRegressor
+
     result = {}
     for seed in [0, 1]:
         model = RecursiveVectorPySRRegressor(

@@ -1,0 +1,46 @@
+{
+  "arm": "ordinary",
+  "checkout": "/tmp/pysr-pearson-master",
+  "commit": "a306393b1888d72fefab6c44b8ba3246a7c8fa67",
+  "versions": {
+    "pysr": "2.7.3",
+    "numpy": "2.5.5",
+    "juliacall": "0.9.36",
+    "julia": "1.11.9",
+    "SymbolicRegression": "2.7.2"
+  },
+  "iterations": 40,
+  "splits": [
+    "d0004cf2937ba97e5da6b155014e33ea39ead87c52b4ee4a1641d537af9b4042",
+    "36fb57cd34312168d5f343c132ab92d5d1686ee1d88bd39e95cd23d656772e5d",
+    "f098fb8ff4c58c9ad997ad180ae63b6236ddd8a7a8e2653563ed498a19f237c0"
+  ],
+  "runs": [
+    {
+      "seed": 0,
+      "seconds": 22.50750418403186,
+      "equation": "sum(sum(mean(((x1 * x0) / sum((x1 / sum(mean(x1))))))))",
+      "description_length": 13,
+      "expanded": 13,
+      "evaluations": 9675.0,
+      "proposal_evaluations": 0,
+      "test_valid": 128,
+      "test_rmse": 0.5274925163023442,
+      "shifted_valid": 128,
+      "shifted_rmse": 7.420178837447961
+    },
+    {
+      "seed": 1,
+      "seconds": 1.768606967991218,
+      "equation": "mean((x1 - x1))",
+      "description_length": 4,
+      "expanded": 4,
+      "evaluations": 9446.0,
+      "proposal_evaluations": 0,
+      "test_valid": 128,
+      "test_rmse": 0.6240292012199102,
+      "shifted_valid": 128,
+      "shifted_rmse": 0.6240292012199102
+    }
+  ]
+}

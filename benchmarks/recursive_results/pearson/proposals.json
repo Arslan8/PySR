@@ -1,0 +1,33 @@
+{
+  "arm": "proposals",
+  "checkout": "/workspace/PySR",
+  "commit": "b34482a99843a6b8a86e7b361daa03edf09b6ae7",
+  "versions": {
+    "pysr": "2.7.3",
+    "numpy": "2.5.5",
+    "juliacall": "0.9.36",
+    "julia": "1.11.9",
+    "SymbolicRegression": "2.7.2"
+  },
+  "iterations": 0,
+  "splits": [
+    "d0004cf2937ba97e5da6b155014e33ea39ead87c52b4ee4a1641d537af9b4042",
+    "36fb57cd34312168d5f343c132ab92d5d1686ee1d88bd39e95cd23d656772e5d",
+    "f098fb8ff4c58c9ad997ad180ae63b6236ddd8a7a8e2653563ed498a19f237c0"
+  ],
+  "runs": [
+    {
+      "seed": 0,
+      "seconds": 0.1085328459739685,
+      "equation": "sum((((x0 - mean(x0)) / sqrt(sum(((x0 - mean(x0)) * (x0 - mean(x0)))))) * ((x1 - mean(x1)) / sqrt(sum(((x1 - mean(x1)) * (x1 - mean(x1))))))))",
+      "description_length": 34,
+      "expanded": 34,
+      "proposal_evaluations": 1464,
+      "evaluations": 0,
+      "test_valid": 128,
+      "test_rmse": 1.2128575063639142e-16,
+      "shifted_valid": 128,
+      "shifted_rmse": 2.345145809415382e-16
+    }
+  ]
+}
