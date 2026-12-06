@@ -290,3 +290,33 @@ def test_guard_counts_repeated_composite_arguments_before_expansion():
     assert size(tree, library) == 2**41 - 1
     with pytest.raises(ValueError, match="exceeds limit"):
         expand(tree, library, 256)
+
+
+@pytest.mark.parametrize("precision", [32, 64])
+def test_strict_conditional_in_learned_definition(precision):
+    import sympy
+
+    from pysr import jl
+
+    # The last case contains a division by zero in the unselected branch.
+    expr = call("where_positive", var(0), call("/", var(1), var(2)), var(3))
+    body, binding = abstract(expr)
+    d = definition(body, len(binding), {}, {"where_positive", "/"}, precision)
+    lib = {d.name: d}
+    packed = compress(expr, d)
+    assert expand(packed, lib, 20) == expr
+    x = np.array(
+        [[1, 6, 2, -7], [-1, 6, 2, -7], [0, 6, 2, -7], [-1, 6, 0, 3]],
+        dtype=f"float{precision}",
+    )
+    pred = evaluate(packed, x, lib)
+    assert pred.dtype == x.dtype
+    np.testing.assert_equal(pred, [3, -7, -7, np.nan])
+    backend.register(d)
+    for row, expected in zip(x, pred):
+        args = ", ".join(f"Float{precision}({v})" for v in row)
+        np.testing.assert_equal(float(jl.seval(f"{d.name}({args})")), expected)
+    t, a, b, c = sympy.symbols("t a b c", real=True)
+    assert backend.symbolic(d, lib, t, a, b, c) == sympy.Piecewise(
+        (a / b, t > 0), (c, True)
+    )

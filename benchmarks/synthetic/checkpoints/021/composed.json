@@ -1,0 +1,134 @@
+[
+  {
+    "seed": 0,
+    "conditional": false,
+    "composed": true,
+    "roles": [
+      2,
+      0,
+      1
+    ],
+    "equation": "y = (x2 * -0.05593937314068848 - x1 * -0.5548265645416611) * ((x1 * 0.13026102817273408 + x0 * (x1 + -0.9405859816208642)) * -0.8946671886470168 + (x1 + 0.9431926755100449))",
+    "expanded": "(((x2 * -0.05593937314068848) - (x1 * -0.5548265645416611)) * ((((x1 * 0.13026102817273408) + (x0 * (x1 + -0.9405859816208642))) * -0.8946671886470168) + (x1 + 0.9431926755100449)))",
+    "test_calls": 512,
+    "mse": 0.054311581242234425,
+    "max_absolute_error": 1.5722526067052085,
+    "boundary_max_error": 1.5722526067052085,
+    "iterations": 24,
+    "fit_seconds": 29.389611252117902,
+    "random_max_error": 1.4478816708261064,
+    "equality_max_error": 1.312850902268969,
+    "adjacent_max_error": 1.5722526067052085,
+    "boundary_probes": false
+  },
+  {
+    "seed": 0,
+    "conditional": true,
+    "composed": true,
+    "roles": [
+      2,
+      0,
+      1
+    ],
+    "equation": "y = where_positive(x1 + -0.9305920494342982 * x2, x1, x1 * x0)",
+    "expanded": "where_positive((x1 + (-0.9305920494342982 * x2)), x1, (x1 * x0))",
+    "test_calls": 512,
+    "mse": 0.04214779177482182,
+    "max_absolute_error": 1.698390561446476,
+    "boundary_max_error": 1.698390561446476,
+    "iterations": 24,
+    "fit_seconds": 21.55532317305915,
+    "random_max_error": 1.5553531988816545,
+    "equality_max_error": 1.5009472699806339,
+    "adjacent_max_error": 1.698390561446476,
+    "boundary_probes": false
+  },
+  {
+    "seed": 1,
+    "conditional": false,
+    "composed": true,
+    "roles": [
+      0,
+      1,
+      2
+    ],
+    "equation": "y = x2 * 0.51221586190207 + (x2 * ((x2 + -0.5397147355324448) * (x2 * x1) * 0.6634998088713896) - x2 * (x2 * -0.46720315583784444))",
+    "expanded": "((x2 * 0.51221586190207) + ((x2 * (((x2 + -0.5397147355324448) * (x2 * x1)) * 0.6634998088713896)) - (x2 * (x2 * -0.46720315583784444))))",
+    "test_calls": 512,
+    "mse": 0.06761518259071048,
+    "max_absolute_error": 1.5842019393221292,
+    "boundary_max_error": 1.0908028824404372,
+    "iterations": 24,
+    "fit_seconds": 7.595834765816107,
+    "random_max_error": 1.5842019393221292,
+    "equality_max_error": 0.8837523248630651,
+    "adjacent_max_error": 1.0908028824404372,
+    "boundary_probes": false
+  },
+  {
+    "seed": 1,
+    "conditional": true,
+    "composed": true,
+    "roles": [
+      0,
+      1,
+      2
+    ],
+    "equation": "y = where_positive(x2 - x0, x2, x2 * x1)",
+    "expanded": "where_positive((x2 - x0), x2, (x2 * x1))",
+    "test_calls": 512,
+    "mse": 0.03302173468949924,
+    "max_absolute_error": 1.680992827473306,
+    "boundary_max_error": 1.680992827473306,
+    "iterations": 24,
+    "fit_seconds": 8.679256821982563,
+    "random_max_error": 0.0,
+    "equality_max_error": 1.680992827473306,
+    "adjacent_max_error": 0.0,
+    "boundary_probes": false
+  },
+  {
+    "seed": 2,
+    "conditional": false,
+    "composed": true,
+    "roles": [
+      2,
+      0,
+      1
+    ],
+    "equation": "y = x1 - -0.050849471988533144 + (x2 - (x1 + -1.213876903900964)) * (x1 * -0.39549550254307697 - x1 * x0 * -0.41640480861350937)",
+    "expanded": "((x1 - -0.050849471988533144) + ((x2 - (x1 + -1.213876903900964)) * ((x1 * -0.39549550254307697) - ((x1 * x0) * -0.41640480861350937))))",
+    "test_calls": 512,
+    "mse": 0.05223528450307728,
+    "max_absolute_error": 0.9985889843931405,
+    "boundary_max_error": 0.9985889843931405,
+    "iterations": 24,
+    "fit_seconds": 7.375772355124354,
+    "random_max_error": 0.7312168870549334,
+    "equality_max_error": 0.9985889843931405,
+    "adjacent_max_error": 0.8771971993990427,
+    "boundary_probes": false
+  },
+  {
+    "seed": 2,
+    "conditional": true,
+    "composed": true,
+    "roles": [
+      2,
+      0,
+      1
+    ],
+    "equation": "y = where_positive(x1 - x2, x1, x1 * x0)",
+    "expanded": "where_positive((x1 - x2), x1, (x1 * x0))",
+    "test_calls": 512,
+    "mse": 0.04432379248358816,
+    "max_absolute_error": 1.9249186044669253,
+    "boundary_max_error": 1.9249186044669253,
+    "iterations": 24,
+    "fit_seconds": 8.53612616402097,
+    "random_max_error": 0.0,
+    "equality_max_error": 1.9249186044669253,
+    "adjacent_max_error": 0.0,
+    "boundary_probes": false
+  }
+]

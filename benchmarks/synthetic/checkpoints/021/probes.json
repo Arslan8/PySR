@@ -1,0 +1,134 @@
+[
+  {
+    "seed": 0,
+    "conditional": false,
+    "composed": true,
+    "boundary_probes": true,
+    "roles": [
+      2,
+      0,
+      1
+    ],
+    "equation": "y = (x1 * ((0.784386518220523 - x1) * 1.2265696855763657 * (x0 + x1 * (x2 + 0.3185254873052041)) + x1) * 0.5848961215787395 + x1) * 0.63561139227554",
+    "expanded": "((((x1 * ((((0.784386518220523 - x1) * 1.2265696855763657) * (x0 + (x1 * (x2 + 0.3185254873052041)))) + x1)) * 0.5848961215787395) + x1) * 0.63561139227554)",
+    "test_calls": 512,
+    "mse": 0.059805058811397735,
+    "max_absolute_error": 1.661477655470211,
+    "boundary_max_error": 1.661477655470211,
+    "iterations": 24,
+    "fit_seconds": 30.83767924713902,
+    "random_max_error": 1.503057952824546,
+    "equality_max_error": 0.7982337863826585,
+    "adjacent_max_error": 1.661477655470211
+  },
+  {
+    "seed": 0,
+    "conditional": true,
+    "composed": true,
+    "boundary_probes": true,
+    "roles": [
+      2,
+      0,
+      1
+    ],
+    "equation": "f1(a0) = where_positive(-2.3919298003440344, -0.8926249667939811, a0)\ny = where_positive(x1, x1, x1 * (f1(x0) + x2 * x2))",
+    "expanded": "where_positive(x1, x1, (x1 * (where_positive(-2.3919298003440344, -0.8926249667939811, x0) + (x2 * x2))))",
+    "test_calls": 512,
+    "mse": 0.06709497356635268,
+    "max_absolute_error": 1.698390561446476,
+    "boundary_max_error": 1.698390561446476,
+    "iterations": 24,
+    "fit_seconds": 21.23571234708652,
+    "random_max_error": 1.5553531988816545,
+    "equality_max_error": 0.9652149430392942,
+    "adjacent_max_error": 1.698390561446476
+  },
+  {
+    "seed": 1,
+    "conditional": false,
+    "composed": true,
+    "boundary_probes": true,
+    "roles": [
+      0,
+      1,
+      2
+    ],
+    "equation": "y = x2 * ((x2 + x1 - x2 * x1 + (x2 + x1)) * 0.21415352284870956 + 0.5275624062414779)",
+    "expanded": "(x2 * (((((x2 + x1) - (x2 * x1)) + (x2 + x1)) * 0.21415352284870956) + 0.5275624062414779))",
+    "test_calls": 512,
+    "mse": 0.06626166116142572,
+    "max_absolute_error": 1.3242297834757055,
+    "boundary_max_error": 1.0627037915920083,
+    "iterations": 24,
+    "fit_seconds": 6.952503897016868,
+    "random_max_error": 1.3242297834757055,
+    "equality_max_error": 0.858248622464562,
+    "adjacent_max_error": 1.0627037915920083
+  },
+  {
+    "seed": 1,
+    "conditional": true,
+    "composed": true,
+    "boundary_probes": true,
+    "roles": [
+      0,
+      1,
+      2
+    ],
+    "equation": "y = x2 * where_positive(x2 - where_positive(x1, -0.04363866603502219, x0), 0.9687525206800114, x1)",
+    "expanded": "(x2 * where_positive((x2 - where_positive(x1, -0.04363866603502219, x0)), 0.9687525206800114, x1))",
+    "test_calls": 512,
+    "mse": 0.03906049535416338,
+    "max_absolute_error": 1.680992827473306,
+    "boundary_max_error": 1.680992827473306,
+    "iterations": 24,
+    "fit_seconds": 8.57730608410202,
+    "random_max_error": 0.5400190281306736,
+    "equality_max_error": 1.680992827473306,
+    "adjacent_max_error": 0.5180727805959751
+  },
+  {
+    "seed": 2,
+    "conditional": false,
+    "composed": true,
+    "boundary_probes": true,
+    "roles": [
+      2,
+      0,
+      1
+    ],
+    "equation": "y = (x1 - x1 * (0.6594558888606427 - x0) * (x2 * 0.46702621633938685 - -0.5602240172059014 - x1)) * 0.7866284132883746",
+    "expanded": "((x1 - ((x1 * (0.6594558888606427 - x0)) * (((x2 * 0.46702621633938685) - -0.5602240172059014) - x1))) * 0.7866284132883746)",
+    "test_calls": 512,
+    "mse": 0.06807701520297452,
+    "max_absolute_error": 1.57253011237154,
+    "boundary_max_error": 1.57253011237154,
+    "iterations": 24,
+    "fit_seconds": 6.768469384172931,
+    "random_max_error": 1.0937698823817217,
+    "equality_max_error": 1.57253011237154,
+    "adjacent_max_error": 1.3410299736736593
+  },
+  {
+    "seed": 2,
+    "conditional": true,
+    "composed": true,
+    "boundary_probes": true,
+    "roles": [
+      2,
+      0,
+      1
+    ],
+    "equation": "y = where_positive(where_positive(x2 - x1, -2.1017454790515124, 1.1481279812339291), x1, x1 * x0)",
+    "expanded": "where_positive(where_positive((x2 - x1), -2.1017454790515124, 1.1481279812339291), x1, (x1 * x0))",
+    "test_calls": 512,
+    "mse": 0.0,
+    "max_absolute_error": 0.0,
+    "boundary_max_error": 0.0,
+    "iterations": 24,
+    "fit_seconds": 8.521116284187883,
+    "random_max_error": 0.0,
+    "equality_max_error": 0.0,
+    "adjacent_max_error": 0.0
+  }
+]

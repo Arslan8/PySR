@@ -19,6 +19,16 @@ alongside automatically proposed components, within the active library
 budget. An incompatible definition gets a recorded rejection. Selection
 still uses complete-model performance and complexity.
 
+Uniform calls almost surely miss exact equality between two continuous
+inputs. With `boundary_probes=True`, the first call in each group of eight
+tries zero for one randomly chosen input. The second tries an equal value
+for two randomly chosen inputs, sampled from the intersection of their
+bounds. If the intervention falls outside the input contract, the original
+uniform draw is used. Each split starts its own schedule. Applied probes
+are labeled in the query log and count toward the same call budget.
+This option changes the training and selection distributions. The default
+uses independent uniform inputs.
+
 For a stateful scalar-output function, pass a reset callback and one bound
 per positional input. The history fitter compares affine rules over past
 and current inputs with affine rules that also use past predicted outputs.
@@ -139,7 +149,7 @@ Selection minimizes validation MSE divided by validation target variance (scale 
 
 ## Numerical semantics and compatibility
 
-This implementation supports scalar Float32 and Float64, the binary primitives `+`, `-`, `*`, `/`, and unary `abs`. A constant carries its precision and exact hexadecimal floating-point value. Search can fit ordinary constants in call arguments. Constants inside an immutable definition are fixed literals and charged to the definition. Ordinary division retains its singularity. The outer evaluator propagates a nonfinite intermediate as NaN, rejects invalid complete candidates on either split, and returns NaN for an invalid prediction row.
+This implementation supports scalar Float32 and Float64, the binary primitives `+`, `-`, `*`, `/`, unary `abs`, and the ternary primitive `where_positive(test, yes, no)`. A constant carries its precision and exact hexadecimal floating-point value. Search can fit ordinary constants in call arguments. Constants inside an immutable definition are fixed literals and charged to the definition. Ordinary division retains its singularity. To search piecewise equations, include `3: ["where_positive"]` in `base_operators`. Search constructs the test and both branches as ordinary scalar expressions. Positive tests select the second argument. Negative tests and both signed zeros select the third. Evaluation is eager and requires all three arguments to be finite, including the unused branch. The SymPy mapping expresses the piecewise formula on this finite domain. The outer evaluator propagates a nonfinite intermediate as NaN, rejects invalid complete candidates on either split, and returns NaN for an invalid prediction row.
 
 The same validated body supplies the Julia function, SymPy mapping, numerical evaluator, and structural expansion. The staged adapter defers eager symbolic export. It registers Julia definitions in dependency order and evaluates them in the serial process. The numerical predictions and bounded expanded export come from the saved AST. This scalar driver supports serial search. The tensor driver below shares its registry and selection machinery.
 

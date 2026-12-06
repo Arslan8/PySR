@@ -1,0 +1,134 @@
+[
+  {
+    "seed": 0,
+    "conditional": false,
+    "roles": [
+      2,
+      0,
+      1
+    ],
+    "equation": "y = x1 - (x2 + 0.7334794228801992) * 0.3712303162069225 * (x1 + (x1 - x0 - x0))",
+    "expanded": "(x1 - (((x2 + 0.7334794228801992) * 0.3712303162069225) * (x1 + ((x1 - x0) - x0))))",
+    "test_calls": 512,
+    "mse": 0.05672635409862281,
+    "max_absolute_error": 0.9474802019581181,
+    "boundary_max_error": 0.8649428876439441,
+    "iterations": 24,
+    "fit_seconds": 28.9069433119148,
+    "random_max_error": 0.9474802019581181,
+    "equality_max_error": 0.8649428876439441,
+    "adjacent_max_error": 0.8396647302112317,
+    "composed": false,
+    "boundary_probes": false
+  },
+  {
+    "seed": 0,
+    "conditional": true,
+    "roles": [
+      2,
+      0,
+      1
+    ],
+    "equation": "y = where_positive(x2, x0, x1)",
+    "expanded": "where_positive(x2, x0, x1)",
+    "test_calls": 512,
+    "mse": 0.0,
+    "max_absolute_error": 0.0,
+    "boundary_max_error": 0.0,
+    "iterations": 24,
+    "fit_seconds": 23.78313354193233,
+    "random_max_error": 0.0,
+    "equality_max_error": 0.0,
+    "adjacent_max_error": 0.0,
+    "composed": false,
+    "boundary_probes": false
+  },
+  {
+    "seed": 1,
+    "conditional": false,
+    "roles": [
+      0,
+      1,
+      2
+    ],
+    "equation": "y = (x1 + (x0 + -0.5875946360936893) * ((x2 - (x1 + 0.0028574717873621194) * 0.9904214677977198) * -0.8015942644112026)) * 0.9944790454501148",
+    "expanded": "((x1 + ((x0 + -0.5875946360936893) * ((x2 - ((x1 + 0.0028574717873621194) * 0.9904214677977198)) * -0.8015942644112026))) * 0.9944790454501148)",
+    "test_calls": 512,
+    "mse": 0.054773190528491764,
+    "max_absolute_error": 0.9065906642627062,
+    "boundary_max_error": 0.9065906642627062,
+    "iterations": 24,
+    "fit_seconds": 7.172129681101069,
+    "random_max_error": 0.8134079497843306,
+    "equality_max_error": 0.9065906642627062,
+    "adjacent_max_error": 0.6703032806118967,
+    "composed": false,
+    "boundary_probes": false
+  },
+  {
+    "seed": 1,
+    "conditional": true,
+    "roles": [
+      0,
+      1,
+      2
+    ],
+    "equation": "y = where_positive(x0, x1, x2)",
+    "expanded": "where_positive(x0, x1, x2)",
+    "test_calls": 512,
+    "mse": 0.0,
+    "max_absolute_error": 0.0,
+    "boundary_max_error": 0.0,
+    "iterations": 24,
+    "fit_seconds": 9.199838923988864,
+    "random_max_error": 0.0,
+    "equality_max_error": 0.0,
+    "adjacent_max_error": 0.0,
+    "composed": false,
+    "boundary_probes": false
+  },
+  {
+    "seed": 2,
+    "conditional": false,
+    "roles": [
+      2,
+      0,
+      1
+    ],
+    "equation": "y = (x0 * (x2 + 0.629103549744702) - (x2 + -0.5936001767933996) * x1) * 0.8256447220627178",
+    "expanded": "(((x0 * (x2 + 0.629103549744702)) - ((x2 + -0.5936001767933996) * x1)) * 0.8256447220627178)",
+    "test_calls": 512,
+    "mse": 0.05969292765048599,
+    "max_absolute_error": 0.989974652884323,
+    "boundary_max_error": 0.989974652884323,
+    "iterations": 24,
+    "fit_seconds": 6.886184100992978,
+    "random_max_error": 0.8269346545454583,
+    "equality_max_error": 0.8627052208370656,
+    "adjacent_max_error": 0.989974652884323,
+    "composed": false,
+    "boundary_probes": false
+  },
+  {
+    "seed": 2,
+    "conditional": true,
+    "roles": [
+      2,
+      0,
+      1
+    ],
+    "equation": "y = where_positive(x2, x0, x1)",
+    "expanded": "where_positive(x2, x0, x1)",
+    "test_calls": 512,
+    "mse": 0.0,
+    "max_absolute_error": 0.0,
+    "boundary_max_error": 0.0,
+    "iterations": 24,
+    "fit_seconds": 8.543461419874802,
+    "random_max_error": 0.0,
+    "equality_max_error": 0.0,
+    "adjacent_max_error": 0.0,
+    "composed": false,
+    "boundary_probes": false
+  }
+]

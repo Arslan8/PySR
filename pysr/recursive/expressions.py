@@ -10,13 +10,24 @@ from typing import NamedTuple
 
 import numpy as np
 
-PRIMITIVES = {
+COMMON_PRIMITIVES = {
     "+": (2, operator.add),
     "-": (2, operator.sub),
     "*": (2, operator.mul),
     "/": (2, operator.truediv),
     "abs": (1, abs),
 }
+
+
+def _where_positive(test, yes, no):
+    # Like every scalar primitive, require all evaluated arguments to be finite.
+    valid = np.isfinite(test) & np.isfinite(yes) & np.isfinite(no)
+    return np.where(
+        valid, np.where(test > 0, yes, no), np.result_type(test, yes, no).type(np.nan)
+    )
+
+
+PRIMITIVES = COMMON_PRIMITIVES | {"where_positive": (3, _where_positive)}
 
 
 def _reduce_last(fn):
@@ -40,7 +51,8 @@ VECTOR_OPS = {
 }
 
 
-TENSOR_PRIMITIVES = PRIMITIVES | VECTOR_OPS
+TENSOR_PRIMITIVES = COMMON_PRIMITIVES | VECTOR_OPS
+ALL_PRIMITIVES = PRIMITIVES | VECTOR_OPS
 
 
 @dataclass(frozen=True)
@@ -129,9 +141,9 @@ def validate(n, primitives, library, *, slots=None, features=None, precision=64)
         elif (
             t.kind == "primitive"
             and t.value in primitives
-            and t.value in TENSOR_PRIMITIVES
+            and t.value in ALL_PRIMITIVES
         ):
-            arity = TENSOR_PRIMITIVES[t.value][0]
+            arity = ALL_PRIMITIVES[t.value][0]
         elif t.kind == "learned" and t.value in library:
             arity = library[t.value].arity
         else:

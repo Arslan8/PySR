@@ -18,6 +18,21 @@ class RegistrationError(ValueError):
     pass
 
 
+def _install_where_positive():
+    from pysr import jl
+
+    jl.seval(
+        "where_positive(test, yes, no) = (isfinite(test) && isfinite(yes) && isfinite(no)) "
+        "? ifelse(test > zero(test), yes, no) : oftype(test, NaN)"
+    )
+
+
+def _symbolic_where_positive(test, yes, no):
+    import sympy
+
+    return sympy.Piecewise((yes, test > 0), (no, True))
+
+
 def symbolic(d, library, *args):
     import sympy
 
@@ -26,7 +41,11 @@ def symbolic(d, library, *args):
         library,
         None,
         sympy.Float,
-        lambda op, values: PRIMITIVES[op][1](*values),
+        lambda op, values: (
+            _symbolic_where_positive(*values)
+            if op == "where_positive"
+            else PRIMITIVES[op][1](*values)
+        ),
         args,
     )
 
@@ -42,7 +61,7 @@ def register(d):
         if not n.children:
             return render(n, julia=True)
         values = [code(c) for c in n.children]
-        if n.kind == "learned" or len(values) == 1:
+        if n.kind == "learned" or len(values) != 2:
             expr = f"{n.value}({', '.join(values)})"
         else:
             expr = f"({values[0]} {n.value} {values[1]})"
@@ -51,6 +70,8 @@ def register(d):
 
     source = f"{d.name}({', '.join(args)}) = {code(d.body)}"
     try:
+        if any(n.value == "where_positive" for n in d.body.walk()):
+            _install_where_positive()
         jl.seval(source)
         probe = ", ".join([f"Float{d.precision}(1)"] * d.arity)
         if not jl.seval(f"{d.name}({probe}) isa Float{d.precision}"):
@@ -81,13 +102,15 @@ def search(
     operators = {k: list(v) for k, v in primitives.items()}
     for k in active:
         operators.setdefault(library[k].arity, []).append(k)
+    mappings = {k: partial(symbolic, library[k], library) for k in active}
+    if "where_positive" in operators.get(3, []):
+        _install_where_positive()
+        mappings["where_positive"] = _symbolic_where_positive
     model = PySRRegressor(
         operators=operators,
         expression_spec=TreeExportSpec(),
         guesses=guesses or None,
-        extra_sympy_mappings={
-            k: partial(symbolic, library[k], library) for k in active
-        },
+        extra_sympy_mappings=mappings,
         logger_spec=counter,
         niterations=iterations,
         populations=4,

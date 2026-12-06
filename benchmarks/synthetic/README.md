@@ -125,3 +125,44 @@ internal memory representation remains unidentified.
 
 [Equations and timings](checkpoints/020/results.json) ·
 [Expanded expression checks](checkpoints/020/ast-audit.json)
+
+## Checkpoint 021
+
+The synthetic callable has three scalar inputs. In the direct task it
+selects one of two inputs according to the sign of the third. In the
+composed task it compares two inputs and returns a product on one branch.
+The generator chooses argument roles by seed. Only the evaluator knows
+those roles. Both arms use arithmetic primitives, and the second arm
+also permits a generic three-argument conditional. No fitted library or
+initial equation is supplied.
+
+```bash
+python benchmarks/synthetic/conditional.py direct-run
+python benchmarks/synthetic/conditional.py composed-run --composed
+python benchmarks/synthetic/conditional.py probe-run --composed --boundary-probes
+```
+
+All 18 fits used 24 search iterations across three rounds, 160 training
+calls and 64 selection calls. Paired grammar arms received identical query
+transcripts. Test inputs include 448 fresh random triples, 32 exact ties
+or signed zeros, and 32 adjacent floating-point values. The optional
+probe schedule used 56 of the 224 training and selection calls for
+randomly chosen coordinate zeros and ties.
+
+| Task and query sampling | Arithmetic-only exact runs | With conditional exact runs | Conditional test MSE by seed |
+|---|---:|---:|---|
+| Direct, uniform | 0/3 | 3/3 | 0, 0, 0 |
+| Composed, uniform | 0/3 | 0/3 | 0.04215, 0.03302, 0.04432 |
+| Composed, with boundary probes | 0/3 | 1/3 | 0.06709, 0.03906, 0 |
+
+“Exact” here means zero maximum absolute error on all 512 held-out calls.
+In the uniform composed runs, seeds 1 and 2 returned the correct value on
+every random triple and both sides adjacent to a tie. Both selected the
+wrong branch at equality. With probes, seed 2 selected an equivalent nested conditional
+expression. Seeds 0 and 1 had higher test MSE with probes. Sampling a
+boundary gives selection evidence about it, while the search still has
+to propose an appropriate equation. A direct switch exercises the supplied
+primitive. The composed task also requires finding the predicate and branch
+expressions. [Direct results](checkpoints/021/direct.json) ·
+[Composed results](checkpoints/021/composed.json) ·
+[Boundary-probe results](checkpoints/021/probes.json)

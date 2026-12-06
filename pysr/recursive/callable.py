@@ -11,6 +11,22 @@ from .history import FeedbackHistoryModel, fit_feedback_history, fit_input_histo
 from .symbolic_history import RecursiveHistoryPySRRegressor
 
 
+def _boundary_probe(row, bounds, index, rng):
+    """Modify a scheduled call in place and record the applied intervention."""
+    if index % 8 == 0:
+        k = int(rng.integers(len(row)))
+        if bounds[k, 0] <= 0 <= bounds[k, 1]:
+            row[k] = 0
+            return ["zero", k]
+    elif index % 8 == 1 and len(row) > 1:
+        a, b = map(int, rng.choice(len(row), 2, replace=False))
+        lo, hi = max(bounds[a, 0], bounds[b, 0]), min(bounds[a, 1], bounds[b, 1])
+        if lo <= hi:
+            row[a] = row[b] = rng.uniform(lo, hi)
+            return ["tie", a, b]
+    return None
+
+
 def recover_callable(
     function,
     bounds,
@@ -25,6 +41,7 @@ def recover_callable(
     max_order=12,
     estimator=None,
     feedback=None,
+    boundary_probes=False,
 ):
     """Probe a scalar callable. With reset, counts denote episodes of episode_length.
 
@@ -32,6 +49,8 @@ def recover_callable(
     input-history backend accepts one scalar argument per bound. Source may be a Path
     for native functions. A new run directory retains its queries and model.
     """
+    if type(boundary_probes) is not bool:
+        raise ValueError("boundary_probes must be boolean")
     symbolic_history = isinstance(estimator, RecursiveHistoryPySRRegressor)
     feedback_lags = estimator.config["feedback_lags"] if symbolic_history else None
     if feedback is None:
@@ -65,6 +84,11 @@ def recover_callable(
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     rng = np.random.default_rng(seed)
+    probe_rng = (
+        np.random.default_rng(np.random.SeedSequence(seed).spawn(1)[0])
+        if boundary_probes
+        else None
+    )
     manifest = {
         "function": getattr(
             function,
@@ -78,6 +102,7 @@ def recover_callable(
         "selection": selection,
         "episode_length": episode_length if reset is not None else None,
         "seed": seed,
+        "boundary_probes": boundary_probes,
         "feedback": feedback,
         "max_order": max_order if reset is not None and not symbolic_history else None,
         "symbolic_feedback_lags": feedback_lags,
@@ -90,6 +115,7 @@ def recover_callable(
 
         def acquire(split, count):
             episodes = []
+            query_index = 0
             for i in range(count):
                 x = rng.uniform(
                     bounds[:, 0],
@@ -104,12 +130,20 @@ def recover_callable(
                     )
                 y = []
                 for j, row in enumerate(x):
+                    probe = (
+                        _boundary_probe(row, bounds, query_index, probe_rng)
+                        if boundary_probes
+                        else None
+                    )
+                    query_index += 1
                     entry = {
                         "phase": split,
                         "episode": i,
                         "step": j,
                         "args": row.tolist(),
                     }
+                    if probe is not None:
+                        entry["probe"] = probe
                     try:
                         value = float(function(*row))
                         if not np.isfinite(value):

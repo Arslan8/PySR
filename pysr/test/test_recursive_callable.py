@@ -272,3 +272,51 @@ def test_symbolic_history_without_feedback(tmp_path, monkeypatch):
             output=tmp_path / "wrong",
             feedback=True,
         )
+
+
+@pytest.mark.parametrize(
+    "bounds,possible", [([(-1, 2), (0, 3)], True), ([(1, 2), (3, 4)], False)]
+)
+def test_boundary_probes_preserve_budget_and_domain(tmp_path, bounds, possible):
+    class CheckRows:
+        def fit(self, x, y, *, validation_data):
+            for xx, yy in ((x, y), validation_data):
+                np.testing.assert_array_equal(xx.sum(axis=1), yy)
+                assert np.all(
+                    (xx >= np.asarray(bounds)[:, 0]) & (xx <= np.asarray(bounds)[:, 1])
+                )
+
+        def save(self, path):
+            pass
+
+    logs = []
+    for enabled in (False, True):
+        out = tmp_path / str(enabled)
+        recover_callable(
+            lambda a, b: a + b,
+            bounds,
+            output=out,
+            estimator=CheckRows(),
+            training=16,
+            selection=8,
+            boundary_probes=enabled,
+        )
+        logs.append(
+            [
+                json.loads(line)
+                for line in (out / "queries.jsonl").read_text().splitlines()
+            ]
+        )
+    assert len(logs[0]) == len(logs[1]) == 24
+    marked = []
+    for original, query in zip(*logs):
+        if "probe" not in query:
+            assert original == query
+            continue
+        kind, *indices = query["probe"]
+        marked.append(kind)
+        if kind == "zero":
+            assert query["args"][indices[0]] == 0
+        else:
+            assert query["args"][indices[0]] == query["args"][indices[1]]
+    assert marked == (["zero", "tie"] * 3 if possible else [])
