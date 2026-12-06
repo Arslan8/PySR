@@ -24,6 +24,12 @@ measurements do not advance the published ledger.
 The day ends with a reproducible verdict on the compass-to-reset path,
 including any remaining divergence. Whole-filter recovery remains open.
 
+**Checkpoint 058 result.** The first crossing is the output observer's
+accumulated down-position residual. Isolated reset tests passed on 4,096
+calls. Sampled coverage is now 39/222 (17.57%). Nine coupled frames remain
+outside tolerance. The trace and the current search equations are available
+together. [Evidence and replay](checkpoints/058/README.md)
+
 ## Historical plan from published checkpoint 053
 
 The next working day targets the transition from a cold GPS receiver to

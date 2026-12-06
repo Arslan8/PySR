@@ -500,3 +500,37 @@ def test_optional_transferred_operand(monkeypatch, tmp_path):
     )
     model.save(tmp_path)
     np.testing.assert_allclose(model.load(tmp_path).predict(x), y)
+
+
+@pytest.mark.parametrize("precision", [32, 64])
+def test_atan2_in_composable_definition(precision):
+    import sympy
+
+    from pysr import jl
+    from pysr.recursive.expressions import render
+
+    expr = call("atan2", call("-", var(1), var(0)), var(2))
+    body, slots = abstract(expr)
+    op = definition(body, len(slots), {}, {"atan2", "-"}, precision)
+    compact = compress(expr, op)
+    data = np.array(
+        [[0, 1, -1], [0, -1, -1], [0, 0, 0], [0, np.inf, 2]], dtype=f"float{precision}"
+    )
+    got = evaluate(compact, data, {op.name: op})
+    assert got.dtype == data.dtype
+    np.testing.assert_allclose(
+        got, [3 * np.pi / 4, -3 * np.pi / 4, np.nan, np.nan], rtol=1e-6
+    )
+    assert render(expr, julia=True) == "atan2((x1 - x0), x2)"
+    assert render(expr, aliases={}) == "atan2(x1 - x0, x2)"
+    backend.register(op)
+    for row, expected in zip(data, got):
+        args = ", ".join(
+            f"Float{precision}({str(float(row[i])).replace('inf', 'Inf')})"
+            for i in slots
+        )
+        np.testing.assert_allclose(
+            float(jl.seval(f"{op.name}({args})")), expected, rtol=1e-6
+        )
+    a, b, c = sympy.symbols("a b c", real=True)
+    assert backend.symbolic(op, {op.name: op}, a, b, c) == sympy.atan2(a - b, c)

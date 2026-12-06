@@ -4,7 +4,7 @@ from functools import partial
 
 from pysr.expression_specs import ExpressionSpec
 
-from .expressions import PRIMITIVES, Node, constant, interpret, render
+from .expressions import INFIX, PRIMITIVES, Node, constant, interpret, render
 
 
 class TreeExportSpec(ExpressionSpec):
@@ -27,6 +27,14 @@ def _install_where_positive():
     )
 
 
+def _install_atan2():
+    from pysr import jl
+
+    jl.seval(
+        "atan2(y, x) = (isfinite(y) && isfinite(x) && !(iszero(y) && iszero(x))) ? atan(y, x) : oftype(y, NaN)"
+    )
+
+
 def _symbolic_where_positive(test, yes, no):
     import sympy
 
@@ -36,16 +44,19 @@ def _symbolic_where_positive(test, yes, no):
 def symbolic(d, library, *args):
     import sympy
 
+    def apply(op, values):
+        if op == "where_positive":
+            return _symbolic_where_positive(*values)
+        if op == "atan2":
+            return sympy.atan2(*values)
+        return PRIMITIVES[op][1](*values)
+
     return interpret(
         d.body,
         library,
         None,
         sympy.Float,
-        lambda op, values: (
-            _symbolic_where_positive(*values)
-            if op == "where_positive"
-            else PRIMITIVES[op][1](*values)
-        ),
+        apply,
         args,
     )
 
@@ -61,7 +72,7 @@ def register(d):
         if not n.children:
             return render(n, julia=True)
         values = [code(c) for c in n.children]
-        if n.kind == "learned" or len(values) != 2:
+        if n.kind == "learned" or n.value not in INFIX:
             expr = f"{n.value}({', '.join(values)})"
         else:
             expr = f"({values[0]} {n.value} {values[1]})"
@@ -72,6 +83,8 @@ def register(d):
     try:
         if any(n.value == "where_positive" for n in d.body.walk()):
             _install_where_positive()
+        if any(n.value == "atan2" for n in d.body.walk()):
+            _install_atan2()
         jl.seval(source)
         probe = ", ".join([f"Float{d.precision}(1)"] * d.arity)
         if not jl.seval(f"{d.name}({probe}) isa Float{d.precision}"):
@@ -106,6 +119,11 @@ def search(
     if "where_positive" in operators.get(3, []):
         _install_where_positive()
         mappings["where_positive"] = _symbolic_where_positive
+    if "atan2" in operators.get(2, []):
+        import sympy
+
+        _install_atan2()
+        mappings["atan2"] = sympy.atan2
     model = PySRRegressor(
         operators=operators,
         expression_spec=TreeExportSpec(),

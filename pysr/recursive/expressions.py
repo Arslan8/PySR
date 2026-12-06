@@ -27,7 +27,21 @@ def _where_positive(test, yes, no):
     )
 
 
-PRIMITIVES = COMMON_PRIMITIVES | {"where_positive": (3, _where_positive)}
+INFIX = frozenset(("+", "-", "*", "/"))
+
+
+def _atan2(y, x):
+    return np.where(
+        np.isfinite(y) & np.isfinite(x) & ((x != 0) | (y != 0)),
+        np.arctan2(y, x),
+        np.nan,
+    )
+
+
+PRIMITIVES = COMMON_PRIMITIVES | {
+    "where_positive": (3, _where_positive),
+    "atan2": (2, _atan2),
+}
 
 
 def _reduce_last(fn):
@@ -295,7 +309,7 @@ def render(n, *, julia=False, aliases=None, min_precedence=0):
         if julia and n.value.startswith("32:"):
             return value.replace("e", "f") if "e" in value else value + "f0"
         return value
-    if aliases is not None and n.kind == "primitive" and len(n.children) == 2:
+    if aliases is not None and n.kind == "primitive" and n.value in INFIX:
         # Left-associative infix syntax must preserve the actual floating-point tree.
         precedence = 1 if n.value in ("+", "-") else 2
         left = render(n.children[0], aliases=aliases, min_precedence=precedence)
@@ -307,7 +321,7 @@ def render(n, *, julia=False, aliases=None, min_precedence=0):
         from .indexed import IndexedOperator
 
         return "(" + IndexedOperator.decode(n.value).equation(args) + ")"
-    if n.kind == "primitive" and len(args) == 2:
+    if n.kind == "primitive" and n.value in INFIX:
         return f"({args[0]} {n.value} {args[1]})"
     name = aliases[n.value] if aliases is not None and n.kind == "learned" else n.value
     return f"{name}({', '.join(args)})"

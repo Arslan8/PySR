@@ -1,0 +1,59 @@
+#include <AP_Math/AP_Math.h>
+#include <AP_Param/AP_Param.h>
+#include <cstdlib>
+#include <cstring>
+#define GCS_SEND_TEXT(...) ((void)0)
+@CONSTANTS@
+struct NavEKF2_core {
+    using Matrix24=ftype[24][24]; Matrix24 P{};
+    struct { AP_Float _magNoise; int _mag_ef_limit; } config,*frontend=&config;
+    struct { float declination; const auto &compass() const {return *this;}
+        float get_declination() const {return declination;} } dal;
+    struct {QuaternionF quat; Vector3F position,earth_magfield;} stateStruct;
+    struct {QuaternionF quat;} storedOutput[4], outputDataNew,outputDataDelayed,extNavDataDelayed;
+    const unsigned imu_buffer_length=4;
+    QuaternionF prevQuatMagReset,quatAtLastMagReset;
+    struct {Vector3F mag;} magDataDelayed;
+    Vector3F table_earth_field_ga;
+    bool compass{},inFlight{},onGround{},finalInflightYawInit{},finalInflightMagInit{},yawAlignComplete{},
+        magYawResetRequest{},gpsYawResetRequest{},extNavYawResetRequest{},magStateResetRequest{},
+        magFieldLearned{},have_table_earth_field{},inhibitMagStates=true,magStateInitComplete{},sideslip{};
+    unsigned magYawAnomallyCount{}; uint32_t lastYawReset_ms{},imuSampleTime_ms{};
+    ftype posDownAtTakeoff{},posDownAtLastMagReset{},innovYaw{},yawInnovAtLastMagReset{},yawResetAngle{},table_declination{};
+    bool use_compass() const {return compass;}
+    bool assume_zero_sideslip() const {return sideslip;}
+    void readMagData() {} // caller supplies the already recalled magnetic observation
+    void FuseDeclination(ftype){std::abort();}
+    void controlMagYawReset(); QuaternionF calcQuatAndFieldStates(ftype,ftype);
+    void StoreQuatRotate(const QuaternionF&); void recordYawReset(); void recordMagReset();
+    void zeroAttCovOnly(); void alignMagStateDeclination(); ftype MagDeclination(void) const;
+    void zeroRows(Matrix24&,uint8_t,uint8_t); void zeroCols(Matrix24&,uint8_t,uint8_t);
+    @ZERO@
+};
+@MEMBERS@
+extern "C" void magnetic(const double *r,double *q,double *p,double *d){
+    NavEKF2_core c{};
+    c.stateStruct.quat=QuaternionF(q);
+    c.outputDataNew.quat=QuaternionF(q+4);c.outputDataDelayed.quat=QuaternionF(q+8);
+    for(unsigned j=0;j<4;j++) c.storedOutput[j].quat=QuaternionF(q+12+j*4);
+    memcpy(c.P,p,sizeof(c.P)); c.stateStruct.earth_magfield={d[0],d[1],d[2]};
+    c.magDataDelayed.mag={r[0],r[1],r[2]}; c.dal.declination=r[3];
+    c.table_declination=r[4];c.have_table_earth_field=r[5];c.config._mag_ef_limit=r[6];
+    c.table_earth_field_ga={r[7],r[8],r[9]};c.magFieldLearned=r[10];c.config._magNoise.set(r[11]);
+    c.stateStruct.position.z=r[12];c.innovYaw=r[13];c.imuSampleTime_ms=r[14];
+    c.inFlight=r[15];c.onGround=!c.inFlight;c.compass=r[16];
+    c.yawResetAngle=d[3];c.lastYawReset_ms=d[4];c.yawAlignComplete=d[5];c.magStateInitComplete=d[6];
+    c.finalInflightYawInit=d[7];c.finalInflightMagInit=d[8];c.magYawResetRequest=d[9];
+    c.gpsYawResetRequest=d[10];c.magStateResetRequest=d[11];c.posDownAtLastMagReset=d[12];c.yawInnovAtLastMagReset=d[13];
+    c.quatAtLastMagReset=QuaternionF(d+14);c.prevQuatMagReset=QuaternionF(d+18);c.magYawAnomallyCount=d[22];
+    c.posDownAtTakeoff=r[17];
+    c.controlMagYawReset();
+    memcpy(q,&c.stateStruct.quat,sizeof(QuaternionF));memcpy(q+4,&c.outputDataNew.quat,sizeof(QuaternionF));
+    memcpy(q+8,&c.outputDataDelayed.quat,sizeof(QuaternionF));
+    for(unsigned j=0;j<4;j++) memcpy(q+12+j*4,&c.storedOutput[j].quat,sizeof(QuaternionF));
+    memcpy(p,c.P,sizeof(c.P));memcpy(d,&c.stateStruct.earth_magfield,sizeof(Vector3F));
+    d[3]=c.yawResetAngle;d[4]=c.lastYawReset_ms;d[5]=c.yawAlignComplete;d[6]=c.magStateInitComplete;
+    d[7]=c.finalInflightYawInit;d[8]=c.finalInflightMagInit;d[9]=c.magYawResetRequest;
+    d[10]=c.gpsYawResetRequest;d[11]=c.magStateResetRequest;d[12]=c.posDownAtLastMagReset;d[13]=c.yawInnovAtLastMagReset;
+    memcpy(d+14,&c.quatAtLastMagReset,sizeof(QuaternionF));memcpy(d+18,&c.prevQuatMagReset,sizeof(QuaternionF));d[22]=c.magYawAnomallyCount;
+}

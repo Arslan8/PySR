@@ -10,6 +10,7 @@ import attitude_readiness
 import cold_receiver
 import covariance_prediction
 import gps_alignment
+import mag_heading
 import numpy as np
 import post_reset
 import receiver_reset
@@ -95,6 +96,13 @@ def experiment(args):
         native_align,
         lambda rows: attitude_readiness.predicted(rows, fit_alignment["logic"], tree),
     ]
+    magnetic = (
+        mag_heading.NavigationHeading(
+            args.source, args.inventory, args.out / "magnetic"
+        )
+        if args.magnetic_heading
+        else None
+    )
     seed = args.seed
     rng = np.random.default_rng(seed)
     n = 384
@@ -115,6 +123,8 @@ def experiment(args):
         alignment[:, 4] = 0.01
         alignment[:, 9:12] = [1, 0, 1]
         alignment[:, 12] = ep % 3
+        if magnetic:
+            alignment[:, 9:12] = 1
         if not args.aligned_start:
             for k, step in enumerate(aligners):
                 for _ in range(506):
@@ -133,6 +143,8 @@ def experiment(args):
         h[:3] = 1
         h[9:11] = [0.01, 1]
         h[13:16] = [260, 450, 550]
+        if magnetic:
+            rows[:, 31] = 2 + 8
         native_rows = rows.copy()
         fitted_rows = rows.copy()
         x, aux, buf, mem = base
@@ -149,12 +161,27 @@ def experiment(args):
             ]
             for _ in range(2)
         ]
+        all_fitted = fitted_rows
+        if magnetic:
+            magnetic.start(x, ep)
+            warm = np.repeat(rows[:1], 64, axis=0)
+            warm[:, 0:3] = ((int(rows[0, 0]) - np.arange(64, 0, -1) * 250) % 2**32)[
+                :, None
+            ]
+            warm[:, 25:28] = 0
+            start = (int(warm[0, 0]) - 250) % 2**32
+            native_receiver(warm, start, latest=True, unaided=True)
+            all_fitted = np.vstack((warm, fitted_rows))
+            fitted_rows = all_fitted[len(warm) :]
         fitted = receiver_reset.fitted_reader(
-            fitted_rows,
+            all_fitted,
             start,
             geom,
             unaided=lambda states=states: states[1][5][14] != 0,
         )
+        if magnetic:
+            for _ in warm:
+                next(fitted)
         successes = 0
         events = []
         gyro_blocked_after_loss = 0
@@ -162,6 +189,7 @@ def experiment(args):
         increments[:, 5] -= 0.098
         for j in range(n):
             saved = []
+            observer_trace = []
             for k, (control, stages) in enumerate(
                 ((run, machinery.native), (model.step, machinery.fitted))
             ):
@@ -175,7 +203,7 @@ def experiment(args):
                     native_receiver(
                         row[None, :],
                         start,
-                        reset=j == 0,
+                        reset=j == 0 and not magnetic,
                         latest=True,
                         unaided=mode != 0,
                     )[0]
@@ -188,7 +216,7 @@ def experiment(args):
                 if not args.aligned_start:
                     ar = alignment[k]
                     # An external heading service acknowledges the previous reset request.
-                    if j >= 33 and (ar[7] or ar[8]):
+                    if not magnetic and j >= 33 and (ar[7] or ar[8]):
                         ar[6] = 1
                         if k == 0 and yaw_at is None:
                             yaw_at = j
@@ -211,6 +239,10 @@ def experiment(args):
                 s, p, d = control(rr, gg, s, p, d, gate)
                 x[3:9] = s[0]
                 buf[:, 4:] = s[1:]
+                if magnetic:
+                    p = magnetic.step(k, j, ep, ar, x, buf, p, now)
+                    if k == 0 and ar[6] and yaw_at is None:
+                        yaw_at = j
                 mode = int(d[14])
                 if (
                     k == 0
@@ -248,9 +280,19 @@ def experiment(args):
                         passed += int(accepted.sum())
                         rejected += int((~accepted).sum())
                 obs = np.r_[u[:8], np.zeros(3), u[11:15], 0.01, 1.0, 25.0, 0.01]
+                previous_down_integral = mem[11]
                 buf, mem = stages[4](
                     x, obs, buf, mem, j % 4, (j + 1) % 4, now, 30, True
                 )
+                if magnetic:
+                    observer_trace.append(
+                        {
+                            "previous_integral": float(previous_down_integral),
+                            "state_down": float(x[8]),
+                            "delayed_down": float(buf[1, 9]),
+                            "updated_integral": float(mem[11]),
+                        }
+                    )
                 states[k] = [x, aux, buf, mem, p, d, height, rx[0]]
                 saved.append([rx[:37], x, p, buf, mem, d, diagnostic])
             ref, got = saved
@@ -269,6 +311,10 @@ def experiment(args):
                             int(np.argmax(abs(a - b))) for a, b in zip(ref, got)
                         ],
                     }
+                    if magnetic:
+                        first["down_position_integral"] = dict(
+                            zip(("native", "fitted"), observer_trace)
+                        )
             old, new = map(int, ref[5][[16, 14]])
             counts[old, new] += 1
             wrong += int((0 if rows[j, 3] >= 3 else 1) != new)
@@ -315,6 +361,35 @@ def experiment(args):
         "fix_only_wrong_frames": wrong,
         "example": example,
     }
+    if magnetic:
+        missing = sum(set(event) != {"native", "fitted"} for event in magnetic.events)
+        largest = max(
+            (
+                np.max(
+                    np.abs(
+                        np.r_[
+                            event["native"]["frame"],
+                            event["native"]["delta_yaw"],
+                            event["native"]["quaternion"],
+                        ]
+                        - np.r_[
+                            event["fitted"]["frame"],
+                            event["fitted"]["delta_yaw"],
+                            event["fitted"]["quaternion"],
+                        ]
+                    )
+                )
+                for event in magnetic.events
+                if set(event) == {"native", "fitted"}
+            ),
+            default=0.0,
+        )
+        report["magnetic_reset_pass"] = bool(
+            len(magnetic.events) == args.episodes and not missing and largest <= 1e-9
+        )
+        report["max_reset_difference"] = largest
+        report["magnetic_resets"] = magnetic.events
+        report["yaw_reset_frames"] = report.pop("yaw_acknowledgment_frames")
     dest = args.out / "results.json"
     if args.replay:
         if report != json.loads(dest.read_text()):
@@ -322,7 +397,12 @@ def experiment(args):
     else:
         dest.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))
-    if bad or acquired < 12 or not rejected:
+    if (
+        bad
+        or acquired < 12
+        or not rejected
+        or not report.get("magnetic_reset_pass", True)
+    ):
         raise SystemExit(1)
 
 
@@ -332,6 +412,8 @@ if __name__ == "__main__":
         p.add_argument(name, type=Path)
     p.add_argument("--seed", type=int, default=5718)
     p.add_argument("--episodes", type=int, default=24)
-    p.add_argument("--aligned-start", action="store_true")
+    modes = p.add_mutually_exclusive_group()
+    modes.add_argument("--aligned-start", action="store_true")
+    modes.add_argument("--magnetic-heading", action="store_true")
     p.add_argument("--replay", action="store_true")
     experiment(p.parse_args())

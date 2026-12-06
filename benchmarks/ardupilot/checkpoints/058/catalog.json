@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "058/results.json": "ca464adb20c79f3b5a67ada3ce10ad65f218a942299e80bc094762c93362a1f5"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_MagFusion.cpp",
+        "line": 14,
+        "body_hash": "33aa8a0a902779d4793cfde7bd79f861d9e63580153dd2f64321265101a2d77d"
+      },
+      "artifact": "058/results.json",
+      "record": [
+        "failures"
+      ],
+      "evidence": "sampled",
+      "domain": "Integrated effects on 4096 initial alignment and magnetic-state reset calls with a recalled compass vector, inhibited magnetic learning and varied attitude, covariance, stored quaternions, declination sources and prior requests. Excludes other yaw sources and anomaly resets."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 1582,
+        "body_hash": "06268ee3645b96013395733507393353c1abb203925e0eafe1cec7cbba5ef391"
+      },
+      "artifact": "058/results.json",
+      "record": [
+        "failures"
+      ],
+      "evidence": "sampled",
+      "domain": "Integrated effects on 4096 initial alignment and magnetic-state reset calls with a recalled compass vector, inhibited magnetic learning and varied attitude, covariance, stored quaternions, declination sources and prior requests. Excludes other yaw sources and anomaly resets."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 1460,
+        "body_hash": "d42b56e0d4815db81cc919c97ac5a2f08ecf91377f59b0614f3726578878e5e7"
+      },
+      "artifact": "058/results.json",
+      "record": [
+        "failures"
+      ],
+      "evidence": "sampled",
+      "domain": "Integrated effects on 4096 initial alignment and magnetic-state reset calls with a recalled compass vector, inhibited magnetic learning and varied attitude, covariance, stored quaternions, declination sources and prior requests. Excludes other yaw sources and anomaly resets."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Control.cpp",
+        "line": 461,
+        "body_hash": "460fbfddb65c4637c7101db98e99f2637028e117c3e698943a38bfb419a66853"
+      },
+      "artifact": "058/results.json",
+      "record": [
+        "failures"
+      ],
+      "evidence": "sampled",
+      "domain": "Integrated effects on 4096 initial alignment and magnetic-state reset calls with a recalled compass vector, inhibited magnetic learning and varied attitude, covariance, stored quaternions, declination sources and prior requests. Excludes other yaw sources and anomaly resets."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_MagFusion.cpp",
+        "line": 1147,
+        "body_hash": "e054ac38c3d8c4028cd4f54ef7c3d4c3b23f1625d378747c8712a3eec9ce4519"
+      },
+      "artifact": "058/results.json",
+      "record": [
+        "failures"
+      ],
+      "evidence": "sampled",
+      "domain": "Integrated effects on 4096 initial alignment and magnetic-state reset calls with a recalled compass vector, inhibited magnetic learning and varied attitude, covariance, stored quaternions, declination sources and prior requests. Excludes other yaw sources and anomaly resets."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 1666,
+        "body_hash": "e12aea295e04ea55f936cd3692e5624c1f05dfbe676490e33730ea09c85ffd5e"
+      },
+      "artifact": "058/results.json",
+      "record": [
+        "failures"
+      ],
+      "evidence": "sampled",
+      "domain": "Integrated effects on 4096 initial alignment and magnetic-state reset calls with a recalled compass vector, inhibited magnetic learning and varied attitude, covariance, stored quaternions, declination sources and prior requests. Excludes other yaw sources and anomaly resets."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_MagFusion.cpp",
+        "line": 1114,
+        "body_hash": "9a15093640c4c094b5f29c31f14aa28bbb0e7f6c94505a41f01cb649d3007eca"
+      },
+      "artifact": "058/results.json",
+      "record": [
+        "failures"
+      ],
+      "evidence": "sampled",
+      "domain": "Integrated effects on 4096 initial alignment and magnetic-state reset calls with a recalled compass vector, inhibited magnetic learning and varied attitude, covariance, stored quaternions, declination sources and prior requests. Excludes other yaw sources and anomaly resets."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+        "line": 975,
+        "body_hash": "d32ada3ea853647fc89c2f203bf7dadd7f69b28150decc322a3e7d10f1bd4495"
+      },
+      "artifact": "058/results.json",
+      "record": [
+        "failures"
+      ],
+      "evidence": "sampled",
+      "domain": "Integrated effects on 4096 initial alignment and magnetic-state reset calls with a recalled compass vector, inhibited magnetic learning and varied attitude, covariance, stored quaternions, declination sources and prior requests. Excludes other yaw sources and anomaly resets."
+    }
+  ]
+}
