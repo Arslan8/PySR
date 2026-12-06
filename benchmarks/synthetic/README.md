@@ -298,3 +298,39 @@ random search returned a one-state model that predicts six zeros.
 [Six-symbol results](checkpoints/024/six.csv) ·
 [Seven-symbol results](checkpoints/024/seven.csv) ·
 [Eight-symbol results](checkpoints/024/eight.csv)
+
+## Checkpoint 025
+
+The three strategies begin with identical order-seven coverage over the
+three-symbol alphabet. With a per-hypothesis allowance of 6,600 calls and
+a maximum episode length of 32, complete coverage consumes 2,697 calls.
+The two fill strategies spend the remaining 3,903 calls on longer histories.
+Random filling samples symbols independently. Novel filling favors
+continuations that have not yet followed the current seven-symbol window.
+
+```bash
+python benchmarks/synthetic/hidden_stream.py run-eight --length 8 --compare-fill
+python benchmarks/synthetic/hidden_stream.py run-eight --audit-only
+```
+
+| Private trigger length | Complete cycle only | Random fill | Novel fill |
+|---|---:|---:|---:|
+| 7 | 12/12 | 12/12 | 12/12 |
+| 8 | 8/12 | 10/12 | 12/12 |
+| 9 | 2/12 | 4/12 | 3/12 |
+
+The learner received the same input contract and budget ceilings throughout.
+For seed 0, a full challenge suite visited 2,102 distinct eight-symbol
+windows before filling, 3,797 with random filling and 5,027 with novel
+filling. Exact recovery and actual calls varied by target. For length eight,
+actual calls totaled 84,546, 145,731 and 175,219 across twelve fits for
+the three strategies respectively. Discovering a counterexample can trigger
+another round of model refinement and challenges.
+
+All 108 frozen verdicts were rechecked through `StreamMachine.verify`
+using a reference state derived from generator source. Counts require
+agreement on every finite sequence over the input alphabet from reset.
+The CSVs retain a shortest distinguishing input for each failed model.
+[Length seven](checkpoints/025/seven.csv) ·
+[Length eight](checkpoints/025/eight.csv) ·
+[Length nine](checkpoints/025/nine.csv)

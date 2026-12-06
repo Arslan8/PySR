@@ -132,3 +132,48 @@ def test_cycle_probes_cover_windows_across_resets_within_allowance():
     assert sorted(windows) == list(itertools.product(alphabet, repeat=4))
     assert list(_window_words((5,), 3, 9)) == [(5, 5, 5)]
     assert list(_window_words(alphabet, 1, 2)) == [(2,), (4,)]
+
+
+def test_window_fill_preserves_prefix_and_spends_equal_budget():
+    from pysr.recursive.finite_stream import _window_words
+
+    alphabet = (0, 1, 2)
+    plans = {
+        mode: list(_window_words(alphabet, 32, 6600, fill=mode, seed=0))
+        for mode in ("none", "random", "novel")
+    }
+    short = plans["none"]
+    coverage = {}
+    for mode, words in plans.items():
+        assert words[: len(short)] == short
+        assert all(len(w) <= 32 for w in words)
+        coverage[mode] = {w[i : i + 8] for w in words for i in range(len(w) - 7)}
+    assert sum(map(len, plans["random"])) == sum(map(len, plans["novel"])) == 6600
+    assert len(coverage["none"]) < len(coverage["random"]) < len(coverage["novel"])
+    assert plans["novel"] == list(
+        _window_words(alphabet, 32, 6600, fill="novel", seed=0)
+    )
+    # The full first order is already exhausted at this maximum episode length.
+    assert list(_window_words(alphabet, 1, 10, fill="novel")) == [(0,), (1,), (2,)]
+
+
+def test_frozen_stream_verification_requires_closed_product():
+    # A one-state table that always emits zero. The reference emits one
+    # after two consecutive ones; a single test episode could miss this.
+    model = StreamMachine((0, 1), (((0, 0), (0, 0)),))
+
+    def transition(last, symbol):
+        return symbol, int(last == symbol == 1)
+
+    verdict = model.verify(0, transition)
+    assert verdict["status"] == "counterexample"
+    assert verdict["witness"] == (1, 1)
+    assert (verdict["expected"], verdict["predicted"]) == (1, 0)
+    assert model.verify(0, transition, max_pairs=1)["status"] == "inconclusive"
+    assert model.verify(0, lambda state, symbol: (symbol, 0), max_pairs=2) == {
+        "status": "equivalent",
+        "pairs": 2,
+        "edges": 4,
+    }
+    with pytest.raises(ValueError, match="max_pairs"):
+        model.verify(0, transition, max_pairs=0)

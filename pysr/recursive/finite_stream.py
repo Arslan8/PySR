@@ -38,6 +38,52 @@ class StreamMachine:
                 _scalar(output)
         return model
 
+    def verify(self, initial_state, transition, *, max_pairs=100000):
+        """Compare a frozen table against a deterministic reference on its alphabet.
+
+        transition(state, symbol) returns (new_state, output). Reference states
+        must be immutable hashable keys capturing all behavior after reset.
+        """
+        if type(max_pairs) is not int or max_pairs < 1:
+            raise ValueError("max_pairs must be a positive integer")
+        start = (initial_state, 0)
+        queue = deque([start])
+        parents = {start: None}
+        edges = 0
+        while queue:
+            pair = queue.popleft()
+            reference, inferred = pair
+            for symbol, (destination, predicted) in zip(
+                self.alphabet, self.transitions[inferred], strict=True
+            ):
+                following, expected = transition(reference, symbol)
+                edges += 1
+                if predicted != expected:
+                    reverse_word = [symbol]
+                    access = pair
+                    while parents[access] is not None:
+                        access, last = parents[access]
+                        reverse_word.append(last)
+                    return {
+                        "status": "counterexample",
+                        "witness": tuple(reversed(reverse_word)),
+                        "expected": expected,
+                        "predicted": predicted,
+                        "edges": edges,
+                    }
+                after = (following, destination)
+                if after not in parents:
+                    if len(parents) >= max_pairs:
+                        return {
+                            "status": "inconclusive",
+                            "reason": "pair budget",
+                            "pairs": len(parents),
+                            "edges": edges,
+                        }
+                    parents[after] = (pair, symbol)
+                    queue.append(after)
+        return {"status": "equivalent", "pairs": len(parents), "edges": edges}
+
     def format_model(self):
         """Render the learned transition and output for each input in alphabet order."""
         lines = [
@@ -116,7 +162,7 @@ def _systematic_words(model, suffixes):
                         yield word
 
 
-def _window_words(alphabet, max_length, allowance):
+def _window_words(alphabet, max_length, allowance, *, fill="none", seed=0):
     """Split a de Bruijn cycle into overlapping reset-delimited episodes."""
     if not allowance:
         return
@@ -155,8 +201,38 @@ def _window_words(alphabet, max_length, allowance):
                 reverse_cycle.append(alphabet[incoming])
     cycle = tuple(reversed(reverse_cycle))
     linear = cycle + cycle[: order - 1]
+    remaining = allowance
+    used = {}
     for i in range(0, edges, max_length - order + 1):
-        yield linear[i : i + max_length]
+        word = linear[i : i + max_length]
+        remaining -= len(word)
+        if fill == "novel":
+            for j in range(len(word) - order):
+                used.setdefault(word[j : j + order], set()).add(word[j + order])
+        yield word
+
+    if fill == "none" or order == max_length:
+        return
+    # Keep the schedule reproducible across hypotheses so cached complete
+    # episodes can be checked again without spending more target calls.
+    rng = np.random.default_rng(seed)
+    while remaining > order:
+        length = min(max_length, remaining)
+        word = [alphabet[i] for i in rng.integers(base, size=length)]
+        if fill == "novel":
+            for j in range(order, length):
+                prefix = tuple(word[j - order : j])
+                endings = used.setdefault(prefix, set())
+                if len(endings) < base and word[j] in endings:
+                    start = int(rng.integers(base))
+                    for offset in range(base):
+                        symbol = alphabet[(start + offset) % base]
+                        if symbol not in endings:
+                            word[j] = symbol
+                            break
+                endings.add(word[j])
+        yield tuple(word)
+        remaining -= length
 
 
 def fit_stream_machine(
@@ -169,6 +245,7 @@ def fit_stream_machine(
     checks=100,
     systematic_checks=0,
     window_symbols=0,
+    window_fill="none",
     check_length=32,
     seed=0,
     log=None,
@@ -192,6 +269,7 @@ def fit_stream_machine(
             type(v) is not int or v < 0
             for v in (checks, systematic_checks, window_symbols)
         )
+        or window_fill not in ("none", "random", "novel")
         or checks + systematic_checks + window_symbols == 0
         or (
             max_symbols is not None
@@ -293,7 +371,13 @@ def fit_stream_machine(
                 (("random", word) for word in random_words),
                 (
                     ("windows", word)
-                    for word in _window_words(alphabet, check_length, window_symbols)
+                    for word in _window_words(
+                        alphabet,
+                        check_length,
+                        window_symbols,
+                        fill=window_fill,
+                        seed=seed,
+                    )
                 ),
                 (
                     ("systematic", word)
@@ -354,6 +438,7 @@ def recover_discrete_callable(
     check_length=32,
     systematic_checks=0,
     window_symbols=0,
+    window_fill="none",
 ):
     """Learn a Mealy machine from scalar calls and a deterministic reset callback.
 
@@ -370,6 +455,7 @@ def recover_discrete_callable(
         "check_length": check_length,
         "systematic_checks": systematic_checks,
         "window_symbols": window_symbols,
+        "window_fill": window_fill,
     }
     path = Path(output)
     path.mkdir(parents=True, exist_ok=False)

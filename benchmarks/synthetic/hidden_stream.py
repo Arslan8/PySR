@@ -4,7 +4,6 @@ import argparse
 import csv
 import json
 import time
-from collections import deque
 from pathlib import Path
 
 import numpy as np
@@ -26,40 +25,26 @@ def make_target(pattern):
 
 
 def audit(pattern, model):
-    # The reference source retains the last len(pattern)-1 symbols. Explore
-    # its product with the restored transition table from their reset states.
-    queue = deque([((), 0, ())])
-    seen = {((), 0)}
+    # Complete reference state follows from the generator's source. Its adapter
+    # is called only by the independent audit after model selection and reload.
     step, reset = make_target(pattern)
-    edges = 0
-    while queue:
-        memory, state, prefix = queue.popleft()
-        for i, symbol in enumerate(model.alphabet):
-            reset()
-            for old in memory:
-                step(old)
-            expected = step(symbol)
-            dest, actual = model.transitions[state][i]
-            edges += 1
-            if actual != expected:
-                return {
-                    "equivalent": False,
-                    "witness": prefix + (symbol,),
-                    "expected": expected,
-                    "predicted": actual,
-                    "edges": edges,
-                }
-            next_memory = (
-                (memory + (symbol,))[-(len(pattern) - 1) :] if len(pattern) > 1 else ()
-            )
-            pair = next_memory, dest
-            if pair not in seen:
-                seen.add(pair)
-                queue.append((next_memory, dest, prefix + (symbol,)))
-    return {"equivalent": True, "pairs": len(seen), "edges": edges}
+
+    def transition(memory, symbol):
+        reset()
+        for old in memory:
+            step(old)
+        expected = step(symbol)
+        after = (memory + (symbol,))[-(len(pattern) - 1) :] if len(pattern) > 1 else ()
+        return after, expected
+
+    result = model.verify((), transition)
+    status = result.pop("status")
+    if status == "inconclusive":
+        return {"equivalent": None, **result}
+    return {"equivalent": status == "equivalent", **result}
 
 
-def evaluate(out, length=6):
+def evaluate(out, length=6, compare_fill=False):
     if length < 1:
         raise ValueError("expected a positive private pattern length")
     out.mkdir(parents=True, exist_ok=False)
@@ -68,12 +53,17 @@ def evaluate(out, length=6):
         pattern = tuple(
             map(int, np.random.default_rng(1000 + seed).integers(3, size=length))
         )
-        for strategy, checks, check_length, systematic in (
+        strategies = (
             ("random", 1100, 6, 0),
             ("long_random", 206, 32, 0),
             ("systematic", 0, 6, 1100),
             ("windows", 0, 32, 0),
-        ):
+        )
+        if compare_fill:
+            strategies = tuple(
+                (name, 0, 32, 0) for name in ("windows", "random_fill", "novel_fill")
+            )
+        for strategy, checks, check_length, systematic in strategies:
             step, reset = make_target(pattern)
             run = out / f"{seed}-{strategy}"
             start = time.monotonic()
@@ -89,7 +79,12 @@ def evaluate(out, length=6):
                 check_length=check_length,
                 checks=checks,
                 systematic_checks=systematic,
-                window_symbols=6600 if strategy == "windows" else 0,
+                window_symbols=6600
+                if strategy in ("windows", "random_fill", "novel_fill")
+                else 0,
+                window_fill={"random_fill": "random", "novel_fill": "novel"}.get(
+                    strategy, "none"
+                ),
             )
             elapsed = time.monotonic() - start
             stats = json.loads((run / "statistics.json").read_text())
@@ -155,8 +150,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("output", type=Path)
     p.add_argument("--length", type=int, default=6)
+    p.add_argument("--compare-fill", action="store_true")
     p.add_argument("--audit-only", action="store_true")
     args = p.parse_args()
     if not args.audit_only:
-        evaluate(args.output, args.length)
+        evaluate(args.output, args.length, args.compare_fill)
     verify_runs(args.output)

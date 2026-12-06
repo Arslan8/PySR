@@ -114,6 +114,15 @@ hypothesis. The systematic tests extend a shortest route to each reachable
 state and append suffixes that separate observed behaviors. The cycle schedule
 chooses the largest complete window order that fits its symbol allowance and
 maximum episode length. Chunk overlap preserves window coverage at resets.
+By default, `window_fill="none"` stops when the cycle is complete. With
+`window_fill="random"`, the remaining allowance funds random episodes.
+With `window_fill="novel"`, the scheduler favors a symbol that has not yet
+followed the current window within any episode of this suite. It samples
+randomly when all continuations have been seen. Both fill modes respect the
+episode length limit and stop when the remaining allowance cannot cover
+a longer window. Rechecking a hypothesis with the same seed reproduces the
+schedule so the learner can reuse cached episodes.
+
 Passing a bounded suite is empirical. Independent model verification requires
 other evidence, such as an exhaustive comparison with an external reference.
 The construction uses established techniques from finite-state conformance
@@ -126,6 +135,23 @@ exceed either budget is skipped and the run records exhaustion. Enumerating
 all input histories scales exponentially in history length. Probe schedules
 can miss responses that depend on deeper history or a particular reset
 context.
+
+For a source-available reference with a complete state representation, a
+separate verification step can establish numerical equivalence from reset
+over the frozen model's alphabet.
+
+```python
+verdict = frozen.verify(reference_reset_state, reference_transition, max_pairs=100_000)
+```
+
+The caller supplies an immutable hashable reset state and a deterministic
+function `reference_transition(state, symbol) -> (next_state, output)`.
+State equality must preserve all distinctions that can affect future
+outputs. The checker explores reachable pairs of reference and model
+states. It returns `equivalent` after exhausting the reachable graph,
+`counterexample` with a shortest input sequence on an output mismatch, or
+`inconclusive` when the pair limit prevents closure. The learner never
+receives the reference transition or verification result during fitting.
 
 ## Run a search
 
