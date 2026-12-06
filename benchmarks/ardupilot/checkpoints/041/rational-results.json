@@ -1,0 +1,30 @@
+{
+  "columns": [
+    "z",
+    "P[i,8]",
+    "x[i]",
+    "R",
+    "x[8]",
+    "P[i,i]",
+    "P[8,8]"
+  ],
+  "wrapper_sha256": "6208e8c55d929fec6bd77317d7ded706996d8b306f0901256078d2fa8d4f4d38",
+  "atol": 1e-09,
+  "training_calls": 384,
+  "selection_calls": 128,
+  "test_calls": 1024,
+  "results": [
+    {
+      "target": "gain",
+      "passed_calls": 1024,
+      "max_abs_error": 1.3322676295501878e-15,
+      "rmse": 8.086219916637931e-17
+    },
+    {
+      "target": "posterior_state",
+      "passed_calls": 1024,
+      "max_abs_error": 7.602807272633072e-13,
+      "rmse": 4.892275346601485e-14
+    }
+  ]
+}
