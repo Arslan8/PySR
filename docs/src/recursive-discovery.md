@@ -2,6 +2,18 @@
 
 `pysr.recursive.RecursivePySRRegressor` takes numerical observations of one scalar output. A fresh PySR search evolves trees using primitives and any operators discovered in earlier rounds. Each learned operator takes expression arguments. For instance, a unary operator discovered on a feature can subsequently take a product, a constant, or another learned call as its argument.
 
+## Design strategy
+
+The deliverable is an executable equation and the library needed to evaluate it. Show both the equation with named calls and its expansion into primitives so the reader can inspect what each call contributes.
+
+1. Search on training observations within a shared budget. Mine repeated subtrees in the candidate archive and abstract feature leaves into formal slots, preserving repeated arguments and argument order.
+2. Give each definition an immutable identity. A later search can call it on newly constructed arguments, and a later definition can call it. Keep the dependency graph acyclic and the primitives available throughout.
+3. Start a fresh search when the vocabulary changes. Carry compatible expressions forward as seeds and retain the external archive. Record calls returned by later searches so readers can distinguish search reuse from a display-only rewrite.
+4. Select complete models on separate validation observations. Charge the expression and each transitively used definition once. Report compressed size, model-plus-library cost and expanded complexity. Freeze the model before held-out evaluation.
+5. Evaluate hierarchy with the same inputs and total search budget for ordinary PySR, staged primitive search, one-level discovery and recursive discovery. Publish primitive and learned-call equations side by side, including runs where both searches select the same expression.
+
+For executable workloads, the evaluator owns input generation, reset and instrumentation. Test stateful models on whole unseen episodes and let each model advance its own state. Report source-guided composition separately from operators invented and reused by search. Optional hints may order proposals. Each workload must also support a run with hints disabled.
+
 ## Workload independence
 
 The installed `pysr.recursive` package takes numerical observations or a

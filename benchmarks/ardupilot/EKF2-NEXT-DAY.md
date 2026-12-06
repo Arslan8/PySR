@@ -1,6 +1,19 @@
 # ArduPilot EKF2 — next 24 hours of work
 
-## Next working day from checkpoint 061
+## Next working day from checkpoint 063
+
+The next milestone is a held-out comparison against the unmodified native Replay executable when compass and GPS observations arrive. The baseline covers nine logged channels on 6,000 disarmed ground frames with one IMU, optional pressure, and no GPS or compass. Peak absolute error was 2.98e-8 against a 1e-7 tolerance. The separate member ledger stands at 44/222 (19.82%) on its recorded domains. The member harness has exercised GPS entry. GPS entry in the complete executable remains open. [Baseline, commands and limits](checkpoints/063/README.md)
+
+| Engineering hours | Work | Evidence to publish |
+|---|---|---|
+| 0–5 | Extend the benchmark input writer with independently seeded compass and GPS arrivals. Run neither, compass only, GPS only and both on the same ground IMU sequence. | Pin the native revision and save commands, seeds, input hashes and logs. Reproduce the control and identify which configurations reach alignment or GPS entry. |
+| 5–12 | Run the frozen model on development episodes. Locate the first differing frame and channel. Trace the relevant packet timing, heading reset or aiding decision. | Show native and fitted values side by side and preserve the failing prefix. Identify any source-derived inputs or scheduling used to explain it. |
+| 12–20 | Target the first isolated discrepancy. If it admits a symbolic fit, compare primitive and recursive search on identical training calls and iteration budgets, select on separate episodes, then freeze. | Publish equations, definitions used by subsequent search, budgets and elapsed times. Label scheduling repairs as source-guided. Record unchanged or unsuccessful fits. |
+| 20–24 | Replay independent held-out episodes from reset with each trajectory carrying its own state. Run long enough to test aiding entry and record transitions never reached. | Report the nine baseline channels against 1e-7, horizontal position errors and exact frame agreement on observable aiding transitions. Publish per-mode results, first failures and coverage delta on this branch. |
+
+A reproducible divergence is a deliverable for the day. Credit a new member only when its tested input domain, native outputs and held-out comparison are recorded. Output-channel agreement alone leaves the member count unchanged. The workload-specific adapter and diagnostics belong in this benchmark. [Generic recursive design strategy](../../docs/src/recursive-discovery.md#design-strategy)
+
+## Historical plan from checkpoint 061
 
 The ledger records sampled agreement for **43 of 222 indexed EKF2 member
 definitions (19.37%)** on their stated domains. Three ground episodes
