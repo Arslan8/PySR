@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "038/results.json": "722d8440c34c22ec7052c69f3d05cfbebb8ba4546cc1653ca12836d0fc8ab986"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+        "line": 727,
+        "body_hash": "4c730aa5ed27a98a70d55a5fcc6bd7e4bc4e7ab54ac92ab9284c7ca82af20221"
+      },
+      "artifact": "038/results.json",
+      "record": [
+        "held_out"
+      ],
+      "evidence": "sampled",
+      "domain": "4096 independent calls, accepted barometric-mode branch at 200 ms, prior variance [0.1,4], GPS accuracy [0.5,2], position variance [1,4], position and GPS height [-1,1], initial reference height [-16,16], both outputs atol 1e-8"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+        "line": 727,
+        "body_hash": "4c730aa5ed27a98a70d55a5fcc6bd7e4bc4e7ab54ac92ab9284c7ca82af20221"
+      },
+      "artifact": "038/results.json",
+      "record": [
+        "rollouts"
+      ],
+      "evidence": "sampled",
+      "domain": "32 x 64-step accepted-update episodes at 200 ms; reference height and variance carried forward; both outputs atol 1e-8"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+        "line": 727,
+        "body_hash": "4c730aa5ed27a98a70d55a5fcc6bd7e4bc4e7ab54ac92ab9284c7ca82af20221"
+      },
+      "artifact": "038/results.json",
+      "record": [
+        "disabled_gps_control"
+      ],
+      "evidence": "mismatch",
+      "domain": "GPS accuracy flag false, other inputs as held-out calls"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+        "line": 727,
+        "body_hash": "4c730aa5ed27a98a70d55a5fcc6bd7e4bc4e7ab54ac92ab9284c7ca82af20221"
+      },
+      "artifact": "038/results.json",
+      "record": [
+        "innovation_gate_control"
+      ],
+      "evidence": "mismatch",
+      "domain": "delayed GPS height shifted by 32, innovation rejected"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+        "line": 727,
+        "body_hash": "4c730aa5ed27a98a70d55a5fcc6bd7e4bc4e7ab54ac92ab9284c7ca82af20221"
+      },
+      "artifact": "038/results.json",
+      "record": [
+        "other_cadence_control"
+      ],
+      "evidence": "mismatch",
+      "domain": "elapsed time 800 ms instead of 200 ms"
+    }
+  ]
+}

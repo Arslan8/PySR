@@ -1,0 +1,187 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "source": {
+    "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+    "line": 727,
+    "end_line": 765,
+    "signature": "NavEKF2_core::correctEkfOriginHeight()",
+    "parse_error": false,
+    "body_hash": "4c730aa5ed27a98a70d55a5fcc6bd7e4bc4e7ab54ac92ab9284c7ca82af20221"
+  },
+  "helper": {
+    "path": "libraries/AP_Math/AP_Math.cpp",
+    "line": 267,
+    "end_line": 288,
+    "signature": "constrain_value_line(const T amt, const T low, const T high, uint32_t line)",
+    "parse_error": false,
+    "body_hash": "91c44728c64c5e2f668bc2ee50a8f07e5c43f6d54b0ea873a506134ec97dbd7f"
+  },
+  "selection_calls": 128,
+  "training_calls": 512,
+  "dt_ms": 200,
+  "atol": 1e-08,
+  "input_order": [
+    "prior variance",
+    "GPS height accuracy",
+    "down-position variance",
+    "down position",
+    "delayed GPS height",
+    "prior reference height"
+  ],
+  "model_outputs": [
+    "reference height increment",
+    "variance increment"
+  ],
+  "models": [
+    {
+      "numerator": [
+        [
+          [
+            3
+          ],
+          0.00010000000595606438
+        ],
+        [
+          [
+            4
+          ],
+          0.00010000000595589201
+        ],
+        [
+          [
+            0,
+            3
+          ],
+          0.9999999999999827
+        ],
+        [
+          [
+            0,
+            4
+          ],
+          0.9999999999999818
+        ]
+      ],
+      "denominator": [
+        [
+          [],
+          0.00010000000594040395
+        ],
+        [
+          [
+            0
+          ],
+          1.0
+        ],
+        [
+          [
+            2
+          ],
+          0.9999999999999775
+        ],
+        [
+          [
+            1,
+            1
+          ],
+          0.9999999999999873
+        ]
+      ]
+    },
+    {
+      "numerator": [
+        [
+          [
+            0
+          ],
+          -0.00010000000595749686
+        ],
+        [
+          [
+            2
+          ],
+          0.0001000000059576564
+        ],
+        [
+          [
+            0,
+            0
+          ],
+          -0.999999999999998
+        ],
+        [
+          [
+            1,
+            1
+          ],
+          0.00010000000596180667
+        ]
+      ],
+      "denominator": [
+        [
+          [],
+          0.00010000000595568972
+        ],
+        [
+          [
+            0
+          ],
+          1.0
+        ],
+        [
+          [
+            2
+          ],
+          0.9999999999999917
+        ],
+        [
+          [
+            1,
+            1
+          ],
+          0.9999999999999951
+        ]
+      ]
+    }
+  ],
+  "held_out": {
+    "calls": 4096,
+    "failed_calls": 0,
+    "max_abs_error": [
+      1.1546319456101628e-14,
+      5.329070518200751e-15
+    ]
+  },
+  "rollouts": {
+    "calls": 2048,
+    "failed_calls": 0,
+    "max_abs_error": [
+      1.1368683772161603e-13,
+      3.2987501619174964e-14
+    ]
+  },
+  "disabled_gps_control": {
+    "calls": 128,
+    "failed_calls": 128,
+    "max_abs_error": [
+      1.0065867907997197,
+      2.502661635597423
+    ]
+  },
+  "innovation_gate_control": {
+    "calls": 128,
+    "failed_calls": 128,
+    "max_abs_error": [
+      22.983177757696126,
+      2.502661635597423
+    ]
+  },
+  "other_cadence_control": {
+    "calls": 128,
+    "failed_calls": 128,
+    "max_abs_error": [
+      0.0005483701343713676,
+      0.0014141982234005812
+    ]
+  }
+}

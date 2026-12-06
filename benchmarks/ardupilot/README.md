@@ -8,24 +8,24 @@ vehicle and the earlier EKF flight-log experiment.
 
 ## Coverage ledger
 
-Through checkpoint 037, **50 of 21,986 indexed source definitions (0.227%)**
+Through checkpoint 038, **51 of 21,986 indexed source definitions (0.232%)**
 have agreement evidence on a recorded domain. Of these, 43 have an exhaustive
 check on at least one specified finite domain and seven have source-comparison
-evidence only. One further definition has a source-only observation;
-21,935 remain unassessed. Some positive rows also have failures on other domains.
+evidence only. One has sampled agreement only. One further definition has a source-only observation;
+21,934 remain unassessed. Some positive rows also have failures on other domains.
 
 | Source area | Definitions with agreement | Indexed definitions |
 |---|---:|---:|
 | AP_Math | 42 | 589 |
 | Filter | 3 | 131 |
-| AP_NavEKF2 | 4 | 222 |
+| AP_NavEKF2 | 5 | 222 |
 | AP_NavEKF3 | 1 | 283 |
 
 The inventory is for revision `2a3dc4b7bf2507120f7378a7b2fde73185e0c325`.
-Coverage of distinct algorithms is unknown. The four EKF2 library entries
+Coverage of distinct algorithms is unknown. The five EKF2 library entries
 cover isolated functions; full EKF2 recovery remains open. Later synthetic
 experiments exercise the generic learner and add no native coverage rows.
-[Cumulative counts](checkpoints/037/summary.json)
+[Cumulative counts](checkpoints/038/summary.json)
 
 | Task | Evidence at checkpoint 001 |
 |---|---|
@@ -676,3 +676,29 @@ PYTHONPATH=. python benchmarks/ardupilot/baro_offset_input.py --source "$ARDUPIL
 ```
 
 [Source identity, fitted coefficients and results](checkpoints/037/results.json)
+
+### Checkpoint 038 — origin height and its uncertainty on an accepted update
+
+The probe compiles the pinned `NavEKF2_core::correctEkfOriginHeight()`
+body and upstream clamp helper. It supplies the member fields directly.
+Elapsed time is 200 ms, barometric height mode is active, GPS accuracy is
+good, and training positions and GPS heights are small enough for the
+innovation to pass the gate. The oracle returns the new reference height,
+variance and timestamp. Recovery is scored on the first two outputs.
+
+An initial attempt to fit the next variance directly failed its test on
+4,096 of 4,096 calls. Fitting increments in both state coordinates instead
+allowed the same generic rational family (degree at most two) to recover
+the update. The estimator tried numerator and denominator monomials in
+all six numerical inputs. It fitted coefficients on 512 calls and selected
+on 128 calls. The frozen model passed all 4,096 fresh calls (seed 13802)
+and 32 free rollouts of 64 updates at absolute tolerance 1e-8 in each
+coordinate. GPS disabled, a rejected innovation, and 800 ms cadence each
+produced 128 failures in 128 calls. The source definition receives one
+sampled-domain entry with all three mismatches retained. Five scoped tests
+passed. [Measurements and coefficients](checkpoints/038/results.json)
+
+```sh
+PYTHONPATH=. python benchmarks/ardupilot/origin_height_input.py \
+  --source "$ARDUPILOT_SOURCE" --inventory ap-index --out origin-run
+```
