@@ -238,6 +238,10 @@ For a detailed look at more options, see the [options page](https://pysr.ai/opti
 You can also see the full API at [this page](https://pysr.ai/api).
 There are also tips for tuning PySR on [this page](https://pysr.ai/tuning).
 
+### Discover reusable operators
+
+For an opt-in staged search that learns scalar functions from numerical observations and can compose them in later rounds, see [recursive operator discovery](docs/src/recursive-discovery.md).
+
 ### Detailed Example
 
 The following code makes use of as many PySR features as possible.

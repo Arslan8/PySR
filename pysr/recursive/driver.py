@@ -1,0 +1,462 @@
+"""Opt-in staged search with an independent model-plus-library objective."""
+
+from __future__ import annotations
+
+import gzip
+import hashlib
+import json
+import time
+from importlib.metadata import version
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+import numpy as np
+
+from . import backend
+from .expressions import (
+    PRIMITIVES,
+    Node,
+    compress,
+    definition,
+    dependencies,
+    description_length,
+    evaluate,
+    expand,
+    render,
+    size,
+    validate,
+)
+from .mining import mine
+
+
+def versions():
+    from pysr import jl
+
+    return {
+        "pysr": version("pysr"),
+        "numpy": version("numpy"),
+        "juliacall": version("juliacall"),
+        "julia": str(jl.VERSION),
+        "SymbolicRegression": str(jl.seval("pkgversion(SymbolicRegression)")),
+    }
+
+
+def fingerprint(*arrays):
+    digest = hashlib.sha256()
+    for a in arrays:
+        digest.update(str((a.shape, a.dtype.str)).encode())
+        digest.update(a.tobytes())
+    return digest.hexdigest()
+
+
+def diverse(rows, limit):
+    """Keep the best, then representatives of different sizes and root operators."""
+    ordered = sorted(rows, key=lambda r: (r["score"], r["id"]))
+    buckets = set()
+    chosen, rest = [], []
+    for row in ordered:
+        tree = row["tree"]
+        bucket = (
+            row["compressed_size"],
+            tree.kind,
+            tree.value if tree.children else None,
+        )
+        (rest if bucket in buckets else chosen).append(row)
+        buckets.add(bucket)
+    return sorted((chosen + rest)[:limit], key=lambda r: (r["score"], r["id"]))
+
+
+class RecursivePySRRegressor:
+    """Learn scalar operators between fresh serial PySR searches. Budget is in iterations."""
+
+    def __init__(
+        self,
+        *,
+        base_operators=None,
+        rounds=4,
+        total_search_budget=40,
+        max_learned_operators=6,
+        max_operator_arity=4,
+        max_operator_depth=3,
+        archive_size=40,
+        max_proposals=4,
+        max_expanded_size=256,
+        maxsize=24,
+        grace_rounds=2,
+        complexity_penalty=0.001,
+        random_state=0,
+        precision=64,
+    ):
+        if base_operators is None:
+            base_operators = {2: ["+", "-", "*", "/"]}
+        base_operators = {int(k): list(v) for k, v in base_operators.items()}
+        self.config = {
+            "base_operators": base_operators,
+            "rounds": rounds,
+            "total_search_budget": total_search_budget,
+            "max_learned_operators": max_learned_operators,
+            "max_operator_arity": max_operator_arity,
+            "max_operator_depth": max_operator_depth,
+            "archive_size": archive_size,
+            "max_proposals": max_proposals,
+            "max_expanded_size": max_expanded_size,
+            "maxsize": maxsize,
+            "grace_rounds": grace_rounds,
+            "complexity_penalty": complexity_penalty,
+            "random_state": random_state,
+            "precision": precision,
+        }
+        self.primitives = {op for ops in base_operators.values() for op in ops}
+        if not self.primitives or any(
+            PRIMITIVES.get(op, (None,))[0] != k
+            for k, ops in base_operators.items()
+            for op in ops
+        ):
+            raise ValueError("unsupported primitive or incorrect arity")
+        if (
+            precision not in (32, 64)
+            or not 1 <= rounds <= total_search_budget
+            or min(
+                archive_size,
+                max_operator_arity,
+                max_operator_depth,
+                max_expanded_size,
+                grace_rounds,
+                max_proposals,
+            )
+            < 1
+            or max_learned_operators < 0
+            or maxsize < 7
+            or not np.isfinite(complexity_penalty)
+            or complexity_penalty < 0
+        ):
+            raise ValueError("invalid discovery configuration")
+
+    def _data(self, X, y):
+        X, y = (np.asarray(a, dtype=f"float{self.config['precision']}") for a in (X, y))
+        if (
+            X.ndim != 2
+            or min(X.shape) < 1
+            or y.shape != (len(X),)
+            or not np.isfinite(X).all()
+            or not np.isfinite(y).all()
+        ):
+            raise ValueError("expected finite X[n,p], y[n]")
+        return X, y
+
+    def _seeds(self, active):
+        seeds = {}
+        for row in self.equations_[:8]:
+            tree = row["tree"]
+            flat = expand(
+                tree, self.operator_library_, self.config["max_expanded_size"]
+            )
+            packed = (
+                tree
+                if dependencies([tree], self.operator_library_) <= set(active)
+                else flat
+            )
+            for name in active:
+                packed = compress(packed, self.operator_library_[name])
+            for candidate in (packed, flat):
+                if sum(1 for _ in candidate.walk()) <= self.config["maxsize"]:
+                    seeds[candidate.key] = render(candidate, julia=True)
+        return seeds
+
+    def fit(self, X, y, *, validation_data=None):
+        started = time.monotonic()
+        cfg = self.config
+        X, y = self._data(X, y)
+        if validation_data is None:
+            if len(y) < 2:
+                raise ValueError("a validation split requires at least two rows")
+            order = np.random.default_rng(cfg["random_state"]).permutation(len(y))
+            val, train = np.split(order, [max(1, len(y) // 5)])
+            V, target, X, y = X[val], y[val], X[train], y[train]
+        else:
+            V, target = self._data(*validation_data)
+        if V.shape[1] != X.shape[1]:
+            raise ValueError("validation feature count differs")
+        self.n_features_in_ = X.shape[1]
+        self.split_ids_ = {
+            "training": fingerprint(X, y),
+            "selection": fingerprint(V, target),
+        }
+        self.versions_ = versions()
+        self.operator_library_ = {}
+        self.discovery_history_ = []
+        self.equations_ = []
+        self.provenance_ = {}
+        library = self.operator_library_
+        active = []
+        scale = float(np.var(target.astype(float))) or 1.0
+        for index in range(cfg["rounds"]):
+            iterations = cfg["total_search_budget"] // cfg["rounds"] + int(
+                index < cfg["total_search_budget"] % cfg["rounds"]
+            )
+            seeds = self._seeds(active)
+            event = {
+                "round": index,
+                "seed": cfg["random_state"] + index,
+                "iterations": iterations,
+                "active": active.copy(),
+                "guesses": seeds,
+                "candidates": [],
+                "decisions": [],
+            }
+            self.discovery_history_.append(event)
+            pool = {r["tree"]: r for r in self.equations_}
+            seen = set()
+            for tree, origin in backend.search(
+                X,
+                y,
+                primitives=cfg["base_operators"],
+                active=active,
+                statistics=event,
+                library=library,
+                guesses=list(seeds.values()),
+                iterations=iterations,
+                seed=event["seed"],
+                precision=cfg["precision"],
+                maxsize=cfg["maxsize"],
+            ):
+                if tree in seen:
+                    continue
+                seen.add(tree)
+                validate(
+                    tree,
+                    self.primitives,
+                    library,
+                    features=self.n_features_in_,
+                    precision=cfg["precision"],
+                )
+                expanded = size(tree, library)
+                if expanded > cfg["max_expanded_size"]:
+                    continue
+                pred = evaluate(tree, V, library)
+                with np.errstate(all="ignore"):
+                    loss = float(np.mean((pred.astype(float) - target) ** 2) / scale)
+                if (
+                    not np.isfinite(loss)
+                    or not np.isfinite(evaluate(tree, X, library)).all()
+                ):
+                    continue
+                length = description_length([tree], library)
+                row = {
+                    "id": tree.key,
+                    "tree": tree,
+                    "round": index,
+                    "origin": origin,
+                    "loss": loss,
+                    "score": loss + cfg["complexity_penalty"] * length,
+                    "compressed_size": sum(1 for _ in tree.walk()),
+                    "description_length": length,
+                    "expanded_size": expanded,
+                }
+                pool.setdefault(tree, row)
+                used = sorted(dependencies([tree], library))
+                event["candidates"].append(
+                    {
+                        "id": tree.key,
+                        "origin": origin,
+                        "used": used,
+                        "expression": render(tree),
+                        "supplied_guess": tree.key in seeds,
+                    }
+                )
+            self.equations_ = diverse(pool.values(), cfg["archive_size"])
+            if not self.equations_:
+                raise RuntimeError("no finite complete model returned")
+            best = self.equations_[0]
+            needed = dependencies([best["tree"]], library)
+            event["best"] = best["id"]
+            event["best_score"] = best["score"]
+            self._update_status(active, needed, best, index, event)
+            if index + 1 < cfg["rounds"] and cfg["max_learned_operators"]:
+                self._propose(active, index, event, V)
+        self.elapsed_seconds_ = time.monotonic() - started
+        return self
+
+    def _update_status(self, active, needed, best, index, event):
+        cfg = self.config
+        library = self.operator_library_
+        for name in reversed(active.copy()):
+            info = self.provenance_[name]
+            if name in needed:
+                if info["status"] != "accepted":
+                    event["decisions"].append(
+                        {"name": name, "status": "accepted", "model": best["id"]}
+                    )
+                info.update(status="accepted", last_used=index)
+            elif (
+                index - info["last_used"] >= cfg["grace_rounds"]
+                or index == cfg["rounds"] - 1
+            ):
+                # Protect dependencies of younger trials before retiring an ancestor.
+                if any(
+                    name in dependencies([library[k].body], library)
+                    for k in active
+                    if k != name
+                ):
+                    continue
+                info["status"] = "retired"
+                active.remove(name)
+                event["decisions"].append(
+                    {
+                        "name": name,
+                        "status": "retired",
+                        "reason": "outside winning model",
+                    }
+                )
+
+    def _propose(self, active, index, event, V):
+        cfg = self.config
+        library = self.operator_library_
+        proposals = mine(
+            self.equations_,
+            library,
+            self.primitives,
+            cfg["precision"],
+            max_arity=cfg["max_operator_arity"],
+            max_depth=cfg["max_operator_depth"],
+            max_proposals=cfg["max_proposals"],
+            max_expanded_size=cfg["max_expanded_size"],
+        )
+        admitted = 0
+        for rank, d, evidence in proposals:
+            decision = dict(name=d.name, body=d.body.pack(), gain=rank[0], **evidence)
+            event["decisions"].append(decision)
+            if admitted or len(active) >= cfg["max_learned_operators"]:
+                decision.update(status="deferred", reason="trial capacity")
+                continue
+            if not set(d.dependencies) <= set(active):
+                decision.update(status="rejected", reason="inactive dependency")
+                continue
+            source_id = evidence["sources"][0]
+            source = next(r["tree"] for r in self.equations_ if r["id"] == source_id)
+            packed = compress(source, d)
+            trial = {**library, d.name: d}
+            if packed == source or not np.array_equal(
+                evaluate(source, V, library), evaluate(packed, V, trial)
+            ):
+                decision.update(
+                    status="rejected", reason="complete-model rewrite mismatch"
+                )
+                continue
+            try:
+                backend.register(d)
+            except backend.RegistrationError as exc:
+                decision.update(status="rejected", reason=str(exc))
+                continue
+            library[d.name] = d
+            active.append(d.name)
+            admitted += 1
+            decision.update(status="provisional")
+            self.provenance_[d.name] = dict(
+                round=index, last_used=index, status="provisional", **evidence
+            )
+
+    def predict(self, X):
+        X = np.asarray(X, dtype=f"float{self.config['precision']}")
+        if X.ndim != 2 or X.shape[1] != self.n_features_in_ or not np.isfinite(X).all():
+            raise ValueError("expected a finite matrix with fitted feature count")
+        return evaluate(self.equations_[0]["tree"], X, self.operator_library_)
+
+    def export_model(self, expand_operators=False):
+        tree = self.equations_[0]["tree"]
+        if expand_operators:
+            tree = expand(
+                tree, self.operator_library_, self.config["max_expanded_size"]
+            )
+        return render(tree)
+
+    def save(self, directory):
+        path = Path(directory)
+        path.mkdir(parents=True, exist_ok=True)
+        definitions = [
+            {
+                "name": d.name,
+                "body": d.body.pack(),
+                "arity": d.arity,
+                "dependencies": d.dependencies,
+                "arguments": [f"a{i}" for i in range(d.arity)],
+                "key": d.body.key,
+                "type": f"float{d.precision}",
+                "domain": "finite intermediates",
+                "depth": d.depth,
+                "definition_cost": d.definition_cost,
+                "expanded_size": d.expanded_size,
+            }
+            for d in self.operator_library_.values()
+        ]
+        data = {
+            "schema": 1,
+            "config": self.config,
+            "versions": self.versions_,
+            "splits": self.split_ids_,
+            "features": self.n_features_in_,
+            "definitions": definitions,
+            "provenance": self.provenance_,
+            "history": self.discovery_history_,
+            "elapsed_seconds": self.elapsed_seconds_,
+            "models": [dict(r, tree=r["tree"].pack()) for r in self.equations_],
+        }
+        with NamedTemporaryFile(mode="w", dir=path, delete=False) as stream:
+            temporary = Path(stream.name)
+            try:
+                json.dump(data, stream, indent=2, allow_nan=False)
+            except BaseException:
+                temporary.unlink(missing_ok=True)
+                raise
+        temporary.replace(path / "model.json")
+
+    @classmethod
+    def load(cls, directory):
+        path = Path(directory) / "model.json"
+        if path.exists():
+            data = json.loads(path.read_text())
+        else:
+            with gzip.open(path.with_suffix(".json.gz"), "rt") as stream:
+                data = json.load(stream)
+        if data["schema"] != 1:
+            raise ValueError("unsupported registry schema")
+        model = cls(**data["config"])
+        model.n_features_in_ = data["features"]
+        model.operator_library_ = {}
+        for item in data["definitions"]:
+            d = definition(
+                Node.unpack(item["body"]),
+                item["arity"],
+                model.operator_library_,
+                model.primitives,
+                model.config["precision"],
+            )
+            if (
+                d.name != item["name"]
+                or d.expanded_size > model.config["max_expanded_size"]
+            ):
+                raise ValueError("invalid stored definition")
+            model.operator_library_[d.name] = d
+        model.equations_ = []
+        for row in data["models"]:
+            tree = Node.unpack(row["tree"])
+            validate(
+                tree,
+                model.primitives,
+                model.operator_library_,
+                features=model.n_features_in_,
+                precision=model.config["precision"],
+            )
+            if (
+                size(tree, model.operator_library_) > model.config["max_expanded_size"]
+                or tree.key != row["id"]
+            ):
+                raise ValueError("invalid stored expression")
+            model.equations_.append(dict(row, tree=tree))
+        model.versions_, model.split_ids_ = data["versions"], data["splits"]
+        model.discovery_history_, model.provenance_ = (
+            data["history"],
+            data["provenance"],
+        )
+        model.elapsed_seconds_ = data["elapsed_seconds"]
+        return model

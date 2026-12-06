@@ -1,0 +1,270 @@
+"""Mechanism tests. Scripted search results are fixtures, not recovery evidence."""
+
+import json
+import subprocess
+import sys
+
+import numpy as np
+import pytest
+
+from pysr.recursive import RecursivePySRRegressor, backend
+from pysr.recursive.expressions import (
+    Node,
+    abstract,
+    compress,
+    constant,
+    cost,
+    definition,
+    dependencies,
+    description_length,
+    evaluate,
+    expand,
+    size,
+)
+from pysr.recursive.mining import mine
+
+
+def var(i):
+    return Node("variable", i)
+
+
+def call(op, *args):
+    return Node("primitive", op, args)
+
+
+def square(n):
+    return call("*", n, n)
+
+
+def norm(x, y):
+    return call("+", square(x), square(y))
+
+
+def build(tree, library=None, precision=64):
+    body, binding = abstract(tree)
+    return definition(
+        body, len(binding), library or {}, {"+", "-", "*", "/"}, precision
+    )
+
+
+def test_alpha_equivalence_and_support():
+    left, right = norm(var(0), var(1)), norm(var(3), var(4))
+    assert abstract(left)[0] == abstract(right)[0]
+    assert abstract(right)[1] == (3, 4)
+    four = call("+", call("*", var(0), var(1)), call("*", var(2), var(3)))
+    assert abstract(four)[0] != abstract(left)[0]
+    tree = call("-", left, right)
+    row = {"id": tree.key, "tree": tree, "loss": 0.2}
+    proposals = mine(
+        [row, row],
+        {},
+        {"*", "+", "-"},
+        64,
+        max_arity=4,
+        max_depth=2,
+        max_proposals=40,
+        max_expanded_size=100,
+    )
+    d, ev = next((d, ev) for _, d, ev in proposals if d.body == abstract(left)[0])
+    assert ev["bindings"] == [(0, 1), (3, 4)]
+    assert ev["occurrences"] == {row["id"]: 2}
+    assert compress(tree, d).children[1].children == (var(3), var(4))
+    assert compress(four, d) == four
+
+
+@pytest.mark.parametrize("precision", [32, 64])
+def test_nested_composition_domain_and_registration(precision):
+    from pysr import jl
+
+    X = np.array([[1, 2, 3], [2, 4, 0]], dtype=f"float{precision}")
+    d = build(norm(var(0), var(1)), precision=precision)
+    library = {d.name: d}
+    expr = call(
+        "/",
+        Node("learned", d.name, (call("-", var(0), var(1)), square(var(2)))),
+        var(2),
+    )
+    higher = build(expr, library, precision)
+    library[higher.name] = higher
+    compressed = compress(expr, higher)
+    assert higher.depth == 2 and higher.dependencies == (d.name,)
+    expanded = expand(compressed, library, 128)
+    assert expanded == expand(expr, library, 128)
+    pred = evaluate(compressed, X, library)
+    np.testing.assert_equal(pred, evaluate(expanded, X, {}))
+    assert pred.dtype == X.dtype and np.isnan(pred[1])
+    assert size(compressed, library) == sum(1 for _ in expanded.walk())
+    with pytest.raises(ValueError, match="limit"):
+        expand(compressed, library, size(compressed, library) - 1)
+    for op in (d, higher):
+        backend.register(op)
+    for i, row in enumerate(X):
+        args = ", ".join(f"Float{precision}({v})" for v in row)
+        np.testing.assert_equal(float(jl.seval(f"{higher.name}({args})")), pred[i])
+    assert dependencies([compressed], library) == {d.name, higher.name}
+
+
+def test_cost_and_invalid_definitions():
+    tree = norm(var(0), var(1))
+    d = build(tree)
+    lib = {d.name: d}
+    packed = compress(tree, d)
+    assert description_length([packed], lib) > description_length([tree], {})
+    assert (
+        description_length([packed, packed], lib)
+        == 2 * cost(packed) + d.definition_cost
+    )
+    assert description_length([tree], lib) == cost(tree)
+    assert cost(constant(1.5, 64)) == 3
+    with pytest.raises(ValueError, match="unbound"):
+        definition(tree, 2, lib, {"*", "+"}, 64)
+    with pytest.raises(ValueError, match="unknown"):
+        definition(Node("learned", "future", (Node("argument", 0),)), 1, lib, {"*"}, 64)
+
+
+def test_lifecycle_and_fresh_process(monkeypatch, tmp_path):
+    from pysr.recursive import driver
+
+    tree = norm(var(0), var(1))
+
+    # Three trials: an extracted operator, an extracted composition, a later
+    # backend model using the latter with arguments absent from its source.
+    def search(X, y, *, active, library, **kwargs):
+        if not active:
+            yield tree, "front"
+        elif len(active) == 1:
+            yield (
+                call("*", Node("learned", active[0], (var(0), var(1))), var(0)),
+                "front",
+            )
+        else:
+            latest = library[active[-1]]
+            yield Node("learned", latest.name, (square(var(0)), var(1))), "front"
+
+    monkeypatch.setattr(backend, "search", search)
+    monkeypatch.setattr(backend, "register", lambda d: None)
+    X = np.random.default_rng(5).normal(size=(30, 2))
+    y = (X[:, 0] ** 4 + X[:, 1] ** 2) * X[:, 0] ** 2
+
+    # Restrict fixture miner to the illustrated root of each search round.
+    def roots(rows, lib, primitives, precision, **limits):
+        row = max(rows, key=lambda r: r["round"])
+        d = build(row["tree"], lib)
+        return [((1,), d, {"sources": [row["id"]]})]
+
+    monkeypatch.setattr(driver, "mine", roots)
+    model = RecursivePySRRegressor(rounds=3, total_search_budget=7, grace_rounds=3).fit(
+        X, y
+    )
+    assert max(d.depth for d in model.operator_library_.values()) == 2
+    assert sum(e["iterations"] for e in model.discovery_history_) == 7
+    assert model.export_model() != model.export_model(True)
+    np.testing.assert_allclose(model.predict(X), y)
+    model.save(tmp_path)
+    code = """from pysr.recursive import RecursivePySRRegressor
+import numpy as np, sys
+model = RecursivePySRRegressor.load(sys.argv[1])
+print(model.predict([[2,3]])[0])"""
+    out = subprocess.check_output(
+        [sys.executable, "-c", code, str(tmp_path)], text=True
+    )
+    assert float(out.strip().splitlines()[-1]) == 100
+    data = json.loads((tmp_path / "model.json").read_text())
+    assert data["splits"]["training"] != data["splits"]["selection"]
+
+
+@pytest.mark.parametrize("reject", [True, False])
+def test_fallback_retirement(monkeypatch, reject):
+    tree = norm(var(0), var(1))
+    called = []
+
+    def search(X, y, *, active, **kwargs):
+        called.append(tuple(active))
+        yield tree, "front"
+
+    def register(d):
+        if reject:
+            raise backend.RegistrationError("fixture rejection")
+
+    monkeypatch.setattr(backend, "search", search)
+    monkeypatch.setattr(backend, "register", register)
+    X = np.arange(12.0).reshape(6, 2)
+    model = RecursivePySRRegressor(rounds=2, total_search_budget=2, grace_rounds=1).fit(
+        X, np.sum(X * X, axis=1)
+    )
+    assert bool(called[-1]) != reject
+    statuses = [d["status"] for e in model.discovery_history_ for d in e["decisions"]]
+    assert ("rejected" if reject else "retired") in statuses
+    np.testing.assert_equal(model.predict(X), np.sum(X * X, axis=1))
+
+
+def test_real_float32_ternary_seed():
+    from pysr.recursive.expressions import render
+
+    tree = call("+", call("*", var(0), var(1)), call("+", var(2), constant(0.25, 32)))
+    d = build(tree, precision=32)
+    backend.register(d)
+    seed = Node("learned", d.name, (var(0), var(1), var(2)))
+    X = np.random.default_rng(0).normal(size=(40, 3)).astype("float32")
+    library = {d.name: d}
+    stats = {}
+    rows = list(
+        backend.search(
+            X,
+            evaluate(seed, X, library),
+            primitives={2: ["+", "*"]},
+            active=[d.name],
+            library=library,
+            guesses=[render(seed, julia=True)],
+            iterations=1,
+            seed=1,
+            precision=32,
+            maxsize=10,
+            statistics=stats,
+        )
+    )
+    assert (seed, "front") in rows and stats["evaluations"] > 0
+
+
+def test_archive_survives_retirement(monkeypatch, tmp_path):
+    tree = norm(var(0), var(1))
+
+    def search(X, y, *, active, library, **kwargs):
+        yield tree, "front"
+        if active:
+            yield compress(tree, library[active[0]]), "population"
+
+    monkeypatch.setattr(backend, "search", search)
+    X = np.random.default_rng(5).normal(size=(30, 2))
+    model = RecursivePySRRegressor(rounds=2, total_search_budget=2, grace_rounds=1).fit(
+        X, np.sum(X * X, axis=1)
+    )
+    model.save(tmp_path)
+    saved = model.load(tmp_path)
+    archived = next(
+        r["tree"]
+        for r in saved.equations_
+        if dependencies([r["tree"]], saved.operator_library_)
+    )
+    assert (
+        saved.provenance_[
+            next(iter(dependencies([archived], saved.operator_library_)))
+        ]["status"]
+        == "retired"
+    )
+    np.testing.assert_equal(
+        evaluate(archived, X, saved.operator_library_), saved.predict(X)
+    )
+
+
+def test_guard_counts_repeated_composite_arguments_before_expansion():
+    library = {}
+    tree = square(var(0))
+    d = build(tree)
+    library[d.name] = d
+    tree = var(0)
+    for _ in range(40):
+        tree = Node("learned", d.name, (tree,))
+    assert size(tree, library) == 2**41 - 1
+    with pytest.raises(ValueError, match="exceeds limit"):
+        expand(tree, library, 256)

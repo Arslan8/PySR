@@ -1,0 +1,129 @@
+"""Serial staged adapter for PySR 2.7.3 / SymbolicRegression.jl 2.7.2."""
+
+from functools import partial
+
+from pysr.expression_specs import ExpressionSpec
+
+from .expressions import PRIMITIVES, Node, constant, interpret, render
+
+
+class TreeExportSpec(ExpressionSpec):
+    """The external archive consumes trees. Defer expansion until its bound is checked."""
+
+    def create_exports(self, model, equations, search_output, i=None):
+        return equations.iloc[:, :0]
+
+
+class RegistrationError(ValueError):
+    pass
+
+
+def symbolic(d, library, *args):
+    import sympy
+
+    return interpret(
+        d.body,
+        library,
+        None,
+        sympy.Float,
+        lambda op, values: PRIMITIVES[op][1](*values),
+        args,
+    )
+
+
+def register(d):
+    from juliacall import JuliaError
+
+    from pysr import jl
+
+    args = [f"a{i}" for i in range(d.arity)]
+
+    def code(n):
+        if not n.children:
+            return render(n, julia=True)
+        values = [code(c) for c in n.children]
+        if n.kind == "learned" or len(values) == 1:
+            expr = f"{n.value}({', '.join(values)})"
+        else:
+            expr = f"({values[0]} {n.value} {values[1]})"
+        # An invalid intermediate stays invalid even inside a learned operation.
+        return f"(let v = {expr}; isfinite(v) ? v : oftype(v, NaN) end)"
+
+    source = f"{d.name}({', '.join(args)}) = {code(d.body)}"
+    try:
+        jl.seval(source)
+        probe = ", ".join([f"Float{d.precision}(1)"] * d.arity)
+        if not jl.seval(f"{d.name}({probe}) isa Float{d.precision}"):
+            raise RegistrationError("unexpected Julia return type")
+    except JuliaError as exc:
+        raise RegistrationError(str(exc)) from exc
+
+
+def search(
+    X,
+    y,
+    *,
+    primitives,
+    active,
+    library,
+    guesses,
+    iterations,
+    seed,
+    precision,
+    maxsize,
+    statistics,
+):
+    from pysr import PySRRegressor, jl
+
+    from .logger import EvaluationCounter
+
+    counter = EvaluationCounter()
+    operators = {k: list(v) for k, v in primitives.items()}
+    for k in active:
+        operators.setdefault(library[k].arity, []).append(k)
+    model = PySRRegressor(
+        operators=operators,
+        expression_spec=TreeExportSpec(),
+        guesses=guesses or None,
+        extra_sympy_mappings={
+            k: partial(symbolic, library[k], library) for k in active
+        },
+        logger_spec=counter,
+        niterations=iterations,
+        populations=4,
+        population_size=32,
+        ncycles_per_iteration=80,
+        maxsize=maxsize,
+        precision=precision,
+        random_state=seed,
+        parallelism="serial",
+        deterministic=True,
+        warm_start=False,
+        progress=False,
+        verbosity=0,
+        temp_equation_file=True,
+    )
+    model.fit(X, y)
+    statistics["evaluations"] = counter.evaluations
+    DE = jl.SymbolicRegression.InterfaceDynamicExpressionsModule.DE
+
+    def convert(n):
+        degree = int(n.degree)
+        if not degree:
+            if n.constant:
+                return constant(n.val, precision)
+            return Node("variable", int(n.feature) - 1)
+        op = operators[degree][int(n.op) - 1]
+        return Node(
+            "primitive" if op in PRIMITIVES else "learned",
+            op,
+            tuple(convert(DE.get_child(n, i + 1)) for i in range(degree)),
+        )
+
+    populations, hof = model.julia_state_
+    for complexity in model.equations_.complexity:
+        yield convert(DE.get_tree(hof.members[int(complexity) - 1].tree)), "front"
+    for population in populations[0]:
+        for member in population.members:
+            if member.loss < float("inf"):
+                yield convert(DE.get_tree(member.tree)), "population"

@@ -1,0 +1,63 @@
+# Discovering reusable scalar operators
+
+`pysr.recursive.RecursivePySRRegressor` takes numerical observations of one scalar output. A fresh PySR search evolves trees using primitives and any operators discovered in earlier rounds. Each learned operator takes expression arguments. For instance, a unary operator discovered on a feature can subsequently take a product, a constant, or another learned call as its argument.
+
+## Run a search
+
+Install this checkout with `python -m pip install -e .`. From the repository root, run `python examples/recursive_discovery.py` for a complete single-task experiment. The example writes the registry, trial history, and selected models to `run_directory/model.json`.
+
+```python
+from pysr.recursive import RecursivePySRRegressor
+
+model = RecursivePySRRegressor(
+    base_operators={2: ["+", "-", "*", "/"]},
+    rounds=5, total_search_budget=60, random_state=0,
+    max_learned_operators=6, max_operator_arity=4, max_operator_depth=3,
+)
+model.fit(X_train, y_train, validation_data=(X_val, y_val))
+predictions = model.predict(X_test)
+print(model.export_model())
+print(model.export_model(expand_operators=True))
+model.save("run_directory")
+restored = RecursivePySRRegressor.load("run_directory")
+```
+
+Training and selection require finite arrays of shapes `(n, p)` and `(n,)`. Omitting validation data reserves a reproducible random fifth of the rows (at least one). Only the training rows enter Julia's search and constant optimizer. Validation outputs influence many decisions during fitting. Supply a separate untouched test set for an independent performance measurement.
+
+## What the miner sees
+
+The adapter reads the Pareto front and final population members directly from Julia trees. Each tree is copied into immutable Python nodes, translating transient operator indices **before** changing the grammar. The miner sees finite complete models from the current and earlier rounds. The archive deduplicates exact structure and always keeps the best outer score seen. Its other slots favor different compressed sizes and root operators, then quality. The default capacity is 40.
+
+The miner traverses subtrees of 3–12 nodes. It turns the first distinct feature into slot 0, the second into slot 1, and preserves subsequent references to either slot. It preserves operand order, exact typed literals, and learned call identities. It groups by structural equality without commutation, algebraic normalization, or approximate numerical matching. Equal-size matches of one body in a tree are disjoint. Its support estimate is the larger of the number of distinct bindings and the largest count in any one model. Related variants in a population can therefore supply examples without accumulating one independent vote per variant.
+
+A proposal must save expression tokens at a call site. Its ranking uses estimated savings times support, less the definition charge, followed by support, best source loss and a capped count of different source expressions. Up to `max_proposals` ranked proposals enter the history per round. One exploration slot can admit the highest eligible proposal even with negative estimated net savings. This gives a new grammar one trial before the operator has paid for itself. Both strict compression screening and bounded exploration can miss abstractions that become valuable only later.
+
+Before registration, the driver compresses a complete source model and checks identical predictions on selection inputs. Registration also checks the Julia function and return type. A failed check records its reason and leaves the prior archive available. Promotion requires a complete searched model using the definition or a descendant to win under the outer score. Unused operators retire after `grace_rounds` or at the last round. Dependencies of active children stay active. All immutable definitions survive retirement in the saved registry.
+
+## Search and selection costs
+
+`total_search_budget` counts **PySR iterations per fit**, divided across rounds with any remainder assigned to earlier rounds. Each round uses four populations of 32 and 80 cycles per iteration. Trials consume subsequent rounds of this same budget. A Julia logger records the backend's cumulative full-data-equivalent evaluations per round. Equal iteration budgets can consume different evaluation counts and elapsed time. `elapsed_seconds_` measures the whole fit, including JIT compilation in the fit, extraction, mining and registration. Package installation, initial import, saving, and test prediction are outside this timer.
+
+All searches keep the configured primitives. Fresh estimators use serial deterministic search, round-specific seeds and `warm_start=False`. Up to eight archived models supply compatible compressed and expanded guesses subject to `maxsize`. PySR may mutate their arguments, optimize constants, discard them, or find alternatives from scratch. `discovery_history_` distinguishes returned seeds from other searched expressions by exact typed tree identity. A changed constant alone is sufficient to produce a different identity.
+
+The three costs in each `equations_` row are:
+
+| Field | Units and use |
+| --- | --- |
+| `compressed_size` | Number of expression nodes, including every argument and literal. PySR uses unit node prices for its inner search. |
+| `description_length` | Token cost of the selected tree plus each definition in its transitive dependency closure, counted once. A node costs one token. A literal also costs one Float32 payload token or two Float64 payload tokens. A definition costs one header token, one per formal slot, and its body's token cost. A learned call pays one reference token plus its actual arguments. |
+| `expanded_size` | Primitive nodes and leaves after exact inlining. Each definition caches overhead and formal-slot multiplicities, so the driver can enforce `max_expanded_size` on actual arguments before expanding a tree. |
+
+Selection minimizes validation MSE divided by validation target variance (scale 1 for a constant target), plus `complexity_penalty * description_length`. The default penalty is 0.001. These are explicit description-length units with fixed-price symbol references, rather than a statistical probability model. The library charge is local to the model under evaluation. The helper `description_length(models, library)` charges shared definitions once for an explicitly specified collection of models.
+
+## Numerical semantics and compatibility
+
+This implementation supports scalar Float32 and Float64, the binary primitives `+`, `-`, `*`, `/`, and unary `abs`. A constant carries its precision and exact hexadecimal floating-point value. Search can fit ordinary constants in call arguments. Constants inside an immutable definition are fixed literals and charged to the definition. Ordinary division retains its singularity. The outer evaluator propagates a nonfinite intermediate as NaN, rejects invalid complete candidates on either split, and returns NaN for an invalid prediction row.
+
+The same validated body supplies the Julia function, SymPy mapping, numerical evaluator, and structural expansion. The staged adapter defers eager symbolic export. It registers Julia definitions in dependency order and evaluates them in the serial process. The numerical predictions and bounded expanded export come from the saved AST. Multiprocessing, tensor types, multi-task fitting, general anti-unification and population migration are outside this implementation.
+
+This checkout declares PySR 2.7.3 and SymbolicRegression.jl ~2.7.2. The adapter uses arity-keyed `operators`, `guesses`, the default Julia expression representation, `julia_state_` and the backend evaluation logger. Check the recorded versions when porting tree access to another backend. Schema 1 saves JSON for prediction, including split fingerprints, seed schedule, definitions, per-model scores, provenance and lifecycle decisions. Loading validates the schema, bindings, content-derived names and expansion bounds. Backend checkpoint resume is unsupported. The prediction model contains no training rows or dataset-bound feature columns.
+
+`operator_library_` maps stable names to immutable definitions. `provenance_` indexes discovery evidence and current status by the same names. `equations_[0]` is the selected complete model. `discovery_history_` records the round grammar, guesses, returned model IDs, objective winner, proposals and decisions. Use the saved run to audit which calls appeared after a grammar change.
+
+The evidence is predictive. A useful library can differ from the generating formula, and observations of a final output do not identify a unique internal implementation. Corpus-based abstraction and iterative library learning have precedents in [Stitch](https://arxiv.org/abs/2211.16605) and [DreamCoder](https://arxiv.org/abs/2006.08381). Here the corpus comes from symbolic regression searches.
