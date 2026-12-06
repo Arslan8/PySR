@@ -11,6 +11,17 @@ readers entered aiding at 26.24 seconds. The seeds differ, so this timing
 difference cannot isolate a warmup effect. [Cold trajectories](cold-navigation.json) ·
 [Warmed trajectory](navigation.json)
 
+Both original navigation commands exited 1 on a branch-coverage check.
+Every attempted yaw update was applied on the tested ground inputs (782 in
+the warmed trial and 1,440 across the cold episodes, per lane). The runner
+also requires a skipped update. The numerical-agreement and GPS-transition
+checks passed. The follow-up supplies the yaw service's in-flight flag in
+the tail and reverses the first two magnetic field components for 24 input
+frames. This intervention exercises a specific gate using the same startup
+and arrivals as the cold run. Both lanes skipped 7 and applied 1,433 updates.
+All 12,768 frames met tolerance and the runner exited successfully.
+[Matched yaw intervention](yaw-challenge.json)
+
 ## Native interface and evidence
 
 The evaluator compiles the pinned bodies of `InitialiseFilterBootstrap`,
@@ -87,5 +98,6 @@ python "$b/navigation_cycles.py" "$source_dir" "$inventory_dir" /tmp/cold062 \
 ```
 
 Run the angle benchmark with an empty output directory and omit `--replay`
-to refit. For the warmed comparison omit `--cold-readers` and use one episode
+to refit. Add `--yaw-gate-challenge` to the cold command for the matched
+yaw intervention. For the warmed comparison omit `--cold-readers` and use one episode
 with seed 6215.

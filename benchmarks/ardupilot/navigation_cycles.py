@@ -349,6 +349,9 @@ def experiment(args):
                     arrivals[:, 9:12] = np.array(
                         [300.0, 0.0, 200.0]
                     ) + ground_rng.normal(0, 4, (n, 3))
+                if args.yaw_gate_challenge:
+                    # Inject an isolated magnetic reversal after the stationary prefix.
+                    arrivals[ground_frames + 96 : ground_frames + 120, 9:11] *= -1
                 capacity = 1 + ep % 8
                 native_packets = read_compass(arrivals, capacity, initial_stamp)
                 fitted_packets = mag_arrivals.predict(
@@ -518,7 +521,10 @@ def experiment(args):
                             0.35,
                             300,
                             now,
-                            int(not ground_frames),
+                            int(
+                                not ground_frames
+                                or (args.yaw_gate_challenge and j >= ground_frames)
+                            ),
                             mode,
                             aux[[2, 5]],
                         ]
@@ -729,6 +735,8 @@ def experiment(args):
         report["started_from_covariance_init"] = True
         report["gyro_bias_qualified_frames"] = bias_qualified
         report["minimum_maximum_gyro_bias_variance"] = min_worst_bias_var
+    if args.yaw_gate_challenge:
+        report["tail_inflight_yaw_gate_with_reversed_field"] = True
     if args.cold_readers:
         report["receiver_and_tilt_warmup_calls"] = 0
     if args.bootstrap:
@@ -788,6 +796,11 @@ if __name__ == "__main__":
         "--cold-readers",
         action="store_true",
         help="Skip the GPS and tilt warmup before bootstrap navigation",
+    )
+    p.add_argument(
+        "--yaw-gate-challenge",
+        action="store_true",
+        help="Supply the yaw service in-flight gate and reverse the horizontal field briefly after ground startup",
     )
     p.add_argument("--seed", type=int, default=5718)
     p.add_argument("--episodes", type=int, default=24)
@@ -851,6 +864,12 @@ if __name__ == "__main__":
         help="control suppressing unaided horizontal observations on both trajectories",
     )
     args = p.parse_args()
+    if args.yaw_gate_challenge and not (
+        args.bootstrap and args.compass_arrivals and args.yaw_fusion
+    ):
+        p.error(
+            "yaw gate challenge requires bootstrap, compass arrivals and yaw fusion"
+        )
     if args.cold_readers and not args.bootstrap:
         p.error("cold readers requires a bootstrap trial")
     if args.bootstrap and not args.ground_frames:
