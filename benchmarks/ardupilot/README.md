@@ -401,3 +401,40 @@ uint32_t inputs. Pairs with identical equations count as separate source
 definitions with the same behavior. This batch does not count all source
 definitions as distinct algorithms.
 [Inventory identities, equations and verification results](checkpoints/010/results.json)
+
+### Checkpoint 011 — two EKF2 covariance operations
+
+```bash
+OPENBLAS_NUM_THREADS=1 python benchmarks/ardupilot/covariance_input.py --source "$ARDUPILOT_SOURCE" --inventory ap-index --out new-covariance-run
+```
+
+This experiment looks up the two member definitions in the pinned source
+inventory, verifies their byte hashes, and compiles their unchanged C++ bodies
+with a minimal class providing two 24×24 Float32 matrices and an active index
+limit. Calls start with supplied matrices and return the complete updated P.
+This isolates the actual method bodies. The harness does not run the EKF
+scheduler, its constructor, covariance prediction, or a simulated flight.
+
+The learner receives a callable, the matrix dimension and operand count.
+Its grammar combines direct and transposed cell reads with scalar coefficients.
+It can choose up to two predicates on the row, column and supplied integer
+index to select between linear expressions. It fits on 12 independently
+generated calls per method, with asymmetric input matrices, then checks eight
+selection calls. No target equation enters the fit. The frozen expressions
+both use the block where row and column are at most the active index:
+
+| Member | Inside the active block | Outside |
+|---|---|---|
+| ForceSymmetry | (P[i,j] + P[j,i]) / 2 | P[i,j] |
+| CopyCovariances | nextP[i,j] | P[i,j] |
+
+For every index from 0 through 23, the runner exhaustively tests every
+positive coordinate unit matrix in each operand with the other operands
+zero. It compares all output cells. It also tests 24 dense Float32 input
+sets per index with entries sampled in [-16,16]. Dense comparisons cast the
+Float64 prediction back to Float32. An additional all-maximum-finite Float32
+case exercises native intermediate overflow. The symmetry model averages
+in Float64 and can differ from Float32 addition followed by halving on
+extreme inputs. A separate source comparison checks whether the complete
+ForceSymmetry body also occurs in EKF3.
+[Source identities, learned models and results](checkpoints/011/results.json)

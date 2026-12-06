@@ -1,0 +1,76 @@
+{
+  "commit": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "results": [
+    {
+      "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+      "line": 1471,
+      "end_line": 1482,
+      "signature": "NavEKF2_core::ForceSymmetry()",
+      "parse_error": false,
+      "body_hash": "2114e257c858f4990cf5359bdb51168283bd04f7989faeb409a67215b21efa95",
+      "status": "bounded_agreement",
+      "model": {
+        "conditions": [
+          "row<=k",
+          "col<=k"
+        ],
+        "inside": [
+          0.5,
+          0.5
+        ],
+        "outside": [
+          1.0,
+          0.0
+        ]
+      },
+      "max_float32_mismatched_cells": 552,
+      "basis_calls": 13824,
+      "basis_failures": 0,
+      "dense_calls": 576,
+      "dense_failures": 0
+    },
+    {
+      "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+      "line": 1485,
+      "end_line": 1494,
+      "signature": "NavEKF2_core::CopyCovariances()",
+      "parse_error": false,
+      "body_hash": "0984583ee50e303237befbbb4f9dc3d89da35a8f51cc4ceb81cff4b089fc1a7f",
+      "status": "bounded_agreement",
+      "model": {
+        "conditions": [
+          "row<=k",
+          "col<=k"
+        ],
+        "inside": [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        "outside": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "max_float32_mismatched_cells": 0,
+      "basis_calls": 27648,
+      "basis_failures": 0,
+      "dense_calls": 576,
+      "dense_failures": 0
+    }
+  ],
+  "version_comparison": {
+    "comparison_target": {
+      "path": "libraries/AP_NavEKF3/AP_NavEKF3_core.cpp",
+      "line": 1871,
+      "end_line": 1882,
+      "signature": "NavEKF3_core::ForceSymmetry()",
+      "parse_error": false,
+      "body_hash": "bf7075a8136143f7d2c3c2052e4a85be24a9e52ae18e6e3da9099a640119889c"
+    },
+    "identical_braced_body": true
+  }
+}
