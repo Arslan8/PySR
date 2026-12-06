@@ -47,7 +47,9 @@ def score(frozen, target, seed, test, low, composed):
     }
 
 
-def evaluate(out, composed=False, boundary_probes=False):
+def evaluate(
+    out, composed=False, boundary_probes=False, conditional_seed_pool=0, mutate=True
+):
     out.mkdir(parents=True, exist_ok=False)
     results = []
     for seed in (0, 1, 2):
@@ -61,6 +63,8 @@ def evaluate(out, composed=False, boundary_probes=False):
             model = RecursivePySRRegressor(
                 base_operators=grammar,
                 rounds=3,
+                conditional_seed_pool=conditional_seed_pool,
+                conditional_seed_mutations=mutate,
                 total_search_budget=24,
                 random_state=seed,
             )
@@ -84,6 +88,8 @@ def evaluate(out, composed=False, boundary_probes=False):
                     "conditional": conditional,
                     "composed": composed,
                     "boundary_probes": boundary_probes,
+                    "conditional_seed_pool": conditional_seed_pool,
+                    "conditional_seed_mutations": mutate,
                     "roles": [int(v) for v in (test, high, low)],
                     "equation": frozen.format_model(),
                     "expanded": frozen.export_model(expand_operators=True),
@@ -102,5 +108,13 @@ if __name__ == "__main__":
     p.add_argument("output", type=Path)
     p.add_argument("--composed", action="store_true")
     p.add_argument("--boundary-probes", action="store_true")
+    p.add_argument("--conditional-seed-pool", type=int, default=0)
+    p.add_argument("--archive-only", action="store_true")
     args = p.parse_args()
-    evaluate(args.output, args.composed, args.boundary_probes)
+    evaluate(
+        args.output,
+        args.composed,
+        args.boundary_probes,
+        args.conditional_seed_pool,
+        not args.archive_only,
+    )

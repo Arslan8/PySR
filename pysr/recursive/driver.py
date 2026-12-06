@@ -15,6 +15,7 @@ from tempfile import NamedTemporaryFile
 import numpy as np
 
 from . import backend
+from .conditional_seeds import conditional_seeds
 from .expressions import (
     PRIMITIVES,
     Node,
@@ -84,6 +85,8 @@ class RecursivePySRRegressor:
         max_operator_depth=3,
         archive_size=40,
         max_proposals=4,
+        conditional_seed_pool=0,
+        conditional_seed_mutations=True,
         max_expanded_size=256,
         maxsize=24,
         grace_rounds=2,
@@ -103,6 +106,8 @@ class RecursivePySRRegressor:
             "max_operator_depth": max_operator_depth,
             "archive_size": archive_size,
             "max_proposals": max_proposals,
+            "conditional_seed_pool": conditional_seed_pool,
+            "conditional_seed_mutations": conditional_seed_mutations,
             "max_expanded_size": max_expanded_size,
             "maxsize": maxsize,
             "grace_rounds": grace_rounds,
@@ -129,6 +134,9 @@ class RecursivePySRRegressor:
                 max_proposals,
             )
             < 1
+            or type(conditional_seed_pool) is not int
+            or conditional_seed_pool < 0
+            or type(conditional_seed_mutations) is not bool
             or max_learned_operators < 0
             or maxsize < 7
             or not np.isfinite(complexity_penalty)
@@ -275,6 +283,16 @@ class RecursivePySRRegressor:
                 "candidates": [],
                 "decisions": [],
             }
+            if (
+                index
+                and cfg["conditional_seed_pool"]
+                and "where_positive" in self.primitives
+            ):
+                extra, event["conditional_seeding"] = conditional_seeds(
+                    self.equations_, X, y, active, library, cfg, event["seed"]
+                )
+                for tree in extra:
+                    seeds[tree.key] = self._seed_text(tree)
             if index == 0:
                 event["decisions"].extend(initial_decisions)
             self.discovery_history_.append(event)

@@ -166,3 +166,43 @@ primitive. The composed task also requires finding the predicate and branch
 expressions. [Direct results](checkpoints/021/direct.json) ·
 [Composed results](checkpoints/021/composed.json) ·
 [Boundary-probe results](checkpoints/021/probes.json)
+
+## Checkpoint 022
+
+The conditional seeder uses training residuals to combine expression fragments
+from earlier PySR rounds. Each predicate splits the training rows in two. For
+each side, the seeder chooses a branch expression by squared error. One
+variant also tries a single configured primitive applied to feature leaves
+from the archive. The learner receives the same callable, query schedule
+and primitive grammar in each conditional comparison.
+
+```bash
+python benchmarks/synthetic/conditional.py archive-run --composed --boundary-probes --conditional-seed-pool 96 --archive-only
+python benchmarks/synthetic/conditional.py mutation-run --composed --boundary-probes --conditional-seed-pool 96
+python benchmarks/synthetic/conditional_transfer.py second-family-run
+python benchmarks/synthetic/conditional_audit.py mutation-run
+```
+
+| Task, with 512 held-out calls per model | Ordinary staged seeds | Archived fragments | Fragments plus single primitive applications |
+|---|---:|---:|---:|
+| Compare inputs and return a product or input (seeds 0–2) | 1/3 exact | 1/3 exact | 3/3 exact |
+| Test a product and return a difference or quadratic (seeds 3–5) | 0/3 exact | untested | 1/3 exact |
+
+“Exact” means zero maximum absolute error over random, equality or zero,
+and adjacent floating-point test inputs. The first comparison reuses the
+unmodified conditional-arm results from checkpoint 021, with byte-identical
+training and selection calls. The fragment-only arm recovered seed 0
+and lost seed 2. With primitive applications, all three winning equations
+were submitted as seeds and returned on the PySR front in round two.
+Seeding added 0.008–0.010 seconds per fit on those three runs. Each used
+24 PySR iterations, with additional between-round fragment evaluations.
+
+On the second task, the recovered seed-3 equation was
+`where_positive(x2 * x1, x2 - x0, x0 * x0 + x1)`. Seeds 4 and 5 found
+the sign test and difference but approximated the quadratic branch.
+Their held-out MSEs were 0.04822 and 0.04294. No run received a
+workload-specific formula seed or a checkpoint from another fit.
+
+[Equations and measurements](checkpoints/022) include failed runs.
+The audit records backend evaluations, seed-search costs, description
+lengths and the rounds in which a proposed winner returned from search.

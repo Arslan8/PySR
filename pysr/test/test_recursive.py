@@ -320,3 +320,95 @@ def test_strict_conditional_in_learned_definition(precision):
     assert backend.symbolic(d, lib, t, a, b, c) == sympy.Piecewise(
         (a / b, t > 0), (c, True)
     )
+
+
+def test_conditional_seeds_fit_archive_fragments_under_bounds():
+    from pysr.recursive.conditional_seeds import conditional_seeds
+
+    rng = np.random.default_rng(17)
+    X = rng.uniform(-1, 1, (600, 4))
+    test = call("-", var(0), var(1))
+    left = call("+", var(1), var(2))
+    right = call("*", var(2), var(3))
+    target = call("where_positive", test, left, right)
+    archive = [{"id": n.key, "tree": n} for n in (test, left, right)]
+    cfg = RecursivePySRRegressor(
+        conditional_seed_pool=32, conditional_seed_mutations=False
+    ).config
+    y = evaluate(target, X, {})
+    seeds, log = conditional_seeds(archive, X, y, [], {}, cfg, 42)
+    assert seeds[0] == target
+    assert log["rows"] == 512
+    assert [f["sources"][0] for f in log["proposals"][0]["fragments"]] == [
+        n.key for n in (test, left, right)
+    ]
+    limited, stats = conditional_seeds(
+        archive, X, y, [], {}, dict(cfg, conditional_seed_pool=2), 42
+    )
+    assert target not in limited
+    assert stats["fragments_evaluated"] == 2
+    limited, _ = conditional_seeds(
+        archive, X, y, [], {}, dict(cfg, max_expanded_size=5), 42
+    )
+    assert all(size(t, {}) <= 5 for t in limited)
+
+
+def test_conditional_seeds_exclude_inactive_calls():
+    from pysr.recursive.conditional_seeds import conditional_seeds
+
+    d = build(square(var(0)))
+    old = Node("learned", d.name, (var(0),))
+    archive = [{"id": old.key, "tree": old}]
+    X = np.arange(-3.0, 3.0)[:, None]
+    cfg = RecursivePySRRegressor(
+        conditional_seed_pool=8, conditional_seed_mutations=False
+    ).config
+    seeds, stats = conditional_seeds(archive, X, X[:, 0] ** 2, [], {d.name: d}, cfg, 7)
+    assert stats["fragments_evaluated"] == 1
+    assert not seeds
+
+
+def test_conditional_seeds_recombine_leaves_without_expression_templates():
+    from pysr.recursive.conditional_seeds import conditional_seeds
+
+    X = np.random.default_rng(19).uniform(-1, 1, (200, 3))
+    x, y, z = (var(i) for i in range(3))
+    tree = call("where_positive", call("*", x, y), call("+", y, z), call("-", x, z))
+    archive = [{"id": n.key, "tree": n} for n in (x, y, z)]
+    cfg = RecursivePySRRegressor(
+        base_operators={2: ["+", "-", "*"], 3: ["where_positive"]},
+        conditional_seed_pool=96,
+    ).config
+    seeds, stats = conditional_seeds(archive, X, evaluate(tree, X, {}), [], {}, cfg, 0)
+    np.testing.assert_equal(evaluate(seeds[0], X, {}), evaluate(tree, X, {}))
+    assert all(
+        f["kind"] == "primitive_mutation" for f in stats["proposals"][0]["fragments"]
+    )
+
+
+def test_conditional_seed_requires_backend_return_to_enter_archive(monkeypatch):
+    x, y, z = (var(i) for i in range(3))
+    target = call("where_positive", x, y, z)
+    calls = []
+
+    def search(X, values, *, guesses, **kwargs):
+        calls.append(guesses)
+        for leaf in (x, y, z):
+            yield leaf, "front"
+
+    monkeypatch.setattr(backend, "search", search)
+    X = np.random.default_rng(12).uniform(-1, 1, (50, 3))
+    estimator = RecursivePySRRegressor(
+        base_operators={3: ["where_positive"]},
+        conditional_seed_pool=12,
+        rounds=2,
+        total_search_budget=2,
+        max_learned_operators=0,
+    ).fit(X, evaluate(target, X, {}))
+    assert not calls[0]
+    assert "where_positive(x0, x1, x2)" in calls[1]
+    assert not any(row["tree"] == target for row in estimator.equations_)
+    assert (
+        estimator.discovery_history_[1]["conditional_seeding"]["proposals"][0]["id"]
+        == target.key
+    )

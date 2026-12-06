@@ -127,6 +127,26 @@ The adapter reads the Pareto front and final population members directly from Ju
 
 The miner traverses subtrees of 3–12 nodes. It turns the first distinct feature into slot 0, the second into slot 1, and preserves subsequent references to either slot. It preserves operand order, exact typed literals, and learned call identities. It groups by structural equality without commutation, algebraic normalization, or approximate numerical matching. Equal-size matches of one body in a tree are disjoint. Its support estimate is the larger of the number of distinct bindings and the largest count in any one model. Related variants in a population can therefore supply examples without accumulating one independent vote per variant.
 
+When the scalar grammar includes `where_positive`, an optional seed search
+can combine tests and branches from earlier rounds. Set
+`conditional_seed_pool=96` to evaluate up to 96 fragments per subsequent
+round. The default of zero disables this step. Fragments come from archived
+trees. Up to half the pool can contain single unary or binary applications
+of configured primitives to feature leaves encountered in those trees.
+Set `conditional_seed_mutations=False` to use archived fragments alone.
+
+The seeder uses up to 512 training rows. For each candidate test, it finds
+the lowest squared-error branch on each side of zero. Each side must
+contain training observations, and every selected fragment must evaluate
+to finite values over the sampled rows. Complexity and expanded-size
+bounds apply to the combined tree. Up to four trees ranked by normalized
+training error plus the model-and-library penalty enter the next round as
+guesses. A guess enters the archive only if the backend returns it and it
+passes normal complete-model selection. The round log records source model
+IDs, fragment and partition counts, training errors and elapsed time.
+This costs additional work between rounds, with at most quadratic scoring
+work in the fragment limit for each sampled row.
+
 A proposal must save expression tokens at a call site. Its ranking uses estimated savings times support, less the definition charge, followed by support, best source loss and a capped count of different source expressions. Up to `max_proposals` ranked proposals enter the history per round. One exploration slot can admit the highest eligible proposal even with negative estimated net savings. This gives a new grammar one trial before the operator has paid for itself. Both strict compression screening and bounded exploration can miss abstractions that become valuable only later.
 
 Before registration, the driver compresses a complete source model and checks identical predictions on selection inputs. Registration also checks the Julia function and return type. A failed check records its reason and leaves the prior archive available. Promotion requires a complete searched model using the definition or a descendant to win under the outer score. Unused operators retire after `grace_rounds` or at the last round. Dependencies of active children stay active. All immutable definitions survive retirement in the saved registry.

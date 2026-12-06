@@ -1,0 +1,88 @@
+[
+  {
+    "run": "0-False",
+    "backend_evaluations": 35515.0,
+    "seeder_seconds": 0,
+    "fragment_evaluations": 0,
+    "partitions_scored": 0,
+    "proposals": 0,
+    "selected_id": "e248bcf02eb1b81df071ee4e0cc5c051674af1cf353b739b8ecfc2e333bb44e8",
+    "selected_origin": "front",
+    "selected_first_return_round": 2,
+    "selected_proposed_and_returned_rounds": [],
+    "description_length": 33,
+    "expanded_size": 23
+  },
+  {
+    "run": "0-True",
+    "backend_evaluations": 32698.0,
+    "seeder_seconds": 0.007911117980256677,
+    "fragment_evaluations": 192,
+    "partitions_scored": 98,
+    "proposals": 8,
+    "selected_id": "50ae71714795f11ddda7b8d562f8aa6fddf6530e502c0b843d236f33b38a0a44",
+    "selected_origin": "front",
+    "selected_first_return_round": 2,
+    "selected_proposed_and_returned_rounds": [
+      2
+    ],
+    "description_length": 8,
+    "expanded_size": 8
+  },
+  {
+    "run": "1-False",
+    "backend_evaluations": 34336.0,
+    "seeder_seconds": 0,
+    "fragment_evaluations": 0,
+    "partitions_scored": 0,
+    "proposals": 0,
+    "selected_id": "7470cd371947e997bbf477da7181f6223bdb545f46fee327e61f22e12f83eaa5",
+    "selected_origin": "front",
+    "selected_first_return_round": 0,
+    "selected_proposed_and_returned_rounds": [],
+    "description_length": 21,
+    "expanded_size": 17
+  },
+  {
+    "run": "1-True",
+    "backend_evaluations": 32414.0,
+    "seeder_seconds": 0.0071062250062823296,
+    "fragment_evaluations": 192,
+    "partitions_scored": 80,
+    "proposals": 8,
+    "selected_id": "a00d2e62a8c2a0eca2a3484c2b8d32318b99ef6d1aef54d2e0eccec538eb8fbc",
+    "selected_origin": "front",
+    "selected_first_return_round": 2,
+    "selected_proposed_and_returned_rounds": [],
+    "description_length": 14,
+    "expanded_size": 10
+  },
+  {
+    "run": "2-False",
+    "backend_evaluations": 35415.0,
+    "seeder_seconds": 0,
+    "fragment_evaluations": 0,
+    "partitions_scored": 0,
+    "proposals": 0,
+    "selected_id": "6572f55478f5b036b82204c60b055fc12b3aa8adf320a73bdea6e43e99cc869b",
+    "selected_origin": "front",
+    "selected_first_return_round": 2,
+    "selected_proposed_and_returned_rounds": [],
+    "description_length": 25,
+    "expanded_size": 17
+  },
+  {
+    "run": "2-True",
+    "backend_evaluations": 31728.0,
+    "seeder_seconds": 0.008872627979144454,
+    "fragment_evaluations": 192,
+    "partitions_scored": 122,
+    "proposals": 8,
+    "selected_id": "220e8bb816d40bfa9cd14329ccec8d5a8de8f127c9ca9e96f71bb0658ca1114a",
+    "selected_origin": "front",
+    "selected_first_return_round": 2,
+    "selected_proposed_and_returned_rounds": [],
+    "description_length": 22,
+    "expanded_size": 16
+  }
+]
