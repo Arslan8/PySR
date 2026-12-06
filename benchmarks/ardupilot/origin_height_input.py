@@ -15,7 +15,7 @@ from run import SOURCE_REV
 from pysr.recursive.rational import RationalMap, fit_rational
 
 
-def run(source, inventory, out):
+def native_probe(source, inventory, out):
     if json.loads((inventory / "inventory.json").read_text())["commit"] != SOURCE_REV:
         raise ValueError("inventory revision mismatch")
     with gzip.open(inventory / "functions.jsonl.gz", "rt") as f:
@@ -52,9 +52,9 @@ def run(source, inventory, out):
           void correctEkfOriginHeight();
         };""",
                 definition(source, member).decode(),
-                """extern "C" void update(const double *x,double *y,bool good,unsigned dt) {
-          NavEKF2_core c{}; c.activeHgtSource=HGT_SOURCE_BARO;
-          c.lastOriginHgtTime_ms=123; c.imuDataDelayed.time_ms=123+dt;
+                """extern "C" void update(const double *x,double *y,bool good,uint8_t mode,uint32_t previous,uint32_t now,double vx,double vy) {
+          NavEKF2_core c{}; c.activeHgtSource=mode; c.stateStruct.velocity.x=vx; c.stateStruct.velocity.y=vy;
+          c.lastOriginHgtTime_ms=previous; c.imuDataDelayed.time_ms=now;
           c.ekfOriginHgtVar=x[0]; c.gpsHgtAccuracy=x[1]; c.P[8][8]=x[2];
           c.stateStruct.position.z=x[3]; c.gpsDataDelayed.hgt=x[4];
           c.ekfGpsRefHgt=x[5]; c.gpsAccuracyGood=good;
@@ -72,12 +72,37 @@ def run(source, inventory, out):
         extra_flags=("-DAP_INTERNALERROR_ENABLED=0",),
     )
     ptr = np.ctypeslib.ndpointer(np.float64, ndim=1, flags="C_CONTIGUOUS")
-    native = bind("update", None, ptr, ptr, ct.c_bool, ct.c_uint)
+    native = bind(
+        "update",
+        None,
+        ptr,
+        ptr,
+        ct.c_bool,
+        ct.c_uint8,
+        ct.c_uint32,
+        ct.c_uint32,
+        ct.c_double,
+        ct.c_double,
+    )
 
-    def observe(x, good=True, dt=200):
+    def observe(x, good=True, dt=200, *, mode=0, previous=123, velocity=(0.0, 0.0)):
         y = np.empty(3)
-        native(np.ascontiguousarray(x), y, good, dt)
+        native(
+            np.ascontiguousarray(x, dtype=np.float64),
+            y,
+            good,
+            mode,
+            previous,
+            (int(previous) + int(dt)) % 2**32,
+            *velocity,
+        )
         return y
+
+    return observe, member, helper
+
+
+def run(source, inventory, out):
+    observe, member, helper = native_probe(source, inventory, out)
 
     def inputs(seed, n):
         return np.random.default_rng(seed).uniform(

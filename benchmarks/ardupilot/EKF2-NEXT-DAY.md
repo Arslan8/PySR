@@ -30,3 +30,9 @@ evidence for `correctEkfOriginHeight()` increases its domain coverage; its
 definition already contributes one ledger entry. If a milestone misses its
 criterion, the checkpoint should record the measured limit. Full EKF2
 recovery remains the longer-term goal.
+
+**Checkpoint 039 update.** The mixed-mode origin-height challenge passed
+for height, variance, timestamp and update/skip behavior. An equality failure
+from the pilot and the source-assisted evaluation-order choice are documented.
+The outstanding native target in this plan is the accepted barometric
+observation in `FuseVelPosNED`. [Recorded evidence](checkpoints/039/results.json)

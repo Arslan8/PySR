@@ -10,10 +10,10 @@ vehicle and the earlier EKF flight-log experiment.
 
 ## Coverage ledger
 
-Through checkpoint 038, **51 of 21,986 indexed source definitions (0.232%)**
-have agreement evidence on a recorded domain. Of these, 43 have an exhaustive
+Through checkpoint 039, **51 of 21,986 indexed source definitions (0.232%)**
+have agreement evidence on a recorded domain. Of these, 44 have an exhaustive
 check on at least one specified finite domain and seven have source-comparison
-evidence only. One has sampled agreement only. One further definition has a source-only observation;
+evidence only. One further definition has a source-only observation;
 21,934 remain unassessed. Some positive rows also have failures on other domains.
 
 | Source area | Definitions with agreement | Indexed definitions |
@@ -27,7 +27,7 @@ The inventory is for revision `2a3dc4b7bf2507120f7378a7b2fde73185e0c325`.
 Coverage of distinct algorithms is unknown. The five EKF2 library entries
 cover isolated functions; full EKF2 recovery remains open. Later synthetic
 experiments exercise the generic learner and add no native coverage rows.
-[Cumulative counts](checkpoints/038/summary.json)
+[Cumulative counts](checkpoints/039/summary.json)
 
 | Task | Evidence at checkpoint 001 |
 |---|---|
@@ -704,3 +704,41 @@ passed. [Measurements and coefficients](checkpoints/038/results.json)
 PYTHONPATH=. python benchmarks/ardupilot/origin_height_input.py \
   --source "$ARDUPILOT_SOURCE" --inventory ap-index --out origin-run
 ```
+
+### Checkpoint 039 — mode changes and gating in the native origin-height update
+
+This source-assisted experiment separates variance prediction, measurement
+acceptance and correction. The decomposition, quadratic gate feature family,
+horizontal speed-squared input and floating-point evaluation order were
+chosen with source access. Numerical calls identify the mode-specific
+timestamp behavior, process-noise values, gate coefficients and rational
+corrections. Each active mode has a lookup table for millisecond intervals
+0 through 1600, with the last entry held for longer intervals. This
+table representation has a finite tested domain and carries a storage cost.
+The generic learner has no dependency on this adapter.
+
+Calibration consumed 13,449 native calls. The pilot's fitted gate failed
+at equality for both signs. The revised fitter rounds coefficients to
+integers only if they reproduce the calibration edges within 1e-10;
+it uses the native division order when the fitted weights share a factor.
+The pilot failure is preserved in the ledger.
+
+The final model passed 4,096 fresh random calls and 32 independent 128-step
+episodes across the five defined source modes. Initial variance ranged from
+0.1 to 4, accuracy 0.5 to 2, down-position variance 1 to 4, signed heights
+from -12 to 12, and horizontal velocity components from -6 to 6. Elapsed
+intervals ranged from 0 to 5000 ms; episodes include source switches and
+uint32 timestamp wrap. Height and variance tolerance was 1e-8. Timestamp
+and acceptance had to agree exactly. Acceptance was observed by comparing
+outgoing variance against the same call with GPS disabled on positive
+variance inputs. All 30 prescribed zero-elapsed-time threshold probes also
+passed. Sixty-four repeated native calls were deterministic. Recompiling and
+loading the frozen model in a fresh process reproduced all final audit
+measurements. The checkpoint 038 report reproduced byte for byte.
+
+```sh
+PYTHONPATH=. python benchmarks/ardupilot/origin_height_modes.py --source "$ARDUPILOT_SOURCE" --inventory ap-index --out mode-run
+PYTHONPATH=. python benchmarks/ardupilot/origin_height_modes.py --source "$ARDUPILOT_SOURCE" --inventory ap-index --out mode-replay --frozen mode-run/model.json
+```
+
+[Final measurements](checkpoints/039/results.json) · [Pilot counterexample](checkpoints/039/pilot.json)

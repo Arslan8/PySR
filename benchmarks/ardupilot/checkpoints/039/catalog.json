@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "039/pilot.json": "513d3fa7f50f3ce986c5ccdbc59790ff4db4200e6098ca587c2b568b8844702b",
+    "039/results.json": "52a464b0141e34a3e9231f2ef0777c428488d10d66439a8bfaf36ae7b6e950ec"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+        "line": 727,
+        "body_hash": "4c730aa5ed27a98a70d55a5fcc6bd7e4bc4e7ab54ac92ab9284c7ca82af20221"
+      },
+      "artifact": "039/pilot.json",
+      "record": [
+        "boundary"
+      ],
+      "evidence": "mismatch",
+      "domain": "pilot least-squares gate: strict threshold equality at unit total variance"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+        "line": 727,
+        "body_hash": "4c730aa5ed27a98a70d55a5fcc6bd7e4bc4e7ab54ac92ab9284c7ca82af20221"
+      },
+      "artifact": "039/results.json",
+      "record": [
+        "independent"
+      ],
+      "evidence": "sampled",
+      "domain": "4096 calls, source modes 0..4, GPS flag, uint32 wrap and varying elapsed times, positive variance; tolerance 1e-8 and exact time and gate"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+        "line": 727,
+        "body_hash": "4c730aa5ed27a98a70d55a5fcc6bd7e4bc4e7ab54ac92ab9284c7ca82af20221"
+      },
+      "artifact": "039/results.json",
+      "record": [
+        "rollout"
+      ],
+      "evidence": "sampled",
+      "domain": "32 independent 128-step mixed-mode sequences carrying height, variance, and uint32 timestamp"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+        "line": 727,
+        "body_hash": "4c730aa5ed27a98a70d55a5fcc6bd7e4bc4e7ab54ac92ab9284c7ca82af20221"
+      },
+      "artifact": "039/results.json",
+      "record": [
+        "boundary"
+      ],
+      "evidence": "exhaustive",
+      "domain": "30 prescribed 0-ms probes: positive and negative innovation magnitude at 5 sqrt(total variance) and its adjacent floats; total variance in {0.25,1,4,16,64}, zero down position and good GPS"
+    }
+  ]
+}

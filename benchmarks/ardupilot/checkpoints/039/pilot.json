@@ -1,0 +1,74 @@
+{
+  "member": {
+    "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+    "line": 727,
+    "end_line": 765,
+    "signature": "NavEKF2_core::correctEkfOriginHeight()",
+    "parse_error": false,
+    "body_hash": "4c730aa5ed27a98a70d55a5fcc6bd7e4bc4e7ab54ac92ab9284c7ca82af20221"
+  },
+  "helper": {
+    "path": "libraries/AP_Math/AP_Math.cpp",
+    "line": 267,
+    "end_line": 288,
+    "signature": "constrain_value_line(const T amt, const T low, const T high, uint32_t line)",
+    "parse_error": false,
+    "body_hash": "91c44728c64c5e2f668bc2ee50a8f07e5c43f6d54b0ea873a506134ec97dbd7f"
+  },
+  "training_calls": 13449,
+  "audit_calls": 16460,
+  "tolerance": 1e-08,
+  "independent": {
+    "steps": 4096,
+    "accepted": 668,
+    "max_error": [
+      2.842170943040401e-14,
+      7.72715225139109e-14
+    ],
+    "timestamp_mismatches": 0,
+    "decision_mismatches": 0,
+    "failed_steps": 0,
+    "first_failure": null
+  },
+  "rollout": {
+    "steps": 4096,
+    "accepted": 676,
+    "max_error": [
+      1.6697754290362354e-13,
+      1.5987211554602254e-13
+    ],
+    "timestamp_mismatches": 0,
+    "decision_mismatches": 0,
+    "failed_steps": 0,
+    "first_failure": null
+  },
+  "boundary": {
+    "steps": 6,
+    "accepted": 2,
+    "max_error": [
+      2.4999999999999996,
+      0.25
+    ],
+    "timestamp_mismatches": 0,
+    "decision_mismatches": 2,
+    "failed_steps": 2,
+    "first_failure": {
+      "gps_height": -5.0,
+      "expected": [
+        1.0,
+        0.5,
+        10.0
+      ],
+      "actual": [
+        -1.4999999999999933,
+        0.2500000000000032,
+        10.0
+      ],
+      "accepted": [
+        false,
+        true
+      ]
+    }
+  },
+  "nondeterministic_repeats": 0
+}
