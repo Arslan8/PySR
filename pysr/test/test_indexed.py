@@ -1,0 +1,53 @@
+"""Numerical data only enters the fitter, including for the non-matmul controls."""
+
+import numpy as np
+import pytest
+
+from pysr.recursive.indexed import fit_indexed_operator
+
+
+def examples(fn, shapes, seed):
+    rng = np.random.default_rng(seed)
+    for m, k, n in shapes:
+        a = rng.normal(size=(m, k))
+        b = rng.normal(size=(k, n))
+        yield a.ravel(), b.ravel(), fn(a, b).ravel()
+
+
+@pytest.mark.parametrize("kind", ["matmul", "max_difference"])
+def test_unseen_rectangles(kind):
+    def reference(a, b):
+        if kind == "matmul":
+            return a @ b
+        return (a[:, :, None] - b[None, :, :]).max(axis=1)
+
+    op = fit_indexed_operator(
+        examples(reference, [(2, 3, 5), (3, 2, 4)], 0),
+        validation_data=examples(reference, [(4, 3, 2)], 1),
+    )
+    rng = np.random.default_rng(378)
+    a, b = rng.normal(size=(3, 4)), rng.normal(size=(4, 2))
+    np.testing.assert_allclose(op(a, b), reference(a, b))
+    np.testing.assert_allclose(
+        op.predict_flat(a.ravel(), b.ravel(), output_length=6), reference(a, b).ravel()
+    )
+    with pytest.raises(ValueError, match="incompatible"):
+        op(a, b.T)
+    with pytest.raises(ValueError, match="max_elements"):
+        op(a, b, max_elements=2)
+    if kind == "matmul":
+        c = rng.normal(size=(2, 5))
+        np.testing.assert_allclose(op(op(a, b), c), a @ b @ c)
+
+
+def test_vector_pointwise():
+    def rows(seed):
+        rng = np.random.default_rng(seed)
+        for n in (5, 7, 11):
+            a, b = rng.normal(size=(2, n))
+            yield a, b, a - b
+
+    op = fit_indexed_operator(rows(0), validation_data=rows(1))
+    assert str(op) == "Y[i] = A[i] - B[i]"
+    a = np.arange(19.0)
+    np.testing.assert_equal(op(a, a[::-1]), a - a[::-1])

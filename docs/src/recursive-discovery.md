@@ -98,3 +98,28 @@ With 320 training pairs, 128 selection pairs and 512 fresh test pairs, the four 
 ```
 
 Using NumPy matrix multiplication with that layout reproduced all test entries exactly. The observations admit equivalent layouts, including simultaneous permutations of the contracted index. They support a structured interpretation of the features without identifying an original memory layout. [Recorded experiment](../../benchmarks/recursive_results/matrix-2x2.json)
+
+## Learning an indexed rule across sizes
+
+NeuroScope demonstrated inference of supported operator types and attributes from flat operator-level I/O. Its offline stage synthesizes examples with varying shapes and parameters. A classifier proposes a type and dedicated regressors estimate attributes. The earlier 2×2 example on this branch only checked a product layout after scalar search. [Wu et al., USENIX Security 2025, §§5–6](https://www.usenix.org/system/files/usenixsecurity25-wu-ruoyu.pdf)
+
+The experimental `pysr.recursive.indexed.fit_indexed_operator` uses two flat input buffers and one flat target per observation. It assumes known buffer boundaries and consistent row-major storage. Training can contain different buffer lengths. Candidate programs specify index positions for each operand and output, one scalar arithmetic operation, and optionally a reduction. For each candidate, buffer-length constraints determine possible axis extents per observation. The search scores candidates with unique compatible extents by normalized prediction error. Validation selects among the best training candidates. This is a separate bounded enumeration backend. It needs neither a binary nor a pretrained classifier.
+
+Run `python examples/indexed_discovery.py`. In the recorded run the search returned:
+
+```text
+Y[i,j] = sum_k(A[i,k] * B[k,j])
+```
+
+It received flattened observations from products of sizes (2×3, 3×5) and (3×2, 2×4), and used (4×3, 3×2) for selection. With the rule frozen, its largest error on each of three unseen size triples (3,4,2), (5,7,3), and (1,6,4) was 8.89e-16 or less across four random pairs each. The tests also check recovery of elementwise subtraction and a maximum over differences.
+
+```python
+from pysr.recursive.indexed import fit_indexed_operator
+
+op = fit_indexed_operator(training_triples, validation_data=selection_triples)
+print(op)
+Y = op(A, B)  # Actual array shapes supply the extents at prediction time.
+y_flat = op.predict_flat(a_flat, b_flat, output_length=6)
+```
+
+Two flat input lengths alone can admit several factorizations. The flat prediction API therefore takes the output length and requires unique extents for the fitted rule. Search supports rank-one or rank-two operands and outputs, direct axis indexing, a single binary operation and at most one reduced axis. The scalar operations are addition, subtraction, multiplication and division. The reductions are sum, product, min and max. Unseen buffer permutations, unknown operand boundaries, convolutional offsets, arbitrary program induction, and automatic promotion into the recursive scalar PySR grammar are outside this experiment.
