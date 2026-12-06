@@ -1,0 +1,233 @@
+{
+  "seed": 5504,
+  "compared_unaided_frames": 1649,
+  "mismatches": 0,
+  "searched_gate_wrong_episodes": 0,
+  "recall_only_wrong_episodes": 27,
+  "first_entry_frames": [
+    {
+      "episode": 0,
+      "native": 51,
+      "fitted": 51,
+      "first_recall": 9,
+      "with_searched_gate": 51
+    },
+    {
+      "episode": 1,
+      "native": 54,
+      "fitted": 54,
+      "first_recall": 37,
+      "with_searched_gate": 54
+    },
+    {
+      "episode": 2,
+      "native": 49,
+      "fitted": 49,
+      "first_recall": 25,
+      "with_searched_gate": 49
+    },
+    {
+      "episode": 3,
+      "native": 47,
+      "fitted": 47,
+      "first_recall": 30,
+      "with_searched_gate": 47
+    },
+    {
+      "episode": 4,
+      "native": 73,
+      "fitted": 73,
+      "first_recall": 4,
+      "with_searched_gate": 73
+    },
+    {
+      "episode": 5,
+      "native": 49,
+      "fitted": 49,
+      "first_recall": 41,
+      "with_searched_gate": 49
+    },
+    {
+      "episode": 6,
+      "native": 53,
+      "fitted": 53,
+      "first_recall": 20,
+      "with_searched_gate": 53
+    },
+    {
+      "episode": 7,
+      "native": 35,
+      "fitted": 35,
+      "first_recall": 35,
+      "with_searched_gate": 35
+    },
+    {
+      "episode": 8,
+      "native": 68,
+      "fitted": 68,
+      "first_recall": 4,
+      "with_searched_gate": 68
+    },
+    {
+      "episode": 9,
+      "native": 43,
+      "fitted": 43,
+      "first_recall": 34,
+      "with_searched_gate": 43
+    },
+    {
+      "episode": 10,
+      "native": 47,
+      "fitted": 47,
+      "first_recall": 20,
+      "with_searched_gate": 47
+    },
+    {
+      "episode": 11,
+      "native": 33,
+      "fitted": 33,
+      "first_recall": 32,
+      "with_searched_gate": 33
+    },
+    {
+      "episode": 12,
+      "native": 67,
+      "fitted": 67,
+      "first_recall": 6,
+      "with_searched_gate": 67
+    },
+    {
+      "episode": 13,
+      "native": 52,
+      "fitted": 52,
+      "first_recall": 35,
+      "with_searched_gate": 52
+    },
+    {
+      "episode": 14,
+      "native": 37,
+      "fitted": 37,
+      "first_recall": 20,
+      "with_searched_gate": 37
+    },
+    {
+      "episode": 15,
+      "native": 35,
+      "fitted": 35,
+      "first_recall": 35,
+      "with_searched_gate": 35
+    },
+    {
+      "episode": 16,
+      "native": 73,
+      "fitted": 73,
+      "first_recall": 5,
+      "with_searched_gate": 73
+    },
+    {
+      "episode": 17,
+      "native": 42,
+      "fitted": 42,
+      "first_recall": 42,
+      "with_searched_gate": 42
+    },
+    {
+      "episode": 18,
+      "native": 52,
+      "fitted": 52,
+      "first_recall": 20,
+      "with_searched_gate": 52
+    },
+    {
+      "episode": 19,
+      "native": 50,
+      "fitted": 50,
+      "first_recall": 33,
+      "with_searched_gate": 50
+    },
+    {
+      "episode": 20,
+      "native": 74,
+      "fitted": 74,
+      "first_recall": 4,
+      "with_searched_gate": 74
+    },
+    {
+      "episode": 21,
+      "native": 46,
+      "fitted": 46,
+      "first_recall": 41,
+      "with_searched_gate": 46
+    },
+    {
+      "episode": 22,
+      "native": 55,
+      "fitted": 55,
+      "first_recall": 20,
+      "with_searched_gate": 55
+    },
+    {
+      "episode": 23,
+      "native": 49,
+      "fitted": 49,
+      "first_recall": 36,
+      "with_searched_gate": 49
+    },
+    {
+      "episode": 24,
+      "native": 76,
+      "fitted": 76,
+      "first_recall": 4,
+      "with_searched_gate": 76
+    },
+    {
+      "episode": 25,
+      "native": 39,
+      "fitted": 39,
+      "first_recall": 34,
+      "with_searched_gate": 39
+    },
+    {
+      "episode": 26,
+      "native": 52,
+      "fitted": 52,
+      "first_recall": 20,
+      "with_searched_gate": 52
+    },
+    {
+      "episode": 27,
+      "native": 32,
+      "fitted": 32,
+      "first_recall": 32,
+      "with_searched_gate": 32
+    },
+    {
+      "episode": 28,
+      "native": 71,
+      "fitted": 71,
+      "first_recall": 9,
+      "with_searched_gate": 71
+    },
+    {
+      "episode": 29,
+      "native": 40,
+      "fitted": 40,
+      "first_recall": 33,
+      "with_searched_gate": 40
+    },
+    {
+      "episode": 30,
+      "native": 33,
+      "fitted": 33,
+      "first_recall": 21,
+      "with_searched_gate": 33
+    },
+    {
+      "episode": 31,
+      "native": 40,
+      "fitted": 40,
+      "first_recall": 40,
+      "with_searched_gate": 40
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "cases": 128,
+  "reports": [
+    {
+      "discovery": false,
+      "equation": "y = x4 * (x3 * (x1 * x2)) * ((x1 - x8) * x0)",
+      "tree": [
+        "primitive",
+        "*",
+        [
+          [
+            "primitive",
+            "*",
+            [
+              [
+                "variable",
+                4,
+                []
+              ],
+              [
+                "primitive",
+                "*",
+                [
+                  [
+                    "variable",
+                    3,
+                    []
+                  ],
+                  [
+                    "primitive",
+                    "*",
+                    [
+                      [
+                        "variable",
+                        1,
+                        []
+                      ],
+                      [
+                        "variable",
+                        2,
+                        []
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "primitive",
+            "*",
+            [
+              [
+                "primitive",
+                "-",
+                [
+                  [
+                    "variable",
+                    1,
+                    []
+                  ],
+                  [
+                    "variable",
+                    8,
+                    []
+                  ]
+                ]
+              ],
+              [
+                "variable",
+                0,
+                []
+              ]
+            ]
+          ]
+        ]
+      ],
+      "selected_calls": 0,
+      "wrong_decisions": 0,
+      "numeric_mismatches": 0,
+      "iterations": 80,
+      "evaluations": 92761.0,
+      "seconds": 22.135205714963377
+    },
+    {
+      "discovery": true,
+      "equation": "y = x4 * (x3 * (x1 * x2)) * ((x1 - x8) * x0)",
+      "tree": [
+        "primitive",
+        "*",
+        [
+          [
+            "primitive",
+            "*",
+            [
+              [
+                "variable",
+                4,
+                []
+              ],
+              [
+                "primitive",
+                "*",
+                [
+                  [
+                    "variable",
+                    3,
+                    []
+                  ],
+                  [
+                    "primitive",
+                    "*",
+                    [
+                      [
+                        "variable",
+                        1,
+                        []
+                      ],
+                      [
+                        "variable",
+                        2,
+                        []
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "primitive",
+            "*",
+            [
+              [
+                "primitive",
+                "-",
+                [
+                  [
+                    "variable",
+                    1,
+                    []
+                  ],
+                  [
+                    "variable",
+                    8,
+                    []
+                  ]
+                ]
+              ],
+              [
+                "variable",
+                0,
+                []
+              ]
+            ]
+          ]
+        ]
+      ],
+      "selected_calls": 0,
+      "wrong_decisions": 0,
+      "numeric_mismatches": 0,
+      "iterations": 80,
+      "evaluations": 91176.0,
+      "seconds": 20.023643634049222
+    }
+  ]
+}

@@ -202,3 +202,10 @@ acquisition. All 8,192 held-out coupled frames passed. Sampled definition
 coverage reached 21/222. The next integration boundary is the transition
 from unaided to GPS aiding, including native position and velocity resets
 and the response to loss of aiding. [Scope, outputs and replay](checkpoints/054/README.md)
+
+**Checkpoint 055 outcome.** The native unaided decision and four readiness
+predicates now have a fitted counterpart. A searched GPS predicate drove
+the correct entry frame in all 32 cold-receiver trials. Coverage reached
+25/222. The next target is to execute the position and velocity resets on
+that frame and compare the resulting covariance and output history.
+[Equations, caller tests and domain](checkpoints/055/README.md)

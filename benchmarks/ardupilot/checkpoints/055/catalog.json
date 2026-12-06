@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "055/results.json": "af4de7ea8dee3974474d0564ca056f139c0b0e9cc0000895c6180b04ff9627eb"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Control.cpp",
+        "line": 391,
+        "body_hash": "401eabe5b2324245f0da2d20e756fa076e17bc3241b6fceb75bb0f9768695587"
+      },
+      "artifact": "055/results.json",
+      "record": [
+        "mismatches",
+        0
+      ],
+      "evidence": "exhaustive",
+      "domain": "All Boolean input combinations, GPS modes 0..3, flow configurations 0..2. Eight uint32 elapsed ages crossed with two clocks. Exhaustive verdicts are restricted to the stated categorical domain."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Control.cpp",
+        "line": 397,
+        "body_hash": "7ce1958565f6b2685f2659b2ee2e431445c3476db121bf00dcf2dc84feed9eba"
+      },
+      "artifact": "055/results.json",
+      "record": [
+        "mismatches",
+        1
+      ],
+      "evidence": "exhaustive",
+      "domain": "All Boolean input combinations, GPS modes 0..3, flow configurations 0..2. Eight uint32 elapsed ages crossed with two clocks. Exhaustive verdicts are restricted to the stated categorical domain."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Control.cpp",
+        "line": 403,
+        "body_hash": "81a6d8a3d1fb8e8cc1c4b1e4f06dff3ff27bbe42672bd7b34e0103b4ae6b492c"
+      },
+      "artifact": "055/results.json",
+      "record": [
+        "mismatches",
+        2
+      ],
+      "evidence": "exhaustive",
+      "domain": "All Boolean input combinations, GPS modes 0..3, flow configurations 0..2. Eight uint32 elapsed ages crossed with two clocks. Exhaustive verdicts are restricted to the stated categorical domain."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Control.cpp",
+        "line": 385,
+        "body_hash": "3d4d8ff047fbc5b41e5dcc7f9cd181baaef4069f22428ca4d455668e7071b130"
+      },
+      "artifact": "055/results.json",
+      "record": [
+        "mismatches",
+        3
+      ],
+      "evidence": "sampled",
+      "domain": "All Boolean input combinations, GPS modes 0..3, flow configurations 0..2. Eight uint32 elapsed ages crossed with two clocks. Exhaustive verdicts are restricted to the stated categorical domain."
+    }
+  ]
+}

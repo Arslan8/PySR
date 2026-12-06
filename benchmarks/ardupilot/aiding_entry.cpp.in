@@ -1,0 +1,33 @@
+#include <cstdint>
+struct Frontend { int _fusionModeGPS, _flowUse; };
+@ENUM@
+@FLOW@
+struct NavEKF2_core {
+    Frontend config, *frontend = &config;
+    bool validOrigin, tiltAlignComplete, yawAlignComplete, gpsGoodToAlign, gpsDataToFuse;
+    bool rngBcnGoodToAlign, rngBcnDataToFuse, extNavDataToFuse, gyro;
+    uint32_t imuSampleTime_ms, flowMeaTime_ms;
+    int PV_AidingMode = AID_NONE;
+    bool readyToUseGPS(void) const;
+    bool readyToUseRangeBeacon(void) const;
+    bool readyToUseExtNav(void) const;
+    bool optFlowDataPresent(void) const;
+    bool checkGyroCalStatus() const { return gyro; }
+    void entry() {
+        switch (PV_AidingMode) {
+@ENTRY@
+        }
+    }
+};
+@MEMBERS@
+extern "C" void observe(const uint32_t *r, uint32_t *out, unsigned n) {
+    for (unsigned i=0; i<n; ++i, r+=13, out+=5) {
+        NavEKF2_core c;
+        c.validOrigin=r[0]; c.tiltAlignComplete=r[1]; c.yawAlignComplete=r[2];
+        c.gpsGoodToAlign=r[3]; c.gpsDataToFuse=r[4]; c.config._fusionModeGPS=r[5];
+        c.rngBcnGoodToAlign=r[6]; c.rngBcnDataToFuse=r[7]; c.extNavDataToFuse=r[8];
+        c.gyro=r[9]; c.config._flowUse=r[10]; c.imuSampleTime_ms=r[11]; c.flowMeaTime_ms=r[12];
+        out[0]=c.readyToUseGPS(); out[1]=c.readyToUseRangeBeacon(); out[2]=c.readyToUseExtNav();
+        out[3]=c.optFlowDataPresent(); c.entry(); out[4]=c.PV_AidingMode;
+    }
+}
