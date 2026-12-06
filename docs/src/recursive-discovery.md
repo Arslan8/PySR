@@ -238,3 +238,45 @@ for nonconstant inputs. They use identities such as
 the two sides behave differently at large offsets and very small variance.
 These models are evidence of symbolic recovery, not replacements for a
 numerically hardened statistics library.
+
+### Using a discovered statistic inside another equation
+
+Run `python examples/vector_operator_consumers.py --output consumer-run`.
+The first task observes two vectors and the R² of a one-predictor least-squares
+fit with an intercept. Its reference implementation uses fitted residuals.
+In this setting R² equals squared Pearson correlation. [SciPy linregress](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.linregress.html)
+
+With `discover_components=True`, the proposal search tries each pooled
+expression as a scalar input to a larger program. It scores the identity,
+configured scalar unary operations, and binary operations with the same
+input in both slots. The highest-ranked component becomes a provisional
+two-argument definition. The driver supplies generic composed guesses,
+runs real PySR, and charges the definition when selecting a complete model.
+The downstream R² values cannot specify the sign convention of a squared
+component. The stored body determines which convention this run learned.
+
+The second task takes that frozen definition through
+`fit(..., reuse_operator=learned)` and fits new vector pairs labelled with
+SciPy's Spearman coefficient. The primitive vocabulary also contains rank
+with average ranks for ties. Search tries each unary transform on the
+arguments of the transferred call, as well as the ordinary search paths.
+Transfer currently accepts closed binary vector definitions with primitive
+bodies in the receiving vocabulary.
+
+| Downstream output | Selected equation | Held-out RMSE |
+|---|---|---:|
+| Least-squares R² | `pearson_corr(x0, x1) * pearson_corr(x0, x1)` | 2.05e-16 |
+| Spearman coefficient | `pearson_corr(rank(x0), rank(x1))` | 1.35e-16 |
+
+Both results used 128 held-out pairs of previously unseen lengths. Each
+winning AST contains genuine learned calls to the same immutable definition.
+The formatter gives the name `pearson_corr` to two exact centered,
+normalized-product AST forms after fitting. Other mathematical forms can
+retain an anonymous name. The search uses stable operator IDs. No Pearson
+reference function or display-name matcher participates in model fitting.
+
+An initial R² run provided only the bare learned call as a seed and missed
+the composition (test RMSE 0.360). The reported run also seeds the generic
+one-operation compositions explored by the proposal search. Both reported
+winning trees were among the generated guesses and returned on the first
+PySR Pareto front.

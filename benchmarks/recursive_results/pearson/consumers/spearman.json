@@ -1,0 +1,39 @@
+{
+  "expression": "pearson_corr(a0, a1) = sum((a0 - mean(a0)) / sqrt(sum((a0 - mean(a0)) * (a0 - mean(a0)))) * ((a1 - mean(a1)) / sqrt(sum((a1 - mean(a1)) * (a1 - mean(a1))))))\ny = pearson_corr(rank(x0), rank(x1))",
+  "tree": [
+    "learned",
+    "rd64_f30f7c76fa15c827012e4b9c7e88d176",
+    [
+      [
+        "primitive",
+        "rank",
+        [
+          [
+            "variable",
+            0,
+            []
+          ]
+        ]
+      ],
+      [
+        "primitive",
+        "rank",
+        [
+          [
+            "variable",
+            1,
+            []
+          ]
+        ]
+      ]
+    ]
+  ],
+  "call_sites": [
+    "rd64_f30f7c76fa15c827012e4b9c7e88d176"
+  ],
+  "origin": "front",
+  "round": 0,
+  "test_pairs": 128,
+  "test_rmse": 1.3456661346071172e-16,
+  "supplied_guess": true
+}

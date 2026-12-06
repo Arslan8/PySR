@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from .expressions import PRIMITIVES, VECTOR_OPS, Node, size
+from .expressions import PRIMITIVES, TENSOR_PRIMITIVES, VECTOR_OPS, Node, size
 
 
 def call(op, *args):
@@ -15,10 +15,21 @@ def bind(tree, leaf):
     return Node(tree.kind, tree.value, tuple(bind(c, leaf) for c in tree.children))
 
 
-def propose(rows, operators, width, depth, maxsize):
+def scalar_wrappers(operators):
+    """One primitive around a prospective scalar-valued call; reductions are identities."""
+    return [
+        (op, arity)
+        for arity, names in operators.items()
+        for op in names
+        if op not in ("mean", "sum", "rank")
+    ]
+
+
+def propose(rows, operators, width, depth, maxsize, *, component_search=False):
     """Score complete predictions on training rows only. No fitted scalings or offsets."""
     pools = [p for p in operators.get(1, []) if p in ("mean", "sum")]
     binary = operators.get(2, [])
+    wrappers = scalar_wrappers(operators)
     grouped = {}
     for a, b, y in rows:
         grouped.setdefault(len(a), []).append((a, b, y))
@@ -51,6 +62,16 @@ def propose(rows, operators, width, depth, maxsize):
                             )
                             count += 1
                             loss = np.mean((pred - target) ** 2)
+                            if component_search:
+                                # Score the pooled expression as a possible argument in
+                                # a larger scalar program, using only observed outputs.
+                                for outer, arity in wrappers:
+                                    fn = TENSOR_PRIMITIVES[outer][1]
+                                    trial = np.mean(
+                                        (fn(*([pred] * arity)) - target) ** 2
+                                    )
+                                    count += 1
+                                    loss = min(loss, trial)
                             if not np.isfinite(loss):
                                 continue
                             rank = min(rank, loss)

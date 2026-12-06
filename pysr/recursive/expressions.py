@@ -26,7 +26,14 @@ def _reduce_last(fn):
     return reduce
 
 
+def _rank(x):
+    from scipy.stats import rankdata
+
+    return rankdata(x, axis=-1, method="average")
+
+
 VECTOR_OPS = {
+    "rank": (1, _rank),
     "mean": (1, _reduce_last(np.mean)),
     "sum": (1, _reduce_last(np.sum)),
     "sqrt": (1, np.sqrt),

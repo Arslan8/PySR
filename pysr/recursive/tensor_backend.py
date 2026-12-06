@@ -11,6 +11,7 @@ NAMES = {
     "abs": "tensor_abs",
     "mean": "tensor_mean",
     "sum": "tensor_sum",
+    "rank": "tensor_rank",
     "sqrt": "tensor_sqrt",
 }
 INVALID = "RDTensor(Float64[])"
@@ -87,6 +88,18 @@ def grammar(primitives, active, library, limit):
             if arity == 1:
                 body = {
                     "abs": "RDTensor(abs.(a.data))",
+                    "rank": """let v = vec(a.data), order = sortperm(v), ranks = zeros(length(v))
+                        i = 1
+                        while i <= length(v)
+                            j = i
+                            while j < length(v) && v[order[j+1]] == v[order[i]]
+                                j += 1
+                            end
+                            ranks[order[i:j]] .= (i+j)/2
+                            i = j+1
+                        end
+                        RDTensor(reshape(ranks, size(a.data)))
+                    end""",
                     "sum": "RDTensor([sum(a.data)])",
                     "mean": "RDTensor([sum(a.data)/length(a.data)])",
                     "sqrt": f"all(x -> x >= 0, a.data) ? RDTensor(sqrt.(a.data)) : {INVALID}",

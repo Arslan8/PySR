@@ -82,3 +82,55 @@ def test_vector_fit_and_reload(tmp_path):
     a, b, y = rows[-1]
     np.testing.assert_allclose(restored.predict(a, b), y)
     assert restored.discovery_history_[0]["proposal_evaluations"] == 1
+
+
+def test_component_selection_with_only_outer_observations():
+    from pysr.recursive.expressions import render
+
+    rng = np.random.default_rng(145)
+    rows = []
+    for length in (4, 5, 7, 8, 11):
+        a, b = rng.normal(size=(2, length))
+        rows.append((a, b, [np.sum(a * b) ** 2]))
+    programs, _ = propose(
+        rows, {1: ["sum"], 2: ["+", "*"]}, 1, 0, 48, component_search=True
+    )
+    assert render(programs[0]) == "sum((x0 * x1))"
+
+
+def test_rank_with_ties_and_transferred_binary_operator(tmp_path):
+    from pysr.recursive.expressions import definition
+
+    a0, a1 = (Node("argument", i) for i in (0, 1))
+    body = Node("primitive", "sum", (Node("primitive", "*", (a0, a1)),))
+    d = definition(body, 2, {}, {"sum", "*"}, 64)
+    model = RecursiveVectorPySRRegressor(
+        base_operators={1: ["sum", "rank"], 2: ["*"]},
+        rounds=1,
+        total_search_budget=1,
+        maxsize=12,
+        transform_depth=0,
+        complexity_penalty=0.0,
+    )
+    rng = np.random.default_rng(14)
+    from scipy.stats import rankdata
+
+    rows = []
+    for n in range(4, 15):
+        a, b = rng.integers(0, 4, (2, n)).astype(float)
+        rows.append((a, b, [rankdata(a) @ rankdata(b)]))
+    model.fit(rows[:6], validation_data=rows[6:9], reuse_operator=d)
+    model.save(tmp_path)
+    restored = RecursiveVectorPySRRegressor.load(tmp_path)
+    assert restored.operator_library_[d.name] == d
+    assert restored._display_name(d) is None
+    assert (
+        restored.discovery_history_[0]["decisions"][0]["source"]
+        == "transferred vector definition"
+    )
+    assert any(
+        t.kind == "learned" and t.value == d.name
+        for t in restored.equations_[0]["tree"].walk()
+    )
+    for a, b, y in rows[9:]:
+        np.testing.assert_allclose(restored.predict(a, b), y)

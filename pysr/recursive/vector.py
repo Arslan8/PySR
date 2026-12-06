@@ -5,10 +5,10 @@ import time
 import numpy as np
 
 from .driver import fingerprint
-from .expressions import TENSOR_PRIMITIVES
+from .expressions import TENSOR_PRIMITIVES, Node, abstract, definition, size
 from .indexed import _buffer, _observations
 from .tensor import RecursiveTensorPySRRegressor
-from .vector_search import propose
+from .vector_search import propose, scalar_wrappers
 
 
 class RecursiveVectorPySRRegressor(RecursiveTensorPySRRegressor):
@@ -24,6 +24,7 @@ class RecursiveVectorPySRRegressor(RecursiveTensorPySRRegressor):
         base_operators=None,
         beam_width=8,
         transform_depth=2,
+        discover_components=False,
         maxsize=48,
         **kwargs,
     ):
@@ -40,9 +41,14 @@ class RecursiveVectorPySRRegressor(RecursiveTensorPySRRegressor):
             or transform_depth < 0
         ):
             raise ValueError("invalid proposal search bounds")
-        self.config.update(beam_width=beam_width, transform_depth=transform_depth)
+        self.config.update(
+            beam_width=beam_width,
+            transform_depth=transform_depth,
+            discover_components=discover_components,
+        )
 
-    def fit(self, training, *, validation_data):
+    def fit(self, training, *, validation_data, reuse_operator=None):
+        """Optionally register a closed binary definition learned on an earlier vector task."""
         started = time.monotonic()
         train, selection = map(_observations, (training, validation_data))
 
@@ -68,18 +74,80 @@ class RecursiveVectorPySRRegressor(RecursiveTensorPySRRegressor):
             name: fingerprint(*(x for row in rows for x in row))
             for name, rows in [("training", train), ("selection", selection)]
         }
+        components = (
+            reuse_operator is None
+            and self.config["discover_components"]
+            and self.config["max_learned_operators"] > 0
+        )
         self._proposals, self._count = propose(
             train,
             self.config["base_operators"],
             self.config["beam_width"],
             self.config["transform_depth"],
             min(self.config["maxsize"], self.config["max_expanded_size"]),
+            component_search=components,
         )
-        return self._fit_rounds(X, y, V, target, started)
+        initial = None
+        if reuse_operator is not None:
+            if reuse_operator.arity != 2 or reuse_operator.dependencies:
+                raise ValueError(
+                    "transfer requires a closed binary primitive definition"
+                )
+            d = definition(reuse_operator.body, 2, {}, self.primitives, 64)
+            if d != reuse_operator:
+                raise ValueError("incompatible transferred definition")
+            initial = (
+                d,
+                {"source": "transferred vector definition", "body": d.body.pack()},
+            )
+        elif components and self._proposals:
+            candidate = self._proposals[0]
+            body, binding = abstract(candidate)
+            # Shared-transform proposals always visit the first operand first.
+            if binding != (0, 1):
+                raise ValueError("unexpected vector proposal argument order")
+            d = definition(body, 2, {}, self.primitives, 64)
+            initial = (
+                d,
+                {
+                    "source": "vector component search",
+                    "candidate": candidate.key,
+                    "body": body.pack(),
+                    "training_examples": len(train),
+                },
+            )
+        return self._fit_rounds(X, y, V, target, started, initial=initial)
 
     def _seeds(self, active):
         if not self.equations_:
-            return {t.key: self._seed_text(t) for t in self._proposals}
+            trees = list(self._proposals)
+            if active:
+                args = tuple(Node("variable", i) for i in (0, 1))
+                component = Node("learned", active[0], args)
+                # Also let a transferred call consume newly transformed inputs.
+                if (
+                    self.provenance_[component.value]["source"]
+                    == "transferred vector definition"
+                ):
+                    unary = self.config["base_operators"].get(1, [])
+                    for op in unary:
+                        transformed = tuple(
+                            Node("primitive", op, (arg,)) for arg in args
+                        )
+                        tree = Node("learned", component.value, transformed)
+                        if (
+                            size(tree, self.operator_library_)
+                            <= self.config["max_expanded_size"]
+                        ):
+                            trees.append(tree)
+                for op, arity in scalar_wrappers(self.config["base_operators"]):
+                    tree = Node("primitive", op, (component,) * arity)
+                    if (
+                        size(tree, self.operator_library_)
+                        <= self.config["max_expanded_size"]
+                    ):
+                        trees.append(tree)
+            return {t.key: self._seed_text(t) for t in trees}
         return super()._seeds(active)
 
     def _search(self, X, y, **kwargs):
@@ -88,6 +156,11 @@ class RecursiveVectorPySRRegressor(RecursiveTensorPySRRegressor):
             kwargs["statistics"]["proposal_evaluations"] = self._count
             for t in self._proposals:
                 yield t, "vector proposal"
+
+    def _display_name(self, definition):
+        from .naming import vector_operator_name
+
+        return vector_operator_name(definition.body)
 
     def predict(self, a, b):
         a, b = (_buffer(x, flat=True) for x in (a, b))

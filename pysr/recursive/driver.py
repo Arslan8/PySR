@@ -431,6 +431,9 @@ class RecursivePySRRegressor:
             )
         return render(tree)
 
+    def _display_name(self, definition):
+        return None
+
     def format_model(self, *, name_operator=None):
         """Show the selected equation and the learned functions needed to evaluate it."""
         tree = self.equations_[0]["tree"]
@@ -441,6 +444,9 @@ class RecursivePySRRegressor:
         lines = []
         for name in names:
             d = library[name]
+            known = self._display_name(d)
+            if known and known not in aliases.values():
+                aliases[name] = known
             args = ", ".join(f"a{i}" for i in range(d.arity))
             body = render(d.body, aliases=aliases)
             suffix = ""

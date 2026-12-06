@@ -35,3 +35,22 @@ class GGUFOperatorNamer:
         )
         name = response["choices"][0]["message"]["content"].strip()
         return None if name == "unknown" else name
+
+
+def vector_operator_name(body):
+    """Recognize exact registered bodies at display time, after model selection."""
+    from .expressions import Node
+
+    def op(name, *args):
+        return Node("primitive", name, args)
+
+    for reduction in ("sum", "mean"):
+        normalized = []
+        for slot in (0, 1):
+            arg = Node("argument", slot)
+            centered = op("-", arg, op("mean", arg))
+            scale = op("sqrt", op(reduction, op("*", centered, centered)))
+            normalized.append(op("/", centered, scale))
+        if body == op(reduction, op("*", *normalized)):
+            return "pearson_corr"
+    return None
