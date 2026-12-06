@@ -16,13 +16,15 @@ model = RecursivePySRRegressor(
 )
 model.fit(X_train, y_train, validation_data=(X_val, y_val))
 predictions = model.predict(X_test)
-print(model.export_model())
+print(model)  # Function definitions followed by the selected equation
 print(model.export_model(expand_operators=True))
 model.save("run_directory")
 restored = RecursivePySRRegressor.load("run_directory")
 ```
 
 Training and selection require finite arrays of shapes `(n, p)` and `(n,)`. Omitting validation data reserves a reproducible random fifth of the rows (at least one). Only the training rows enter Julia's search and constant optimizer. Validation outputs influence many decisions during fitting. Supply a separate untouched test set for an independent performance measurement.
+
+`model.format_model()` returns the same text as `print(model)`. It gives the selected model’s learned functions short local names in dependency order. The registry and `export_model()` expose their stable IDs.
 
 ## What the miner sees
 

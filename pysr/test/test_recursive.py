@@ -159,6 +159,11 @@ def test_lifecycle_and_fresh_process(monkeypatch, tmp_path):
     assert max(d.depth for d in model.operator_library_.values()) == 2
     assert sum(e["iterations"] for e in model.discovery_history_) == 7
     assert model.export_model() != model.export_model(True)
+    assert str(model).splitlines() == [
+        "f1(a0, a1) = a0 * a0 + a1 * a1",
+        "f2(a0, a1) = f1(a0, a1) * a0",
+        "y = f2(x0 * x0, x1)",
+    ]
     np.testing.assert_allclose(model.predict(X), y)
     model.save(tmp_path)
     code = """from pysr.recursive import RecursivePySRRegressor
@@ -169,6 +174,7 @@ print(model.predict([[2,3]])[0])"""
         [sys.executable, "-c", code, str(tmp_path)], text=True
     )
     assert float(out.strip().splitlines()[-1]) == 100
+    assert model.load(tmp_path).format_model() == model.format_model()
     data = json.loads((tmp_path / "model.json").read_text())
     assert data["splits"]["training"] != data["splits"]["selection"]
 

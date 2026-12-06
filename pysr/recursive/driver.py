@@ -370,6 +370,26 @@ class RecursivePySRRegressor:
             )
         return render(tree)
 
+    def format_model(self):
+        """Show the selected equation and the learned functions needed to evaluate it."""
+        tree = self.equations_[0]["tree"]
+        library = self.operator_library_
+        used = dependencies([tree], library)
+        names = sorted(used, key=lambda k: (library[k].depth, k))
+        aliases = {name: f"f{i}" for i, name in enumerate(names, 1)}
+        lines = []
+        for name in names:
+            d = library[name]
+            args = ", ".join(f"a{i}" for i in range(d.arity))
+            lines.append(f"{aliases[name]}({args}) = {render(d.body, aliases=aliases)}")
+        lines.append(f"y = {render(tree, aliases=aliases)}")
+        return "\n".join(lines)
+
+    def __str__(self):
+        if not getattr(self, "equations_", None):
+            return "RecursivePySRRegressor (unfitted)"
+        return self.format_model()
+
     def save(self, directory):
         path = Path(directory)
         path.mkdir(parents=True, exist_ok=True)

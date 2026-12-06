@@ -229,7 +229,7 @@ def evaluate(n, X, library):
     return np.broadcast_to(values, (len(X),))
 
 
-def render(n, *, julia=False):
+def render(n, *, julia=False, aliases=None, min_precedence=0):
     if n.kind == "variable":
         return f"x{n.value}"
     if n.kind == "argument":
@@ -239,7 +239,15 @@ def render(n, *, julia=False):
         if julia and n.value.startswith("32:"):
             return value.replace("e", "f") if "e" in value else value + "f0"
         return value
-    args = [render(c, julia=julia) for c in n.children]
+    if aliases is not None and n.kind == "primitive" and len(n.children) == 2:
+        # Left-associative infix syntax must preserve the actual floating-point tree.
+        precedence = 1 if n.value in ("+", "-") else 2
+        left = render(n.children[0], aliases=aliases, min_precedence=precedence)
+        right = render(n.children[1], aliases=aliases, min_precedence=precedence + 1)
+        expr = f"{left} {n.value} {right}"
+        return f"({expr})" if precedence < min_precedence else expr
+    args = [render(c, julia=julia, aliases=aliases) for c in n.children]
     if n.kind == "primitive" and len(args) == 2:
         return f"({args[0]} {n.value} {args[1]})"
-    return f"{n.value}({', '.join(args)})"
+    name = aliases[n.value] if aliases is not None and n.kind == "learned" else n.value
+    return f"{name}({', '.join(args)})"

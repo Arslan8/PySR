@@ -18,22 +18,8 @@ def main():
     model.fit(X[:200], y[:200], validation_data=(X[200:280], y[200:280]))
     model.save("run_directory")
     restored = RecursivePySRRegressor.load("run_directory")
-    print("Selected expression", restored.export_model())
-    print("Expanded expression", restored.export_model(expand_operators=True))
+    print(restored)
     print("Test MSE", np.mean((restored.predict(X[280:]) - y[280:]) ** 2))
-    for event in restored.discovery_history_:
-        used = {
-            k
-            for row in event["candidates"]
-            if not row["supplied_guess"]
-            for k in row["used"]
-        }
-        print(
-            "Round",
-            event["round"],
-            "operators in non-seed search results",
-            sorted(used),
-        )
 
 
 if __name__ == "__main__":
