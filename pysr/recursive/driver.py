@@ -19,6 +19,7 @@ from .conditional_seeds import conditional_seeds
 from .expressions import (
     PRIMITIVES,
     Node,
+    abstract,
     compress,
     definition,
     dependencies,
@@ -197,7 +198,8 @@ class RecursivePySRRegressor:
                     seeds[candidate.key] = self._seed_text(candidate)
         return seeds
 
-    def fit(self, X, y, *, validation_data=None):
+    def fit(self, X, y, *, validation_data=None, operator_hints=()):
+        """Optionally trial primitive expression trees learned on related data."""
         started = time.monotonic()
         cfg = self.config
         X, y = self._data(X, y)
@@ -216,7 +218,63 @@ class RecursivePySRRegressor:
             "training": fingerprint(X, y),
             "selection": fingerprint(V, target),
         }
-        return self._fit_rounds(X, y, V, target, started)
+        initial, rejected = self._prepare_hints(operator_hints)
+        return self._fit_rounds(
+            X, y, V, target, started, initial=initial, rejected=rejected
+        )
+
+    def _prepare_hints(self, operator_hints):
+        cfg = self.config
+        initial, rejected = [], []
+        for tree in operator_hints:
+            if not isinstance(tree, Node):
+                raise TypeError("operator hints must be expression nodes")
+            evidence = {"source": "operator_hint", "source_tree": tree.key}
+            variables = [n.value for n in tree.walk() if n.kind == "variable"]
+            if any(type(index) is not int or index < 0 for index in variables):
+                rejected.append(
+                    {
+                        **evidence,
+                        "status": "rejected",
+                        "reason": "invalid donor feature",
+                    }
+                )
+                continue
+            try:
+                validate(
+                    tree,
+                    self.primitives,
+                    {},
+                    features=max(variables, default=-1) + 1,
+                    precision=cfg["precision"],
+                )
+            except ValueError as exc:
+                rejected.append({**evidence, "status": "rejected", "reason": str(exc)})
+                continue
+            body, bindings = abstract(tree)
+            arity = len(bindings)
+            if (
+                not 1 <= arity <= cfg["max_operator_arity"]
+                or body.kind != "primitive"
+                or (
+                    all(c.kind == "argument" for c in body.children)
+                    and len(body.children) == arity
+                )
+                or not cfg["max_operator_depth"]
+                or not cfg["max_learned_operators"]
+                or sum(1 for _ in body.walk()) > cfg["max_expanded_size"]
+            ):
+                rejected.append(
+                    {
+                        **evidence,
+                        "status": "rejected",
+                        "reason": "operator bounds or trivial body",
+                    }
+                )
+                continue
+            d = definition(body, arity, {}, self.primitives, cfg["precision"])
+            initial.append((d, evidence))
+        return initial, rejected
 
     def _loss_scale(self, target):
         return float(np.var(target.astype(float))) or 1.0
@@ -272,6 +330,8 @@ class RecursivePySRRegressor:
             if index == 0:
                 for name in active:
                     d = library[name]
+                    if d.arity > self.n_features_in_:
+                        continue
                     seed = Node(
                         "learned",
                         name,

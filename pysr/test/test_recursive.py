@@ -448,3 +448,41 @@ def test_conditional_branch_refinement_uses_configured_budget_and_grammar():
     assert trial["kind"] == "branch_trial" and set(trial["sources"]) == {y.key, z.key}
     compact, _ = run(conditional_branch_trials=768, max_expanded_size=9)
     assert all(size(t, {}) <= 9 for t in compact)
+
+
+def test_optional_transferred_operand(monkeypatch, tmp_path):
+    hint = norm(var(7), var(5))
+    d = build(hint)
+
+    def search(X, y, *, active, guesses, **kwargs):
+        assert active == [d.name]
+        # A two-slot operation can reuse a single input in different expressions.
+        assert guesses == []
+        yield Node("learned", d.name, (var(0), square(var(0)))), "population"
+
+    monkeypatch.setattr(backend, "register", lambda d: None)
+    monkeypatch.setattr(backend, "search", search)
+    model = RecursivePySRRegressor(
+        rounds=1, total_search_budget=1, base_operators={2: ["+", "*"]}
+    )
+    x = np.linspace(-1, 1, 20)[:, None]
+    y = x[:, 0] ** 2 + x[:, 0] ** 4
+    model.fit(
+        x,
+        y,
+        validation_data=(x, y),
+        operator_hints=(
+            call("+", var(0), var(1)),
+            call("/", var(0), var(0)),
+            hint,
+            hint,
+        ),
+    )
+    assert model.provenance_[d.name]["status"] == "accepted"
+    assert list(model.operator_library_) == [d.name]
+    assert (
+        sum(r["status"] == "rejected" for r in model.discovery_history_[0]["decisions"])
+        == 2
+    )
+    model.save(tmp_path)
+    np.testing.assert_allclose(model.load(tmp_path).predict(x), y)

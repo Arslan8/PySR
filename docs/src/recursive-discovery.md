@@ -674,3 +674,33 @@ The depth and screening caps can exclude a useful expression. In
 particular, screening at the current step can miss a purely delayed
 effect. Periodicity is supplied as a candidate family. The searched
 operand appears in `phase_operand_` and in the exported equation.
+
+### Transferring an operand to another scalar search
+
+A fitted vector-history model can provide its discovered arithmetic operand
+to a fresh recursive PySR search on another dataset:
+
+```python
+operand = donor.phase_operand_
+recipient = RecursivePySRRegressor(random_state=0)
+recipient.fit(X_train, y_train, validation_data=(X_select, y_select),
+              operator_hints=() if operand is None else (operand,))
+print(recipient.export_model(expand_operators=False))
+```
+
+The optional iterable accepts scalar primitive expression trees. Source
+feature references become formal slots in order of first appearance;
+repeated occurrences bind to the same slot. Only the inferred function
+body transfers. The recipient may apply it to other feature columns or
+to expression arguments. Operators must satisfy the recipient grammar,
+precision, arity, expansion and active-library bounds. Incompatible
+hints produce recorded rejections. A provisional hint joins the grammar
+for the first round; the usual model-plus-library score and retirement
+rules apply. The first round may seed a single call on the first columns
+when enough columns exist. The history distinguishes supplied guesses
+from candidates returned by the backend.
+
+When evaluating transfer, keep donor calls, recipient search cost and
+independent held-out predictions in the report. This is optional
+related-task evidence; ordinary single-dataset discovery still uses
+the same fit entry point with no hints.

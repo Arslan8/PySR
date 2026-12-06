@@ -651,3 +651,35 @@ PYTHONPATH=. python benchmarks/synthetic/vector_history.py operand-runs --compar
 
 The five scoped test suites passed (62 tests). Fresh processes reproduced
 all 40 new records and the 40 records from checkpoint 033.
+
+### Checkpoint 035 — using an inferred operand in real PySR search
+
+A donor vector recurrence fit on synthetic callable observations selected
+`g(a,b) = a*a + b*b`. It used 320 training and 128 selection calls.
+The recipient scalar search was given this learned operator provisionally,
+with a single initial call on the first two columns. The baseline used
+the same recursive driver with ordinary discovery enabled. Both arms
+used 12 iterations split over two fresh serial PySR searches, 160 training
+rows and 80 selection rows per seed. Test error uses 512 fresh rows.
+
+| Recipient | Maximum test error without transfer (seeds 0, 1) | With transfer |
+|---|---|---|
+| Product on disjoint pairs | 1.346, 1.392 | 0, 0 |
+| Linear control | 0, 0 | 0, 0 |
+
+For seed zero PySR selected `g(x3,x2) * g(x0,x1)`. The encompassing product
+was never provided as a target-specific guess. Both transferred winners
+used two calls, with total model-plus-definition length 17 and expanded
+size 15. The linear winners omitted the hint on both seeds. Search costs
+in evaluations varied despite equal iteration budgets; wall times include
+cold compilation for the first fit. Donor inference is measured separately.
+This related-task experiment measures transfer on synthetic functions and
+adds zero entries to native application coverage.
+
+```sh
+PYTHONPATH=. python benchmarks/synthetic/operand_transfer.py transfer-runs
+PYTHONPATH=. python benchmarks/synthetic/operand_transfer.py transfer-runs --audit-only
+```
+
+All eight saved recipient results reproduced after reload. The five scoped
+test suites passed (63 tests). [Equations and measurements](checkpoints/035/results.json)

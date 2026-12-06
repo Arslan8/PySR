@@ -8,6 +8,25 @@ vehicle and the earlier EKF flight-log experiment.
 
 ## Coverage ledger
 
+Through checkpoint 016, **49 of 21,986 indexed source definitions (0.223%)**
+have agreement evidence on a recorded domain. Of these, 42 have an exhaustive
+check on at least one specified finite domain and seven have source-comparison
+evidence only. One further definition has a source-only observation;
+21,936 remain unassessed. Some positive rows also have failures on other domains.
+
+| Source area | Definitions with agreement | Indexed definitions |
+|---|---:|---:|
+| AP_Math | 42 | 589 |
+| Filter | 3 | 131 |
+| AP_NavEKF2 | 3 | 222 |
+| AP_NavEKF3 | 1 | 283 |
+
+The inventory is for revision `2a3dc4b7bf2507120f7378a7b2fde73185e0c325`.
+Coverage of distinct algorithms is unknown. The three EKF2 library entries
+cover isolated functions; full EKF2 recovery remains open. Later synthetic
+experiments exercise the generic learner and add no native coverage rows.
+[Cumulative counts](checkpoints/016/summary.json)
+
 | Task | Evidence at checkpoint 001 |
 |---|---|
 | Vector2 float squared length, dot and cross products | Three selected trees match the corresponding upstream single-return arithmetic trees under commutative operand swaps and a redundant float cast. |
