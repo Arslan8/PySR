@@ -32,8 +32,10 @@ def recover_callable(
     input-history backend accepts one scalar argument per bound. Source may be a Path
     for native functions. A new run directory retains its queries and model.
     """
+    symbolic_history = isinstance(estimator, RecursiveHistoryPySRRegressor)
+    feedback_lags = estimator.config["feedback_lags"] if symbolic_history else None
     if feedback is None:
-        feedback = reset is not None
+        feedback = feedback_lags > 0 if symbolic_history else reset is not None
     bounds = np.asarray(bounds, dtype=float)
     if (
         bounds.ndim != 2
@@ -45,9 +47,10 @@ def recover_callable(
         raise ValueError("expected finite (lower, upper) bounds for each argument")
     if any(type(n) != int or n < 1 for n in (training, selection, episode_length)):
         raise ValueError("query counts must be positive integers")
-    symbolic_history = isinstance(estimator, RecursiveHistoryPySRRegressor)
-    if symbolic_history and (reset is None or not feedback):
-        raise ValueError("symbolic history requires reset and feedback")
+    if symbolic_history and (reset is None or feedback != (feedback_lags > 0)):
+        raise ValueError(
+            "symbolic history requires reset and consistent feedback settings"
+        )
     if reset is not None and estimator is not None and not symbolic_history:
         raise ValueError("resettable recovery uses the input-history backend")
     if feedback and reset is None:
@@ -77,7 +80,10 @@ def recover_callable(
         "seed": seed,
         "feedback": feedback,
         "max_order": max_order if reset is not None and not symbolic_history else None,
-        "symbolic_feedback_lags": 1 if symbolic_history else None,
+        "symbolic_feedback_lags": feedback_lags,
+        "symbolic_input_lags": estimator.config["input_lags"]
+        if symbolic_history
+        else None,
     }
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     with (output / "queries.jsonl").open("w", buffering=1) as stream:

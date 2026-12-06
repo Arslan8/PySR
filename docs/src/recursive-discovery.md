@@ -46,15 +46,21 @@ predicted_episode = frozen.predict([[0.2, -0.1], [0.5, 0.6]])
 print(frozen.format_model())
 ```
 
-Training rows contain the current inputs and the previous observed scalar
-output, with zero in the feedback slot at reset. PySR searches for a
-transition using those rows. The outer model score and operator decisions
-use complete selection episodes rolled forward from reset using predicted
-outputs. Each call to `predict` starts a new episode. The search can ignore
-the feedback slot or compose it with other expressions and learned calls.
-The single feedback slot limits which hidden dynamics can be represented.
-The affine backend also searches multiple lags. Its `max_order` setting
-applies only to that backend.
+The symbolic history estimator defaults to current inputs and the previous
+scalar output. Set `input_lags` and `feedback_lags` to widen the search
+window. For example, bounds of three expose all input coordinates from
+the current and three previous calls plus the last three scalar outputs.
+The search chooses which coordinates to use. Set `feedback_lags=0` for
+an input-only symbolic search. Both counts are measured in calls.
+
+Training rows concatenate input vectors from newest to oldest, followed by
+observed outputs from newest to oldest, starting one step back. Missing
+history at reset is zero. The outer model score and operator decisions
+use complete selection episodes rolled forward using predicted outputs.
+Each call to `predict` starts a new episode. `format_model()` labels each
+lagged coordinate used by the selected expression. This representation
+covers behavior expressible within the configured history window. The
+affine estimator separately searches orders up to its `max_order` setting.
 
 The synthetic portability benchmark supplies no source, workload checkpoints,
 target labels or fitted operator library to the learner. It checks an

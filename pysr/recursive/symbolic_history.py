@@ -1,4 +1,4 @@
-"""Discover a nonlinear scalar transition with one observable feedback coordinate."""
+"""Discover a nonlinear scalar transition with bounded observable history."""
 
 import numpy as np
 
@@ -8,20 +8,33 @@ from .history import _episodes, _inputs
 
 
 class RecursiveHistoryPySRRegressor(RecursivePySRRegressor):
-    """Fit reset-delimited episodes using current arguments and the last output.
+    """Fit reset-delimited episodes using current arguments and optional lagged inputs and outputs.
 
-    The last expression variable denotes the previous output, initialized to
-    zero at reset. Candidate selection scores autonomous validation rollouts.
+    History before reset is zero. Lag bounds make coordinates available
+    without requiring their use. Candidate selection scores autonomous validation rollouts.
     """
 
     _model_kind = "symbolic_history"
 
-    @staticmethod
-    def _rows(episodes):
-        return (
-            np.vstack([np.column_stack((x, np.r_[0.0, y[:-1]])) for x, y in episodes]),
-            np.concatenate([y for _, y in episodes]),
-        )
+    def __init__(self, *, input_lags=0, feedback_lags=1, **kwargs):
+        super().__init__(**kwargs)
+        if any(type(n) is not int or n < 0 for n in (input_lags, feedback_lags)):
+            raise ValueError("lag counts must be nonnegative integers")
+        self.config.update(input_lags=input_lags, feedback_lags=feedback_lags)
+
+    def _rows(self, episodes):
+        blocks = []
+        p, q = self.config["input_lags"], self.config["feedback_lags"]
+        for x, y in episodes:
+            n, width = x.shape
+            rows = np.zeros((n, (p + 1) * width + q))
+            rows[:, :width] = x
+            for lag in range(1, min(p + 1, n)):
+                rows[lag:, lag * width : (lag + 1) * width] = x[:-lag]
+            for lag in range(1, min(q + 1, n)):
+                rows[lag:, (p + 1) * width + lag - 1] = y[:-lag]
+            blocks.append(rows)
+        return np.vstack(blocks), np.concatenate([y for _, y in episodes])
 
     def fit(self, episodes, *, validation_data):
         train, valid = map(_episodes, (episodes, validation_data))
@@ -46,11 +59,15 @@ class RecursiveHistoryPySRRegressor(RecursivePySRRegressor):
     def _rollout(self, tree, inputs):
         count, length, width = inputs.shape
         values = np.empty((count, length), dtype=f"float{self.config['precision']}")
-        row = np.zeros((count, width + 1), dtype=values.dtype)
+        p, q = self.config["input_lags"], self.config["feedback_lags"]
+        offset = (p + 1) * width
+        row = np.zeros((count, offset + q), dtype=values.dtype)
         for step in range(length):
-            row[:, :-1] = inputs[:, step, :]
-            row[:, -1] = evaluate(tree, row, self.operator_library_)
-            values[:, step] = row[:, -1]
+            for lag in range(min(step, p) + 1):
+                row[:, lag * width : (lag + 1) * width] = inputs[:, step - lag, :]
+            for lag in range(1, min(step, q) + 1):
+                row[:, offset + lag - 1] = values[:, step - lag]
+            values[:, step] = evaluate(tree, row, self.operator_library_)
         return values
 
     def _candidate_loss(self, tree, X, y, V, target, scale):
@@ -65,10 +82,30 @@ class RecursiveHistoryPySRRegressor(RecursivePySRRegressor):
 
     def format_model(self, *, name_operator=None):
         rule = super().format_model(name_operator=name_operator)
-        return f"x{self.n_features_in_ - 1} = previous y (zero at reset)\n{rule}"
+        p, q = self.config["input_lags"], self.config["feedback_lags"]
+        width = (self.n_features_in_ - q) // (p + 1)
+        used = {
+            n.value for n in self.equations_[0]["tree"].walk() if n.kind == "variable"
+        }
+        labels = [
+            f"x{lag * width + i} = input {i} at t-{lag} (zero before reset)"
+            for lag in range(1, p + 1)
+            for i in range(width)
+            if lag * width + i in used
+        ]
+        for lag in range(1, q + 1):
+            if width * (p + 1) + lag - 1 not in used:
+                continue
+            name = "previous y" if lag == 1 else f"y at t-{lag}"
+            labels.append(f"x{width * (p + 1) + lag - 1} = {name} (zero before reset)")
+        return "\n".join([*labels, rule])
 
     def predict(self, inputs):
         inputs = _inputs(inputs)
-        if inputs.shape[1] + 1 != self.n_features_in_:
+        if (
+            inputs.shape[1] * (self.config["input_lags"] + 1)
+            + self.config["feedback_lags"]
+            != self.n_features_in_
+        ):
             raise ValueError("input width differs from fitted model")
         return self._rollout(self.equations_[0]["tree"], inputs[None])[0]

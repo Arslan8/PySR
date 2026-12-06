@@ -201,3 +201,74 @@ def test_nonlinear_transition_replay_and_precision(tmp_path, monkeypatch, precis
     assert frozen.predict(inputs).dtype == np.dtype(f"float{precision}")
     np.testing.assert_array_equal(frozen.predict(inputs), expected)
     np.testing.assert_array_equal(frozen.predict(inputs[:2]), expected[:2])
+
+
+def test_symbolic_lags_train_and_replay(tmp_path, monkeypatch):
+    from pysr.recursive import RecursiveHistoryPySRRegressor
+    from pysr.recursive.expressions import Node
+
+    # Two inputs, two input lags, then two output lags. Use the second
+    # coordinate of the oldest input and the oldest output.
+    estimator = RecursiveHistoryPySRRegressor(
+        input_lags=2, feedback_lags=2, rounds=1, total_search_budget=1
+    )
+    tree = Node("primitive", "+", (Node("variable", 5), Node("variable", 7)))
+    monkeypatch.setattr(estimator, "_search", lambda *a, **k: [(tree, "front")])
+    x = np.column_stack(([10.0, 20.0, 30.0, 40.0, 50.0], [1.0, 2.0, 3.0, 4.0, 5.0]))
+    y = np.array([0.0, 0.0, 1.0, 2.0, 4.0])
+    episodes = [(x, y), (x[:1], y[:1])]
+    rows, targets = estimator._rows(episodes)
+    np.testing.assert_array_equal(rows[-2], [50, 5, 40, 4, 30, 3, 2, 1])
+    np.testing.assert_array_equal(rows[-1], [10, 1, 0, 0, 0, 0, 0, 0])
+    np.testing.assert_array_equal(targets, [0, 0, 1, 2, 4, 0])
+    estimator.fit(episodes, validation_data=episodes)
+    estimator.save(tmp_path)
+    model = RecursiveHistoryPySRRegressor.load(tmp_path)
+    np.testing.assert_equal(model.predict(x), y)
+    np.testing.assert_equal(model.predict(x[2:]), [0, 0, 3])
+    assert model.equations_[0]["loss"] == 0
+    assert "input 1 at t-2" in model.format_model()
+    assert "y at t-2" in model.format_model()
+
+
+def test_symbolic_history_without_feedback(tmp_path, monkeypatch):
+    from pysr.recursive import RecursiveHistoryPySRRegressor
+    from pysr.recursive.expressions import Node
+
+    estimator = RecursiveHistoryPySRRegressor(
+        input_lags=1, feedback_lags=0, rounds=1, total_search_budget=1
+    )
+    monkeypatch.setattr(
+        estimator, "_search", lambda *a, **k: [(Node("variable", 1), "front")]
+    )
+    memory = []
+
+    def step(a):
+        memory.append(a)
+        return memory[-2] if len(memory) > 1 else 0.0
+
+    run = tmp_path / "run"
+    recover_callable(
+        step,
+        [(-1, 1)],
+        reset=memory.clear,
+        estimator=estimator,
+        output=run,
+        training=3,
+        selection=2,
+        episode_length=5,
+    )
+    np.testing.assert_equal(estimator.predict([4, 3, 2]), [0, 4, 3])
+    manifest = json.loads((run / "manifest.json").read_text())
+    assert manifest["feedback"] is False
+    assert manifest["symbolic_input_lags"] == 1
+    assert manifest["symbolic_feedback_lags"] == 0
+    with pytest.raises(ValueError, match="consistent feedback"):
+        recover_callable(
+            step,
+            [(-1, 1)],
+            reset=memory.clear,
+            estimator=estimator,
+            output=tmp_path / "wrong",
+            feedback=True,
+        )

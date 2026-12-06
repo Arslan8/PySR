@@ -1,0 +1,80 @@
+[
+  {
+    "seed": 0,
+    "private_delay": 3,
+    "private_channel": 1,
+    "input_lags": 0,
+    "feedback_lags": 1,
+    "fit_seconds": 29.462487594923005,
+    "test_steps": 1152,
+    "iterations": 24,
+    "test_mse": 0.10249174970786508,
+    "max_absolute_error": 1.3450549253868755,
+    "equation": "x2 = previous y (zero before reset)\nf1(a0) = a0 * a0 * a0\ny = f1(x0) * (f1((x0 - x2 - x1) * x0) * x0 * -0.08010754454823887)"
+  },
+  {
+    "seed": 0,
+    "private_delay": 3,
+    "private_channel": 1,
+    "input_lags": 3,
+    "feedback_lags": 3,
+    "fit_seconds": 7.789268935797736,
+    "test_steps": 1152,
+    "iterations": 24,
+    "test_mse": 0.0,
+    "max_absolute_error": 0.0,
+    "equation": "x7 = input 1 at t-3 (zero before reset)\ny = x0 * x7"
+  },
+  {
+    "seed": 1,
+    "private_delay": 2,
+    "private_channel": 1,
+    "input_lags": 0,
+    "feedback_lags": 1,
+    "fit_seconds": 7.502800568938255,
+    "test_steps": 1152,
+    "iterations": 24,
+    "test_mse": 0.11184344703960303,
+    "max_absolute_error": 0.9609949334898955,
+    "equation": "y = 0.014932041695913553"
+  },
+  {
+    "seed": 1,
+    "private_delay": 2,
+    "private_channel": 1,
+    "input_lags": 3,
+    "feedback_lags": 3,
+    "fit_seconds": 7.423343837959692,
+    "test_steps": 1152,
+    "iterations": 24,
+    "test_mse": 0.0,
+    "max_absolute_error": 0.0,
+    "equation": "x5 = input 1 at t-2 (zero before reset)\ny = x5 * x0"
+  },
+  {
+    "seed": 2,
+    "private_delay": 3,
+    "private_channel": 0,
+    "input_lags": 0,
+    "feedback_lags": 1,
+    "fit_seconds": 9.83205729094334,
+    "test_steps": 1152,
+    "iterations": 24,
+    "test_mse": 0.10906099254291594,
+    "max_absolute_error": 1.0879174076049094,
+    "equation": "x2 = previous y (zero before reset)\nf1(a0, a1) = a0 * (a1 * a0)\ny = f1(f1(-0.6410564524567696, x1), f1(-0.6410564524567696, x0) + (x2 + (x2 + -0.6410564524567696)))"
+  },
+  {
+    "seed": 2,
+    "private_delay": 3,
+    "private_channel": 0,
+    "input_lags": 3,
+    "feedback_lags": 3,
+    "fit_seconds": 6.123857317958027,
+    "test_steps": 1152,
+    "iterations": 24,
+    "test_mse": 0.0,
+    "max_absolute_error": 0.0,
+    "equation": "x6 = input 0 at t-3 (zero before reset)\ny = x6 * x1"
+  }
+]

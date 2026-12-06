@@ -96,3 +96,32 @@ under 0.02 seconds. The symbolic fits took 7.4 to 29.1 seconds in a
 shared process, including Julia compilation on the first fit. These
 results cover one target with observable scalar feedback initialized
 to zero. [Equations, timings and errors](checkpoints/019/results.json)
+
+## Checkpoint 020
+
+Run `python benchmarks/synthetic/delayed_history.py new-delay-run` with
+this checkout installed. The generator privately chooses a channel and
+a delay, stores earlier inputs across calls, and multiplies the delayed
+value by the current value of the other channel. The learner can call
+and reset the function. Neither the choice nor the product is supplied.
+Both arms search the same arithmetic primitives with 24 iterations across
+three fresh rounds. Each receives the same 24 training and 12 selection
+episodes of 16 steps. Evaluation reloads the models and scores 12 new
+episodes of 96 steps per seed.
+
+| Seed | Private delayed input | Previous output only, test MSE | Three input and output lags, test MSE |
+|---|---|---:|---:|
+| 0 | Second input, 3 calls back | 0.10249 | 0 |
+| 1 | Second input, 2 calls back | 0.11184 | 0 |
+| 2 | First input, 3 calls back | 0.10906 | 0 |
+
+The three wider-window equations also matched the generator's product in
+the post-fit structural check. This check expands learned calls, verifies
+the relevant feature layout and compares both product argument orders.
+The replay includes zero padding at episode boundaries. The input window
+bounds are a configured search capacity shared across all tasks. These
+experiments establish behavior for this family of finite delays. The
+internal memory representation remains unidentified.
+
+[Equations and timings](checkpoints/020/results.json) ·
+[Expanded expression checks](checkpoints/020/ast-audit.json)

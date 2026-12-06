@@ -1,0 +1,32 @@
+[
+  {
+    "run": "seed-0-lags-0-1",
+    "expanded_equation": "(((x0 * x0) * x0) * (((((((x0 - x2) - x1) * x0) * (((x0 - x2) - x1) * x0)) * (((x0 - x2) - x1) * x0)) * x0) * -0.08010754454823887))",
+    "matches_reference_product": false
+  },
+  {
+    "run": "seed-0-lags-3-3",
+    "expanded_equation": "(x0 * x7)",
+    "matches_reference_product": true
+  },
+  {
+    "run": "seed-1-lags-0-1",
+    "expanded_equation": "0.014932041695913553",
+    "matches_reference_product": false
+  },
+  {
+    "run": "seed-1-lags-3-3",
+    "expanded_equation": "(x5 * x0)",
+    "matches_reference_product": true
+  },
+  {
+    "run": "seed-2-lags-0-1",
+    "expanded_equation": "((-0.6410564524567696 * (x1 * -0.6410564524567696)) * (((-0.6410564524567696 * (x0 * -0.6410564524567696)) + (x2 + (x2 + -0.6410564524567696))) * (-0.6410564524567696 * (x1 * -0.6410564524567696))))",
+    "matches_reference_product": false
+  },
+  {
+    "run": "seed-2-lags-3-3",
+    "expanded_equation": "(x6 * x1)",
+    "matches_reference_product": true
+  }
+]
