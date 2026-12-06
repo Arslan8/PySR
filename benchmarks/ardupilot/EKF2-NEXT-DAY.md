@@ -1,6 +1,33 @@
 # ArduPilot EKF2 — next 24 hours of work
 
-## Next working day, starting at checkpoint 039
+## Next working day from checkpoint 049
+
+**Deliverable.** Determine whether the candidate selects the same barometer
+packet as native EKF2 and uses it at the same delayed update. Supply
+timestamped arrivals, timing and initial state. Use repeated randomized
+calls to compiled ArduCopter 4.5.7 at
+`2a3dc4b7bf2507120f7378a7b2fde73185e0c325`. Restrict the coupled trial to
+one IMU and barometric height aiding. Record fixed modes and source-guided
+wiring in the evaluator.
+
+**Baseline.** Sampled domain coverage is 12 of 222 indexed EKF2 definitions
+(5.41%). The continuous replay passed 8,192 frames with externally supplied
+fusion requests. [Baseline domain and outputs](checkpoints/049/README.md)
+
+| Elapsed engineering time | Work | Evidence to publish |
+|---|---|---|
+| 0–5 h | Isolate native `readBaroData()` and the observation ring used by height selection. Trace admission, stored timestamp and payload, recall horizon and selected packet. | Source identities, build command, precision, initial buffer state and a deterministic replay. |
+| 5–11 h | Fit admission and recall from training episodes, select on separate episodes and freeze the candidate. Exercise duplicate arrivals, delay changes, stale packets and a full ring. | Fitted rules, state transitions, seeds and supplied assumptions. If optional hints are tried, compare without them under the same budget. |
+| 11–19 h | Feed held-out arrivals into independent native and fitted buffers. Drive each height request from that trajectory’s delayed timeline. Run a newest-packet control. | Target 32 episodes of 256 frames. Require exact availability, timestamps and selected payload at native precision. Compare coupled numerical outputs at the existing 1e-9 absolute tolerance. Record regime counts, worst errors and the first failing prefix. |
+| 19–24 h | Reload the frozen artifact and replay the verdict on the same branch. | Publish native and fitted outputs side by side, control results, seeds, commands, wall time, failures and coverage delta. |
+
+If ingress and recall pass but the coupled trajectory fails, publish both
+verdicts and the first divergent handoff. Credit each whole indexed member
+once on its tested domain. Ring helpers and previously counted members add
+zero EKF2 definitions. GPS selection, mode switching and full-estimator
+equivalence remain open.
+
+## Historical plan from checkpoint 039
 
 The next target is the vertical position correction for one accepted barometer
 observation in native `FuseVelPosNED()`. The [frozen origin-height model](checkpoints/039/results.json)

@@ -60,4 +60,21 @@ or one branch supports a claim about that observable or branch. Full-estimator
 recovery needs evidence on coupled state, covariance, gates, resets and
 mode transitions over time.
 
+## Applying the strategy to stateful callables
+
+Start native and fitted trajectories at the same initial state and give them
+the same timestamped arrivals. Each trajectory carries its own buffers,
+decisions and state. Compare the first divergent decision as well as the
+final outputs. A wrong packet can change future estimates even when the
+one-step arithmetic agrees.
+
+Checkpoint 049 composed previously fitted components with source-guided
+wiring. Across 8,192 frames the largest current navigation output error was
+at most 2.71e-12. Choosing the newest IMU packet failed on 1,021 of 1,024
+control frames. Observation availability still came from the harness.
+The next experiment moves that boundary back to timestamped barometer
+arrivals. Keep native adapters and source-derived assumptions in the
+benchmark. Credit autonomous discovery when a search invents an operator
+and a subsequent search uses it. [Checkpoint 049](benchmarks/ardupilot/checkpoints/049/README.md)
+
 [Implementation and API](docs/src/recursive-discovery.md) · [Current EKF2 evidence and next 24 hours](benchmarks/ardupilot/EKF2-NEXT-DAY.md)
