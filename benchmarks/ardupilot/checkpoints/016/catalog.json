@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "016/results.json": "2872019781828a5d8f8bce4ca917ce12bd744a42dd6bf8924c77eca498f90610"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_Math/matrix3.cpp",
+        "line": 26,
+        "body_hash": "2d2638d0f5ec2a2cd08d7b413f8a5b8d230ffb3ee5a5177fe46ad7e6bab7fb4c"
+      },
+      "artifact": "016/results.json",
+      "record": [
+        "results",
+        0,
+        "grid"
+      ],
+      "evidence": "exhaustive",
+      "domain": "all angle triples over a 17-point Float32 grid per axis spanning [-pi,pi]; component tolerance 5e-7"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/matrix3.cpp",
+        "line": 26,
+        "body_hash": "2d2638d0f5ec2a2cd08d7b413f8a5b8d230ffb3ee5a5177fe46ad7e6bab7fb4c"
+      },
+      "artifact": "016/results.json",
+      "record": [
+        "results",
+        0,
+        "independent"
+      ],
+      "evidence": "sampled",
+      "domain": "1024 Float32 triples in [-pi,pi]^3; component tolerance 5e-7"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/matrix3.cpp",
+        "line": 92,
+        "body_hash": "b1b862973f152bc34949f18ec424e542476c99c2760a5c017bdea16fbaf891f4"
+      },
+      "artifact": "016/results.json",
+      "record": [
+        "results",
+        1,
+        "grid"
+      ],
+      "evidence": "exhaustive",
+      "domain": "all angle triples over a 17-point Float32 grid per axis spanning [-pi,pi]; component tolerance 5e-7"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/matrix3.cpp",
+        "line": 92,
+        "body_hash": "b1b862973f152bc34949f18ec424e542476c99c2760a5c017bdea16fbaf891f4"
+      },
+      "artifact": "016/results.json",
+      "record": [
+        "results",
+        1,
+        "independent"
+      ],
+      "evidence": "sampled",
+      "domain": "1024 Float32 triples in [-pi,pi]^3; component tolerance 5e-7"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/quaternion.cpp",
+        "line": 421,
+        "body_hash": "5e62d09fc9a808d648126e989f4ffcc51a2d40d8047ce28bbb8d0e006dde6741"
+      },
+      "artifact": "016/results.json",
+      "record": [
+        "results",
+        2,
+        "grid"
+      ],
+      "evidence": "exhaustive",
+      "domain": "all angle triples over a 17-point Float32 grid per axis spanning [-pi,pi]; component tolerance 5e-7"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/quaternion.cpp",
+        "line": 421,
+        "body_hash": "5e62d09fc9a808d648126e989f4ffcc51a2d40d8047ce28bbb8d0e006dde6741"
+      },
+      "artifact": "016/results.json",
+      "record": [
+        "results",
+        2,
+        "independent"
+      ],
+      "evidence": "sampled",
+      "domain": "1024 Float32 triples in [-pi,pi]^3; component tolerance 5e-7"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/quaternion.cpp",
+        "line": 436,
+        "body_hash": "712c157678066f1a982a1829bf01f5790f9efbed0fb2d5369c723a6ec9a48dcc"
+      },
+      "artifact": "016/results.json",
+      "record": [
+        "results",
+        3,
+        "grid"
+      ],
+      "evidence": "exhaustive",
+      "domain": "all angle triples over a 17-point Float32 grid per axis spanning [-pi,pi]; component tolerance 5e-7"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/quaternion.cpp",
+        "line": 436,
+        "body_hash": "712c157678066f1a982a1829bf01f5790f9efbed0fb2d5369c723a6ec9a48dcc"
+      },
+      "artifact": "016/results.json",
+      "record": [
+        "results",
+        3,
+        "independent"
+      ],
+      "evidence": "sampled",
+      "domain": "1024 Float32 triples in [-pi,pi]^3; component tolerance 5e-7"
+    }
+  ]
+}

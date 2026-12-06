@@ -8,6 +8,33 @@ import numpy as np
 from scipy.optimize import minimize_scalar
 
 
+def _design(t, w):
+    return np.stack((np.ones_like(t), np.cos(w * t), np.sin(w * t)), axis=-1)
+
+
+def _frequency(t, y, max_frequency, grid_size):
+
+    def loss(w):
+        a = _design(t, w)
+        weights = np.linalg.lstsq(a, y, rcond=None)[0]
+        return np.mean((a @ weights - y) ** 2)
+
+    grid = np.linspace(0, max_frequency, grid_size)
+    losses = [loss(w) for w in grid]
+    candidates = [grid[int(np.argmin(losses))]]
+    for i in range(1, len(grid) - 1):
+        if losses[i] <= losses[i - 1] and losses[i] < losses[i + 1]:
+            candidates.append(
+                minimize_scalar(
+                    loss,
+                    bounds=(grid[i - 1], grid[i + 1]),
+                    method="bounded",
+                    options={"xatol": 1e-13},
+                ).x
+            )
+    return float(min(candidates, key=loss))
+
+
 @dataclass(frozen=True)
 class HarmonicModel:
     center: float
@@ -92,29 +119,8 @@ def fit_harmonic_callable(
     t, y = probe("training", training)
     v, target = probe("selection", selection)
 
-    def design(t, w):
-        return np.stack((np.ones_like(t), np.cos(w * t), np.sin(w * t)), axis=-1)
-
-    def loss(w):
-        a = design(t, w)
-        weights = np.linalg.lstsq(a, y, rcond=None)[0]
-        return np.mean((a @ weights - y) ** 2)
-
-    grid = np.linspace(0, max_frequency, grid_size)
-    losses = [loss(w) for w in grid]
-    candidates = [grid[int(np.argmin(losses))]]
-    for i in range(1, len(grid) - 1):
-        if losses[i] <= losses[i - 1] and losses[i] < losses[i + 1]:
-            candidates.append(
-                minimize_scalar(
-                    loss,
-                    bounds=(grid[i - 1], grid[i + 1]),
-                    method="bounded",
-                    options={"xatol": 1e-13},
-                ).x
-            )
-    frequency = float(min(candidates, key=loss))
-    a, b = design(t, frequency), design(v, frequency)
+    frequency = _frequency(t, y, max_frequency, grid_size)
+    a, b = _design(t, frequency), _design(v, frequency)
     if y.shape[1] != target.shape[1]:
         raise ValueError("output width changed")
     weights = []

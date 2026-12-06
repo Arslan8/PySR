@@ -574,3 +574,39 @@ precision, and counts above the preselected 2×10⁻¹¹ rad/s tolerance.
 These are isolated member calls. Agreement of this observable alone
 does not distinguish the two estimator versions.
 [Models and comparison](checkpoints/015/results.json)
+
+### Checkpoint 016 — learn products across three angular inputs
+
+```bash
+OPENBLAS_NUM_THREADS=1 python benchmarks/ardupilot/euler_input.py --source "$ARDUPILOT_SOURCE" --inventory ap-index --out new-euler-run
+```
+
+The benchmark compiles the pinned matrix and quaternion translation units.
+Its adapters pass three Float32 angles to the real constructors and flatten
+the resulting matrix in row-major order or quaternion in scalar-first order.
+Three functions are fitted independently. A fourth, the vector-input
+quaternion overload, receives the scalar-overload model without fitting.
+
+The learner receives a callable and angle bounds. It first varies each input
+while holding its companions fixed at random values (48 probes per axis).
+It estimates that axis's angular frequency from the outputs. On 160 joint
+probes, it fits products that select one of 1, cosine or sine per axis, removes
+terms while complete training outputs stay within tolerance, and tries integer
+coefficients under the same rule. A further 64 calls check the selected
+model. This family assumes one shared frequency per axis across output
+coordinates. A single slice can miss a frequency if the other inputs suppress
+that axis. Search covers up to four inputs and an angular frequency bounded
+by four radians per input unit by default.
+
+The reported equations use the argument names roll, pitch and yaw for
+display. No Euler identities, angle divisors or coefficient guesses are
+passed to the fitter. The two matrix functions recovered distinct products
+at frequency approximately 1. Quaternion multiplication of the three
+elementary rotations yielded frequency approximately 0.5 on each axis.
+For example the learned scalar quaternion coordinate is the sum of the
+three-cosine product and the three-sine product of the half angles.
+
+Verification compares every output component for all 4,913 combinations
+of 17 Float32 angle values spanning [-π,π], then 1,024 independent
+Float32 input triples per binding. The acceptance rule is a maximum
+component error of 5e-7. [Readable equations and frozen models](checkpoints/016/results.json)

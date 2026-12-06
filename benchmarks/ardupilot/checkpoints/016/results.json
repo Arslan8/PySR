@@ -1,0 +1,548 @@
+{
+  "source": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "absolute_tolerance": 5e-07,
+  "results": [
+    {
+      "path": "libraries/AP_Math/matrix3.cpp",
+      "line": 26,
+      "end_line": 44,
+      "signature": "Matrix3<T>::from_euler(T roll, T pitch, T yaw)",
+      "parse_error": false,
+      "body_hash": "2d2638d0f5ec2a2cd08d7b413f8a5b8d230ffb3ee5a5177fe46ad7e6bab7fb4c",
+      "function": "matrix_euler",
+      "model_source": "matrix_euler",
+      "status": "domain_agreement",
+      "model": {
+        "frequencies": [
+          0.9999999975240204,
+          1.0,
+          1.0
+        ],
+        "terms": [
+          [
+            [
+              1.0,
+              [
+                0,
+                1,
+                1
+              ]
+            ]
+          ],
+          [
+            [
+              -1.0,
+              [
+                1,
+                0,
+                2
+              ]
+            ],
+            [
+              1.0,
+              [
+                2,
+                2,
+                1
+              ]
+            ]
+          ],
+          [
+            [
+              1.0,
+              [
+                1,
+                2,
+                1
+              ]
+            ],
+            [
+              1.0,
+              [
+                2,
+                0,
+                2
+              ]
+            ]
+          ],
+          [
+            [
+              1.0,
+              [
+                0,
+                1,
+                2
+              ]
+            ]
+          ],
+          [
+            [
+              1.0,
+              [
+                1,
+                0,
+                1
+              ]
+            ],
+            [
+              1.0,
+              [
+                2,
+                2,
+                2
+              ]
+            ]
+          ],
+          [
+            [
+              1.0,
+              [
+                1,
+                2,
+                2
+              ]
+            ],
+            [
+              -1.0,
+              [
+                2,
+                0,
+                1
+              ]
+            ]
+          ],
+          [
+            [
+              -1.0,
+              [
+                0,
+                2,
+                0
+              ]
+            ]
+          ],
+          [
+            [
+              1.0,
+              [
+                2,
+                1,
+                0
+              ]
+            ]
+          ],
+          [
+            [
+              1.0,
+              [
+                1,
+                1,
+                0
+              ]
+            ]
+          ]
+        ]
+      },
+      "equations": [
+        "cos(pitch)*cos(yaw)",
+        "-cos(roll)*sin(yaw) + sin(roll)*sin(pitch)*cos(yaw)",
+        "cos(roll)*sin(pitch)*cos(yaw) + sin(roll)*sin(yaw)",
+        "cos(pitch)*sin(yaw)",
+        "cos(roll)*cos(yaw) + sin(roll)*sin(pitch)*sin(yaw)",
+        "cos(roll)*sin(pitch)*sin(yaw) - sin(roll)*cos(yaw)",
+        "-sin(pitch)",
+        "sin(roll)*cos(pitch)",
+        "cos(roll)*cos(pitch)"
+      ],
+      "grid": {
+        "calls": 4913,
+        "failures": 0,
+        "max_abs": 1.093015307152001e-07
+      },
+      "independent": {
+        "calls": 1024,
+        "failures": 0,
+        "max_abs": 1.2046715991420598e-07
+      }
+    },
+    {
+      "path": "libraries/AP_Math/matrix3.cpp",
+      "line": 92,
+      "end_line": 110,
+      "signature": "Matrix3<T>::from_euler312(T roll, T pitch, T yaw)",
+      "parse_error": false,
+      "body_hash": "b1b862973f152bc34949f18ec424e542476c99c2760a5c017bdea16fbaf891f4",
+      "function": "matrix_euler312",
+      "model_source": "matrix_euler312",
+      "status": "domain_agreement",
+      "model": {
+        "frequencies": [
+          0.9999999975722422,
+          1.0,
+          1.00000000201018
+        ],
+        "terms": [
+          [
+            [
+              1.0,
+              [
+                0,
+                1,
+                1
+              ]
+            ],
+            [
+              -1.0,
+              [
+                2,
+                2,
+                2
+              ]
+            ]
+          ],
+          [
+            [
+              -1.0,
+              [
+                1,
+                0,
+                2
+              ]
+            ]
+          ],
+          [
+            [
+              1.0,
+              [
+                0,
+                2,
+                1
+              ]
+            ],
+            [
+              1.0,
+              [
+                2,
+                1,
+                2
+              ]
+            ]
+          ],
+          [
+            [
+              1.0,
+              [
+                0,
+                1,
+                2
+              ]
+            ],
+            [
+              1.0,
+              [
+                2,
+                2,
+                1
+              ]
+            ]
+          ],
+          [
+            [
+              1.0,
+              [
+                1,
+                0,
+                1
+              ]
+            ]
+          ],
+          [
+            [
+              1.0,
+              [
+                0,
+                2,
+                2
+              ]
+            ],
+            [
+              -1.0,
+              [
+                2,
+                1,
+                1
+              ]
+            ]
+          ],
+          [
+            [
+              -1.0,
+              [
+                1,
+                2,
+                0
+              ]
+            ]
+          ],
+          [
+            [
+              1.0,
+              [
+                2,
+                0,
+                0
+              ]
+            ]
+          ],
+          [
+            [
+              1.0,
+              [
+                1,
+                1,
+                0
+              ]
+            ]
+          ]
+        ]
+      },
+      "equations": [
+        "cos(pitch)*cos(yaw) - sin(roll)*sin(pitch)*sin(yaw)",
+        "-cos(roll)*sin(yaw)",
+        "sin(pitch)*cos(yaw) + sin(roll)*cos(pitch)*sin(yaw)",
+        "cos(pitch)*sin(yaw) + sin(roll)*sin(pitch)*cos(yaw)",
+        "cos(roll)*cos(yaw)",
+        "sin(pitch)*sin(yaw) - sin(roll)*cos(pitch)*cos(yaw)",
+        "-cos(roll)*sin(pitch)",
+        "sin(roll)",
+        "cos(roll)*cos(pitch)"
+      ],
+      "grid": {
+        "calls": 4913,
+        "failures": 0,
+        "max_abs": 1.0914338366418974e-07
+      },
+      "independent": {
+        "calls": 1024,
+        "failures": 0,
+        "max_abs": 1.2638537472131617e-07
+      }
+    },
+    {
+      "path": "libraries/AP_Math/quaternion.cpp",
+      "line": 421,
+      "end_line": 434,
+      "signature": "QuaternionT<T>::from_euler(T roll, T pitch, T yaw)",
+      "parse_error": false,
+      "body_hash": "5e62d09fc9a808d648126e989f4ffcc51a2d40d8047ce28bbb8d0e006dde6741",
+      "function": "quat_euler",
+      "model_source": "quat_euler",
+      "status": "domain_agreement",
+      "model": {
+        "frequencies": [
+          0.5000000168253392,
+          0.4999999973751788,
+          0.5000000157683612
+        ],
+        "terms": [
+          [
+            [
+              1.0,
+              [
+                1,
+                1,
+                1
+              ]
+            ],
+            [
+              1.0,
+              [
+                2,
+                2,
+                2
+              ]
+            ]
+          ],
+          [
+            [
+              -1.0,
+              [
+                1,
+                2,
+                2
+              ]
+            ],
+            [
+              1.0,
+              [
+                2,
+                1,
+                1
+              ]
+            ]
+          ],
+          [
+            [
+              1.0,
+              [
+                1,
+                2,
+                1
+              ]
+            ],
+            [
+              1.0,
+              [
+                2,
+                1,
+                2
+              ]
+            ]
+          ],
+          [
+            [
+              1.0,
+              [
+                1,
+                1,
+                2
+              ]
+            ],
+            [
+              -1.0,
+              [
+                2,
+                2,
+                1
+              ]
+            ]
+          ]
+        ]
+      },
+      "equations": [
+        "cos(0.5*roll)*cos(0.5*pitch)*cos(0.5*yaw) + sin(0.5*roll)*sin(0.5*pitch)*sin(0.5*yaw)",
+        "-cos(0.5*roll)*sin(0.5*pitch)*sin(0.5*yaw) + sin(0.5*roll)*cos(0.5*pitch)*cos(0.5*yaw)",
+        "cos(0.5*roll)*sin(0.5*pitch)*cos(0.5*yaw) + sin(0.5*roll)*cos(0.5*pitch)*sin(0.5*yaw)",
+        "cos(0.5*roll)*cos(0.5*pitch)*sin(0.5*yaw) - sin(0.5*roll)*sin(0.5*pitch)*cos(0.5*yaw)"
+      ],
+      "grid": {
+        "calls": 4913,
+        "failures": 0,
+        "max_abs": 1.6877873920684294e-07
+      },
+      "independent": {
+        "calls": 1024,
+        "failures": 0,
+        "max_abs": 1.2473134142210185e-07
+      }
+    },
+    {
+      "path": "libraries/AP_Math/quaternion.cpp",
+      "line": 436,
+      "end_line": 439,
+      "signature": "QuaternionT<T>::from_euler(const Vector3<T> &v)",
+      "parse_error": false,
+      "body_hash": "712c157678066f1a982a1829bf01f5790f9efbed0fb2d5369c723a6ec9a48dcc",
+      "function": "quat_euler_vector",
+      "model_source": "quat_euler",
+      "status": "domain_agreement",
+      "model": {
+        "frequencies": [
+          0.5000000168253392,
+          0.4999999973751788,
+          0.5000000157683612
+        ],
+        "terms": [
+          [
+            [
+              1.0,
+              [
+                1,
+                1,
+                1
+              ]
+            ],
+            [
+              1.0,
+              [
+                2,
+                2,
+                2
+              ]
+            ]
+          ],
+          [
+            [
+              -1.0,
+              [
+                1,
+                2,
+                2
+              ]
+            ],
+            [
+              1.0,
+              [
+                2,
+                1,
+                1
+              ]
+            ]
+          ],
+          [
+            [
+              1.0,
+              [
+                1,
+                2,
+                1
+              ]
+            ],
+            [
+              1.0,
+              [
+                2,
+                1,
+                2
+              ]
+            ]
+          ],
+          [
+            [
+              1.0,
+              [
+                1,
+                1,
+                2
+              ]
+            ],
+            [
+              -1.0,
+              [
+                2,
+                2,
+                1
+              ]
+            ]
+          ]
+        ]
+      },
+      "equations": [
+        "cos(0.5*roll)*cos(0.5*pitch)*cos(0.5*yaw) + sin(0.5*roll)*sin(0.5*pitch)*sin(0.5*yaw)",
+        "-cos(0.5*roll)*sin(0.5*pitch)*sin(0.5*yaw) + sin(0.5*roll)*cos(0.5*pitch)*cos(0.5*yaw)",
+        "cos(0.5*roll)*sin(0.5*pitch)*cos(0.5*yaw) + sin(0.5*roll)*cos(0.5*pitch)*sin(0.5*yaw)",
+        "cos(0.5*roll)*cos(0.5*pitch)*sin(0.5*yaw) - sin(0.5*roll)*sin(0.5*pitch)*cos(0.5*yaw)"
+      ],
+      "grid": {
+        "calls": 4913,
+        "failures": 0,
+        "max_abs": 1.6877873920684294e-07
+      },
+      "independent": {
+        "calls": 1024,
+        "failures": 0,
+        "max_abs": 1.2473134142210185e-07
+      }
+    }
+  ]
+}
