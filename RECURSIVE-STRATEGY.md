@@ -68,13 +68,20 @@ decisions and state. Compare the first divergent decision as well as the
 final outputs. A wrong packet can change future estimates even when the
 one-step arithmetic agrees.
 
-Checkpoint 049 composed previously fitted components with source-guided
-wiring. Across 8,192 frames the largest current navigation output error was
-at most 2.71e-12. Choosing the newest IMU packet failed on 1,021 of 1,024
-control frames. Observation availability still came from the harness.
-The next experiment moves that boundary back to timestamped barometer
-arrivals. Keep native adapters and source-derived assumptions in the
-benchmark. Credit autonomous discovery when a search invents an operator
-and a subsequent search uses it. [Checkpoint 049](benchmarks/ardupilot/checkpoints/049/README.md)
+Checkpoint 053 feeds timestamped numerical IMU, GPS and barometer inputs
+into separate native and fitted trajectories. Each carries its own delayed
+state, receiver history and fusion decisions. All 8,192 frames passed the
+1e-9 absolute tolerance on the recorded domain. The largest current
+navigation output difference was 1.68e-12. This replay starts with an
+established geographic origin and a healthy receiver history.
+[Native and fitted outputs](benchmarks/ardupilot/checkpoints/053/README.md)
+
+Publish the primitive-only equation beside the recursive equation, with each
+used definition and its arguments. Credit operator invention when the search
+history shows a newly registered definition being used in a later search.
+Track that separately from behavioral coverage. A source-guided model can
+match a native member on its test domain, and both search methods can return
+the same equation. Record either outcome. An optional human-readable name
+describes a frozen definition and has no effect on evaluation.
 
 [Implementation and API](docs/src/recursive-discovery.md) · [Current EKF2 evidence and next 24 hours](benchmarks/ardupilot/EKF2-NEXT-DAY.md)

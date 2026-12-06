@@ -1,6 +1,35 @@
 # ArduPilot EKF2 — next 24 hours of work
 
-## Next working day from checkpoint 049
+## Current plan from published checkpoint 053
+
+The next working day targets the transition from a cold GPS receiver to
+usable navigation observations in native EKF2. The published baseline has
+sampled agreement for **16 of 222 indexed EKF2 definitions (7.21%)**.
+Its coupled replay starts with a valid origin. The open question is whether
+a candidate given receiver arrivals can establish the origin at the same
+time and carry it through delayed fusion. [Baseline and scope](checkpoints/053/README.md)
+
+Use repeated numerical calls to the compiled members at ArduPilot revision
+`2a3dc4b7bf2507120f7378a7b2fde73185e0c325`. Keep the native adapter, field
+selection, mode settings and source-guided wiring in the benchmark. The
+generic learner receives numerical inputs and outputs. Use separate episodes
+for fitting, selection and held-out replay. Local exploratory runs inform
+this plan. Coverage advances only after a replayable verdict is published.
+
+| Engineering time | Work | Acceptance evidence |
+|---|---|---|
+| 0–5 h | Verify the two-lane origin and GPS readiness probe. Exercise qualification, loss of readiness, a second origin offer and timing boundaries on either side of each cutoff. | Compare acceptance, readiness and stored coordinates on both lanes. Record fixed magnetic settings and the modes exercised. |
+| 5–11 h | Compare primitive and recursive searches for the initial reference height on the same native calls, feature set and iteration budget. Freeze each selected equation before testing. | Publish equations side by side, definitions used, errors, cost and wall time. Mark whether a later search actually used an invented operator. |
+| 11–19 h | Start the complete GPS reader with an empty local origin. Feed each trajectory’s own origin, packet history and delayed state into fusion. Include a control that accepts the first eligible fix prematurely. | Target 32 held-out episodes of 256 frames. Require exact discrete decisions and 1e-9 absolute agreement on the coupled numerical outputs. Report counts of acquisitions during live navigation as well as during warmup. |
+| 19–24 h | Reload the frozen models in a fresh process, replay the previous established-origin case and publish the results on `recursive`. | Include commands, seeds, native and fitted outputs, the control and the first failing prefix if any. Update the ledger once per complete tested definition. |
+
+The one-day deliverable is a reproducible verdict on origin acquisition and
+its downstream effects. If the coupled replay diverges, publish the earliest
+differing packet or state transition alongside the isolated results. Full
+filter bootstrap, GPS-loss resets and production scheduling need further
+experiments.
+
+## Historical plan from checkpoint 049
 
 **Deliverable.** Determine whether the candidate selects the same barometer
 packet as native EKF2 and uses it at the same delayed update. Supply
