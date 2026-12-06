@@ -70,7 +70,7 @@ class RecursiveTensorPySRRegressor(RecursivePySRRegressor):
         self.config.update(max_elements=max_elements, shortlist=shortlist)
         self.primitives.add("indexed")
 
-    def fit(self, training, *, validation_data):
+    def fit(self, training, *, validation_data, guide=None, exact_tolerance=None):
         started = time.monotonic()
         train, validation = map(_observations, (training, validation_data))
         statistics = {}
@@ -80,6 +80,8 @@ class RecursiveTensorPySRRegressor(RecursivePySRRegressor):
             shortlist=self.config["shortlist"],
             max_elements=self.config["max_elements"],
             statistics=statistics,
+            guide=guide,
+            exact_tolerance=exact_tolerance,
         )
         body = Node("indexed", op.encode(), (Node("argument", 0), Node("argument", 1)))
         d = definition(body, 2, {}, self.primitives, 64)

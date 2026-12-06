@@ -51,3 +51,29 @@ def test_vector_pointwise():
     assert str(op) == "Y[i] = A[i] - B[i]"
     a = np.arange(19.0)
     np.testing.assert_equal(op(a, a[::-1]), a - a[::-1])
+
+
+@pytest.mark.parametrize("noise", [0, 0.03])
+def test_soft_guide_preserves_fallback(noise):
+    from pysr.recursive.guide import IndexedSearchGuide
+
+    def target(a, b):
+        return a @ b + noise
+
+    train = list(examples(target, [(2, 3, 5), (3, 2, 4)], 8))
+    validation = list(examples(target, [(4, 2, 3)], 12))
+    expected = fit_indexed_operator(train, validation_data=validation)
+    # Incorrect supervised label and prior both point to a different family.
+    guide = IndexedSearchGuide({("-", "max"): 100}).fit([(("-", "max"), train)])
+    stats = {}
+    actual = fit_indexed_operator(
+        train,
+        validation_data=validation,
+        guide=guide,
+        exact_tolerance=1e-24,
+        statistics=stats,
+    )
+    assert actual == expected
+    assert stats["verified_early"] == (noise == 0)
+    if noise:
+        assert stats["training_candidates"] == stats["compatible_candidates"]

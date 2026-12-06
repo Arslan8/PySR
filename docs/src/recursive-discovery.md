@@ -156,3 +156,41 @@ y = f1(x0 * x0, x1)
 ```
 
 The indexed trial alone missed the target. PySR found the squared argument in a front candidate whose ID was absent from its round's guesses. Held-out evaluation used three previously unseen size triples and both prediction APIs after reload. [Measured results and frozen registry](../../benchmarks/recursive_results/tensor-composition)
+
+### Soft guidance for identifying an indexed operator
+
+Pass `guide=IndexedSearchGuide({("*", "sum"): 2.0})` and
+`exact_tolerance=1e-24` to the tensor estimator's `fit` or to
+`fit_indexed_operator`. Import the guide from `pysr.recursive.guide`.
+The weight favors all sum-of-products layouts. The search still has to infer
+which input and output axes match. Optionally fit the guide offline with
+`guide.fit(tasks)`, where each task supplies a (primitive, reducer) label
+and examples of (flat A, flat B, flat Y). An Extra Trees classifier uses
+lengths, scales, normalized moments and sign frequencies, then averages
+family probabilities over training observations. A positive floor and
+positive prior weights keep unseen families eligible. Neither validation
+nor test observations enter the classifier.
+
+The tolerance is a bound on mean row-normalized squared error on each of
+training and validation. The first candidate passing both checks wins, so
+ambiguous observations can produce different programs in different orders.
+If none passes, search scores every compatible candidate and applies the
+ordinary shortlist selection. Omitting the tolerance preserves exhaustive
+selection. Guide weights affect order only. Prediction uses the frozen program.
+
+Run `python examples/guided_indexed_discovery.py` to compare four orders
+with identical stopping rules. The classifier trains on six labeled vector
+reduction families. The independent identification tasks use matrix buffers.
+Three seeds gave the following median training candidate counts and identification
+times in milliseconds, excluding the one-time 115 ms guide training and imports.
+
+| Target | Ordinary | ML | Prior | ML + prior |
+|---|---:|---:|---:|---:|
+| Matrix product | 37 / 4.58 | 18 / 4.55 | 2 / 1.45 | 10 / 3.85 |
+| Max of differences | 31 / 4.23 | 70 / 9.59 | 38 / 4.59 | 70 / 9.28 |
+
+Each fit used four training and four validation examples. Across four
+held-out products per seed at a fresh shape, maximum absolute error was
+1.78e-15 for matrix multiplication and zero for max of differences. This
+experiment measures the indexed identification stage. The classifier did
+not improve on the hand prior for the matrix product.

@@ -193,13 +193,25 @@ def _loss(op, rows, extents, limit):
 
 
 def fit_indexed_operator(
-    training, *, validation_data, shortlist=16, max_elements=1_000_000, statistics=None
+    training,
+    *,
+    validation_data,
+    shortlist=16,
+    max_elements=1_000_000,
+    statistics=None,
+    guide=None,
+    exact_tolerance=None,
 ):
     """Fit one dynamic index program. Each example is three flat numeric buffers."""
     if shortlist < 1 or max_elements < 1:
         raise ValueError("search bounds must be positive")
     train, selection = map(_observations, (training, validation_data))
+    if exact_tolerance is not None and (
+        not np.isfinite(exact_tolerance) or exact_tolerance < 0
+    ):
+        raise ValueError("exact_tolerance must be finite and nonnegative")
     pool = []
+    candidates = []
     scored = 0
     selected = 0
     for layout in _layouts():
@@ -210,24 +222,42 @@ def fit_indexed_operator(
             for reverse in (False, True) if primitive in ("-", "/") else (False,):
                 for reducer in REDUCERS if layout.reduce_axis else (None,):
                     op = IndexedOperator(layout, primitive, reverse, reducer)
-                    scored += 1
-                    loss = _loss(op, train, extents, max_elements)
-                    if np.isfinite(loss):
-                        pool.append(
-                            (
-                                loss,
-                                sum(map(len, layout.operands)) + layout.reduce_axis,
-                                str(op),
-                                op,
-                            )
-                        )
-    # Training ranks complete programs. Selection breaks ties among the shortlist.
+                    candidates.append((op, extents))
+    if guide is not None:
+        weights, default = guide.priorities(train)
+        candidates.sort(
+            key=lambda item: weights.get((item[0].primitive, item[0].reducer), default),
+            reverse=True,
+        )
+    checked = {}
     best = None
-    for train_loss, cost, label, op in sorted(pool, key=lambda x: x[:3])[:shortlist]:
+    for op, extents in candidates:
+        scored += 1
+        loss = _loss(op, train, extents, max_elements)
+        if not np.isfinite(loss):
+            continue
+        cost = sum(map(len, op.layout.operands)) + op.layout.reduce_axis
+        pool.append((loss, cost, str(op), op))
+        if exact_tolerance is not None and loss <= exact_tolerance:
+            validation_extents = _extents(op.layout, selection, max_elements)
+            if validation_extents is not None:
+                selected += 1
+                score = _loss(op, selection, validation_extents, max_elements)
+                checked[op] = score
+                if score <= exact_tolerance:
+                    best = (score, loss, cost, str(op)), op
+                    break
+    shortlist_pool = [] if best else sorted(pool, key=lambda x: x[:3])[:shortlist]
+    verified = best is not None
+    # Training ranks complete programs. Selection breaks ties among the shortlist.
+    for train_loss, cost, label, op in shortlist_pool:
         extents = _extents(op.layout, selection, max_elements)
         if extents is not None:
-            selected += 1
-            score = _loss(op, selection, extents, max_elements)
+            if op in checked:
+                score = checked[op]
+            else:
+                selected += 1
+                score = _loss(op, selection, extents, max_elements)
             key = (score, train_loss, cost, label)
             if np.isfinite(score) and (best is None or key < best[0]):
                 best = key, op
@@ -237,6 +267,10 @@ def fit_indexed_operator(
         )
     if statistics is not None:
         statistics.update(
+            compatible_candidates=len(candidates),
+            guided=guide is not None,
+            exact_tolerance=exact_tolerance,
+            verified_early=verified,
             training_candidates=scored,
             selection_candidates=selected,
             training_loss=best[0][1],
