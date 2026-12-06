@@ -373,3 +373,37 @@ and its reachable state pairs exhaustively compared with the reference on all
 four input symbols. Each post-fit factor passed the same comparison for its
 own output channels. These checks cover every finite input sequence from
 reset on the declared alphabet. [Per-fit results](checkpoints/026/results.json)
+
+### Checkpoint 027 — continuous vector feedback
+
+Two search arms observed identical calls to resettable synthetic functions.
+Each fit used 320 training calls and 128 selection calls. Each frozen model
+then ran on 12 new episodes of 96 steps, six times the training episode
+length. Inputs were uniform on the square [-1, 1]². The table reports the
+largest absolute held-out output error across all three seeds and both channels.
+
+| Synthetic update | Diagonal-only search | Diagonal and dense search | Feedback selected by joint search |
+|---|---:|---:|---|
+| Coupled affine | 1.2352 | 6.67e-15 | Dense, 3/3 |
+| Independent affine | 7.11e-15 | 7.11e-15 | Diagonal, 3/3 |
+| Coupled with input product | 1.7650 | 1.5221 | Dense, 3/3 |
+
+The last workload adds a product of the two inputs, outside the affine
+grammar. All six fits on this workload missed it. The comparison measures
+the value of allowing cross-channel feedback given an affine hypothesis
+class. It does not test invention of matrix multiplication or establish
+equivalence over a continuous domain.
+
+Run from the repository root in a PySR environment:
+
+```sh
+PYTHONPATH=. python benchmarks/synthetic/vector_history.py vector-runs
+PYTHONPATH=. python benchmarks/synthetic/vector_history.py vector-runs --audit-only
+```
+
+The audit reloads every model, repeats the held-out measurements and checks
+that paired fits saw identical query logs. [Equations and per-fit measurements](checkpoints/027/results.json)
+
+The checkpoint run completed 18 fits and passed the independent-process
+reload audit. The vector-history, recursive callable, recursive scalar, and
+finite-stream test suites passed together (49 tests).

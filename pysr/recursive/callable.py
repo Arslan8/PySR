@@ -9,6 +9,7 @@ import numpy as np
 from .driver import RecursivePySRRegressor
 from .history import FeedbackHistoryModel, fit_feedback_history, fit_input_history
 from .symbolic_history import RecursiveHistoryPySRRegressor
+from .vector_history import VectorAffineHistoryRegressor
 
 
 def _boundary_probe(row, bounds, index, rng):
@@ -53,8 +54,15 @@ def recover_callable(
         raise ValueError("boundary_probes must be boolean")
     symbolic_history = isinstance(estimator, RecursiveHistoryPySRRegressor)
     feedback_lags = estimator.config["feedback_lags"] if symbolic_history else None
+    vector_history = isinstance(estimator, VectorAffineHistoryRegressor)
+    if vector_history:
+        feedback_lags = estimator.config["max_feedback_lags"]
     if feedback is None:
-        feedback = feedback_lags > 0 if symbolic_history else reset is not None
+        feedback = (
+            feedback_lags > 0
+            if symbolic_history or vector_history
+            else reset is not None
+        )
     bounds = np.asarray(bounds, dtype=float)
     if (
         bounds.ndim != 2
@@ -66,11 +74,17 @@ def recover_callable(
         raise ValueError("expected finite (lower, upper) bounds for each argument")
     if any(type(n) != int or n < 1 for n in (training, selection, episode_length)):
         raise ValueError("query counts must be positive integers")
-    if symbolic_history and (reset is None or feedback != (feedback_lags > 0)):
+    if (symbolic_history or vector_history) and (
+        reset is None or feedback != (feedback_lags > 0)
+    ):
         raise ValueError(
-            "symbolic history requires reset and consistent feedback settings"
+            "history estimator requires reset and consistent feedback settings"
         )
-    if reset is not None and estimator is not None and not symbolic_history:
+    if (
+        reset is not None
+        and estimator is not None
+        and not (symbolic_history or vector_history)
+    ):
         raise ValueError("resettable recovery uses the input-history backend")
     if feedback and reset is None:
         raise ValueError("feedback requires a resettable callable")
@@ -104,16 +118,21 @@ def recover_callable(
         "seed": seed,
         "boundary_probes": boundary_probes,
         "feedback": feedback,
-        "max_order": max_order if reset is not None and not symbolic_history else None,
-        "symbolic_feedback_lags": feedback_lags,
+        "max_order": max_order
+        if reset is not None and not (symbolic_history or vector_history)
+        else None,
+        "symbolic_feedback_lags": feedback_lags if symbolic_history else None,
+        "vector_history_config": estimator.config if vector_history else None,
         "symbolic_input_lags": estimator.config["input_lags"]
         if symbolic_history
         else None,
     }
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     with (output / "queries.jsonl").open("w", buffering=1) as stream:
+        output_width = None
 
         def acquire(split, count):
+            nonlocal output_width
             episodes = []
             query_index = 0
             for i in range(count):
@@ -145,8 +164,18 @@ def recover_callable(
                     if probe is not None:
                         entry["probe"] = probe
                     try:
-                        value = float(function(*row))
-                        if not np.isfinite(value):
+                        raw = function(*row)
+                        if vector_history:
+                            vector = np.asarray(raw, dtype=float)
+                            if vector.ndim != 1 or not len(vector):
+                                raise ValueError("expected a nonempty output vector")
+                            if output_width is not None and len(vector) != output_width:
+                                raise ValueError("callable output width changed")
+                            output_width = len(vector)
+                            value = vector.tolist()
+                        else:
+                            value = float(raw)
+                        if not np.isfinite(value).all():
                             raise ValueError("call returned a nonfinite output")
                     except Exception as exc:
                         print(json.dumps({**entry, "error": repr(exc)}), file=stream)
@@ -166,7 +195,7 @@ def recover_callable(
         model = RecursivePySRRegressor() if estimator is None else estimator
         model.fit(*train, validation_data=valid)
         model.save(output)
-    elif symbolic_history:
+    elif symbolic_history or vector_history:
         model = estimator.fit(train, validation_data=valid)
         model.save(output)
     else:

@@ -1,0 +1,117 @@
+"""Evaluate joint affine updates from two-input, two-output numerical calls."""
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+
+from pysr.recursive import VectorAffineHistoryRegressor
+from pysr.recursive.callable import recover_callable
+
+
+def generator(seed, family):
+    rng = np.random.default_rng(4000 + seed)
+    a = rng.uniform(-1, 1, (2, 2))
+    a *= 0.75 / np.linalg.norm(a, 2)
+    if family == "diagonal":
+        a = np.diag(np.diag(a))
+    b = rng.uniform(-1, 1, (2, 2))
+    c = rng.uniform(-0.3, 0.3, 2)
+    last = np.zeros(2)
+
+    def reset():
+        last[:] = 0.0
+
+    def step(u, v):
+        last[:] = c + b @ [u, v] + a @ last
+        if family == "nonlinear":
+            last[0] += u * v
+        return last
+
+    return step, reset, (c, b, a)
+
+
+def evaluate(out, audit_only):
+    if not audit_only:
+        out.mkdir(parents=True, exist_ok=False)
+    rows = []
+    for seed in range(3):
+        for family in ("coupled", "diagonal", "nonlinear"):
+            for coupled in (False, True):
+                run = out / f"{family}-{seed}-{coupled}"
+                step, reset, (c, b, a) = generator(seed, family)
+                if not audit_only:
+                    start = time.monotonic()
+                    recover_callable(
+                        step,
+                        [(-1, 1)] * 2,
+                        reset=reset,
+                        seed=seed,
+                        output=run,
+                        training=20,
+                        selection=8,
+                        episode_length=16,
+                        estimator=VectorAffineHistoryRegressor(coupled=coupled),
+                    )
+                    (run / "elapsed.json").write_text(
+                        json.dumps(time.monotonic() - start)
+                    )
+                frozen = VectorAffineHistoryRegressor.load(run)
+                rng = np.random.default_rng(8000 + seed)
+                errors = []
+                for _ in range(12):
+                    x = rng.uniform(-1, 1, (96, 2))
+                    reset()
+                    truth = np.stack([step(*pair).copy() for pair in x])
+                    errors.append(frozen.predict(x) - truth)
+                err = np.asarray(errors)
+                winner = min(
+                    (r for r in frozen.history_ if "score" in r),
+                    key=lambda r: r["score"],
+                )
+                coef_error = None
+                if (
+                    family != "nonlinear"
+                    and winner["feedback_lags"] == 1
+                    and winner["input_lags"] == 0
+                ):
+                    coef_error = float(
+                        max(
+                            np.max(np.abs(frozen.intercept_ - c)),
+                            np.max(np.abs(frozen.input_weights_[0].T - b)),
+                            np.max(np.abs(frozen.feedback_weights_[0].T - a)),
+                        )
+                    )
+                rows.append(
+                    {
+                        "seed": seed,
+                        "family": family,
+                        "coupled_search": coupled,
+                        "selected": winner,
+                        "test_steps": 1152,
+                        "max_error": float(np.max(np.abs(err))),
+                        "mse": float(np.mean(err**2)),
+                        "matrix_and_offset_max_error": coef_error,
+                        "equation": frozen.format_model(),
+                        "fit_seconds": json.loads((run / "elapsed.json").read_text()),
+                    }
+                )
+                if coupled:
+                    assert (run / "queries.jsonl").read_bytes() == (
+                        out / f"{family}-{seed}-False" / "queries.jsonl"
+                    ).read_bytes()
+    path = out / "results.json"
+    if audit_only:
+        assert rows == json.loads(path.read_text())
+    else:
+        path.write_text(json.dumps(rows, indent=2, allow_nan=False) + "\n")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("out", type=Path)
+    p.add_argument("--audit-only", action="store_true")
+    args = p.parse_args()
+    evaluate(args.out, args.audit_only)

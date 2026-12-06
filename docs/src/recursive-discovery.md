@@ -480,3 +480,39 @@ the composition (test RMSE 0.360). The reported run also seeds the generic
 one-operation compositions explored by the proposal search. Both reported
 winning trees were among the generated guesses and returned on the first
 PySR Pareto front.
+
+### Recovering continuous vector updates from repeated calls
+
+A resettable function can return a fixed-width finite vector at each call.
+For affine dynamics, select the vector history estimator explicitly:
+
+```python
+from pysr.recursive import VectorAffineHistoryRegressor
+from pysr.recursive.callable import recover_callable
+
+model = recover_callable(
+    step, [(-1, 1), (-1, 1)], reset=reset, output="vector-run",
+    training=20, selection=8, episode_length=16, seed=0,
+    estimator=VectorAffineHistoryRegressor(max_input_lags=1, max_feedback_lags=2),
+)
+print(model.format_model())
+restored = VectorAffineHistoryRegressor.load("vector-run")
+predictions = restored.predict(new_episode_inputs)
+```
+
+Each row of the input matrix represents one call. Training and selection
+counts are in episodes, and lag limits are in calls. The estimator fits an
+offset plus weighted current inputs, previous inputs, and previous output
+vectors. Inputs and outputs before the start of an episode are set to zero.
+For each lag order it fits identifiable least-squares coefficients on training
+episodes. Selection replays complete episodes using the model's own previous
+outputs. The score averages squared error divided by each selection channel's
+variance (divisor one for a constant channel) and adds a configurable penalty
+per free scalar coefficient. With coupling enabled, diagonal and dense
+feedback compete. Setting `coupled=False` restricts feedback to each channel's
+own history. The callable can reuse its output buffer between calls.
+
+This estimator assumes affine matrix operations and searches for their
+coefficients, feedback structure and lag orders. Operator invention uses the
+separate recursive symbolic backend. A nonlinear update, an unobserved reset
+state, or insufficient excitation can prevent accurate recovery.
