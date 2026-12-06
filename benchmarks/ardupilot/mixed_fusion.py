@@ -135,14 +135,14 @@ class MixedCorrection:
                 raise ValueError("calibration correction vetoed")
         return {"state_indices": mapping, "order": order, "separation": margins}
 
-    def predict(self, x, p, z, noise, mode, wiring):
+    def predict(self, x, p, z, noise, mode, wiring, *, horizontal_speed_floor=0.5):
         d = np.zeros(28)
         idx = wiring["state_indices"]
         innovation = x[idx] - z
         speed, position, height, scale = noise[:4]
         acceleration = noise[4] if len(noise) >= 5 else 0.0
         variances = np.array(
-            [max(0.5, speed) ** 2] * 3 + [max(0.5, position) ** 2] * 2 + [height]
+            [max(horizontal_speed_floor, speed) ** 2] * 2 + [max(0.5, speed) ** 2] + [max(0.5, position) ** 2] * 2 + [height]
         )
         unaided = bool(mode & 512)
         if unaided:

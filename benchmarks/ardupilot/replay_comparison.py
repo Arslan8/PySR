@@ -19,6 +19,7 @@ import output_observer
 import strapdown
 import yaw_fusion
 from cold_receiver import frozen
+from replay_gps import GroundGPS
 
 from pysr.recursive.expressions import Node, evaluate
 from pysr.recursive.harmonic import RoundedPhaseModel
@@ -109,7 +110,7 @@ def compass_packets(trace, fields, begin):
 
 
 def rollout(
-    increments, *, held_startup_clock, pressure, yaw_updates, compass=(), gps=False
+    increments, *, held_startup_clock, pressure, yaw_updates, compass=(), gps=False, gps_inputs=(), diagnostics=None
 ):
     n = len(increments)
     raw = np.zeros((n, 27))
@@ -201,22 +202,28 @@ def rollout(
     )[0]
     y = np.zeros((n, 9))
     y[:, :4] = state[24:]
+    receiver = GroundGPS(gps_inputs) if gps_inputs else None
+    horizontal = np.zeros((n, 2))
     for i, trace in enumerate(timeline, start=t):
         p = trace[14:23]
         avg = trace[4]
         ar[4] = full[i, 20]
         a = attitude_readiness.predicted(ar[None], attitude["logic"], tree)[0]
         ar[[0, 5, 7, 8]] = a[:4]
+        if receiver:
+            receiver.control(i, full[i, 22], full[i, 4], ar[5], compass and mag_memory[5], state, cov, buf)
+        absolute = bool(receiver and receiver.absolute)
         bias = np.r_[state[9:12], state[15]]
         if trace[1]:
             state, aux = propagate(
-                state, aux, np.r_[p[:8], earth, state[9:12], state[15], avg], False
+                state, aux, np.r_[p[:8], earth, state[9:12], state[15], avg], absolute
             )
             if heights or compass:
                 cov, h_rate = cov_step(
                     np.r_[state[24:], p[:7], state[9:16], state[5], avg], cov, h_rate
                 )
-                cov[12:15, :] = cov[:, 12:15] = 0
+                if not absolute:
+                    cov[12:15, :] = cov[:, 12:15] = 0
                 cov[16:, :] = cov[:, 16:] = 0
                 if compass and packets[i + 1, 9]:
                     field = packets[i + 1, 10:13]
@@ -244,7 +251,7 @@ def rollout(
                             300,
                             now,
                             0,
-                            1,
+                            int(not absolute),
                             aux[[2, 5]],
                         ]
                         state, cov, yaw_state = yaw.step(state, cov, r, yaw_state)
@@ -260,18 +267,25 @@ def rollout(
                         state, cov, heading, yaw_state, predicted_heading=True
                     )
                     yaw_frames.append(i)
-                if heights and heights[i + 1][3]:
+                if receiver:
+                    receiver.advance(int(trace[13]), int(p[8]))
+                baro = bool(heights and heights[i + 1][3])
+                fix = bool(absolute and receiver.ready)
+                if baro or fix:
                     z = np.zeros(6)
-                    z[5] = -heights[i + 1][5]
+                    if baro:
+                        z[5] = -heights[i + 1][5]
+                    if fix:
+                        _, z[:3], z[3:5] = receiver.delayed
+                    flags = (4 if baro else 0) | (11 if fix else 0)
+                    if not absolute:
+                        flags |= 512 | 2
+                    scale = receiver.scale if receiver else (2.0 if gps else 1.0)
                     state, cov, diagnostic = correction.predict(
-                        state,
-                        cov,
-                        z,
-                        np.array([0.0, 0.0, 9.0, 2.0 if gps else 1.0, aux[20], avg]),
-                        512 | 96 | 6,
-                        wiring,
-                    )
-                    ar[1:4] = diagnostic[25:28]
+                        state, cov, z, np.array([float(np.float32(0.3)), 1.0, 9.0, scale, aux[20], avg]),
+                        flags | 96, wiring, horizontal_speed_floor=float(np.float32(0.3)))
+                    if flags & 3:
+                        ar[1:4] = diagnostic[25:28]
         obs = np.r_[trace[5:13], np.zeros(3), bias, dt, 2.0, 25.0, avg]
         now = int(trace[13])
         buf, memory = observe(
@@ -285,7 +299,11 @@ def rollout(
             (now - int(p[8])) % 2**32,
             bool(trace[1]),
         )
+        if receiver:
+            horizontal[i] = buf[0, 7:9] if absolute else receiver.horizontal
         y[i] = np.r_[buf[0, :7], buf[0, 9], memory[1]]
+    if diagnostics is not None:
+        diagnostics.update(entry=receiver.entry if receiver else None, horizontal=horizontal.astype(np.float32))
     return y.astype(np.float32).astype(float), t, yaw_frames
 
 
@@ -297,7 +315,7 @@ def compare(
     pressure=(),
     yaw_updates=True,
     compass=(),
-    gps=False,
+    gps=False, gps_inputs=(), diagnostics=None,
 ):
     q = [r for r in ref["records"] if r["mavpackettype"] == "NKQ"]
     nav = [r for r in ref["records"] if r["mavpackettype"] == "NKF1"]
@@ -317,7 +335,7 @@ def compare(
         pressure=pressure,
         yaw_updates=yaw_updates,
         compass=compass,
-        gps=gps,
+        gps=gps, gps_inputs=gps_inputs, diagnostics=diagnostics,
     )
     errors = abs(expected - got)
     wrong = errors.max(axis=1) > 1e-7
