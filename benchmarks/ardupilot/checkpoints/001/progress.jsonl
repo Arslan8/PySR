@@ -1,0 +1,10 @@
+{"task": "norm2", "event": "started"}
+{"task": "norm2", "event": "checkpoint", "status": "sample_agreement", "equation": "y = x1 * x1 + x0 * x0"}
+{"task": "dot2", "event": "started"}
+{"task": "dot2", "event": "checkpoint", "status": "sample_agreement", "equation": "y = x2 * x0 + x1 * x3"}
+{"task": "cross2", "event": "started"}
+{"task": "cross2", "event": "checkpoint", "status": "sample_agreement", "equation": "y = x0 * x3 - x1 * x2"}
+{"task": "average2", "event": "started"}
+{"task": "average2", "event": "checkpoint", "status": "sample_agreement", "equation": "y = (x1 + x0) * 0.5"}
+{"task": "average5", "event": "started"}
+{"task": "average5", "event": "checkpoint", "status": "sample_agreement", "equation": "y = x0 * 0.20000000298023224 + (x4 + x2 + x3 + x1) * 0.20000000298023224"}

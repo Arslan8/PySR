@@ -1,0 +1,167 @@
+[
+  {
+    "task": "norm2",
+    "upstream": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325:libraries/AP_Math/vector2.cpp:24",
+    "source_tree": [
+      "+",
+      [
+        "*",
+        [
+          "var",
+          0
+        ],
+        [
+          "var",
+          0
+        ]
+      ],
+      [
+        "*",
+        [
+          "var",
+          1
+        ],
+        [
+          "var",
+          1
+        ]
+      ]
+    ],
+    "model_tree": [
+      "+",
+      [
+        "*",
+        [
+          "var",
+          0
+        ],
+        [
+          "var",
+          0
+        ]
+      ],
+      [
+        "*",
+        [
+          "var",
+          1
+        ],
+        [
+          "var",
+          1
+        ]
+      ]
+    ],
+    "structure_matches": true
+  },
+  {
+    "task": "dot2",
+    "upstream": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325:libraries/AP_Math/vector2.cpp:50",
+    "source_tree": [
+      "+",
+      [
+        "*",
+        [
+          "var",
+          0
+        ],
+        [
+          "var",
+          2
+        ]
+      ],
+      [
+        "*",
+        [
+          "var",
+          1
+        ],
+        [
+          "var",
+          3
+        ]
+      ]
+    ],
+    "model_tree": [
+      "+",
+      [
+        "*",
+        [
+          "var",
+          0
+        ],
+        [
+          "var",
+          2
+        ]
+      ],
+      [
+        "*",
+        [
+          "var",
+          1
+        ],
+        [
+          "var",
+          3
+        ]
+      ]
+    ],
+    "structure_matches": true
+  },
+  {
+    "task": "cross2",
+    "upstream": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325:libraries/AP_Math/vector2.cpp:57",
+    "source_tree": [
+      "-",
+      [
+        "*",
+        [
+          "var",
+          0
+        ],
+        [
+          "var",
+          3
+        ]
+      ],
+      [
+        "*",
+        [
+          "var",
+          1
+        ],
+        [
+          "var",
+          2
+        ]
+      ]
+    ],
+    "model_tree": [
+      "-",
+      [
+        "*",
+        [
+          "var",
+          0
+        ],
+        [
+          "var",
+          3
+        ]
+      ],
+      [
+        "*",
+        [
+          "var",
+          1
+        ],
+        [
+          "var",
+          2
+        ]
+      ]
+    ],
+    "structure_matches": true
+  }
+]

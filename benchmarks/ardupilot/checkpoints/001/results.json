@@ -1,0 +1,192 @@
+[
+  {
+    "status": "sample_agreement",
+    "equation": "y = (x1 + x0) * 0.5",
+    "metrics": {
+      "interpolation": {
+        "rows": 512,
+        "invalid": 0,
+        "rmse": 0.0,
+        "max_abs": 0.0,
+        "agrees": true
+      },
+      "wider_range": {
+        "rows": 512,
+        "invalid": 0,
+        "rmse": 0.0,
+        "max_abs": 0.0,
+        "agrees": true
+      },
+      "edges": {
+        "rows": 7,
+        "invalid": 0,
+        "rmse": 0.0,
+        "max_abs": 0.0,
+        "agrees": true
+      }
+    },
+    "versions": {
+      "pysr": "2.7.3",
+      "numpy": "2.5.5",
+      "juliacall": "0.9.36",
+      "julia": "1.11.9",
+      "SymbolicRegression": "2.7.2"
+    },
+    "evaluations": 56169.0,
+    "task": "average2",
+    "upstream_function": "AverageFilter<float,float,5>::apply, second sample after reset",
+    "seconds": 8.16119802906178
+  },
+  {
+    "status": "sample_agreement",
+    "equation": "y = x0 * 0.20000000298023224 + (x4 + x2 + x3 + x1) * 0.20000000298023224",
+    "metrics": {
+      "interpolation": {
+        "rows": 512,
+        "invalid": 0,
+        "rmse": 3.676614026111092e-08,
+        "max_abs": 1.7881393432617188e-07,
+        "agrees": true
+      },
+      "wider_range": {
+        "rows": 512,
+        "invalid": 0,
+        "rmse": 2.8048895382973945e-07,
+        "max_abs": 9.5367431640625e-07,
+        "agrees": true
+      },
+      "edges": {
+        "rows": 13,
+        "invalid": 0,
+        "rmse": 0.0,
+        "max_abs": 0.0,
+        "agrees": true
+      }
+    },
+    "versions": {
+      "pysr": "2.7.3",
+      "numpy": "2.5.5",
+      "juliacall": "0.9.36",
+      "julia": "1.11.9",
+      "SymbolicRegression": "2.7.2"
+    },
+    "evaluations": 56574.0,
+    "task": "average5",
+    "upstream_function": "AverageFilter<float,float,5>::apply, fifth sample after reset",
+    "seconds": 21.155480053042993
+  },
+  {
+    "status": "sample_agreement",
+    "equation": "y = x0 * x3 - x1 * x2",
+    "metrics": {
+      "interpolation": {
+        "rows": 512,
+        "invalid": 0,
+        "rmse": 0.0,
+        "max_abs": 0.0,
+        "agrees": true
+      },
+      "wider_range": {
+        "rows": 512,
+        "invalid": 0,
+        "rmse": 0.0,
+        "max_abs": 0.0,
+        "agrees": true
+      },
+      "edges": {
+        "rows": 11,
+        "invalid": 0,
+        "rmse": 0.0,
+        "max_abs": 0.0,
+        "agrees": true
+      }
+    },
+    "versions": {
+      "pysr": "2.7.3",
+      "numpy": "2.5.5",
+      "juliacall": "0.9.36",
+      "julia": "1.11.9",
+      "SymbolicRegression": "2.7.2"
+    },
+    "evaluations": 63032.0,
+    "task": "cross2",
+    "upstream_function": "Vector2<float>::operator%(Vector2 const&)",
+    "seconds": 7.98861570795998
+  },
+  {
+    "status": "sample_agreement",
+    "equation": "y = x2 * x0 + x1 * x3",
+    "metrics": {
+      "interpolation": {
+        "rows": 512,
+        "invalid": 0,
+        "rmse": 0.0,
+        "max_abs": 0.0,
+        "agrees": true
+      },
+      "wider_range": {
+        "rows": 512,
+        "invalid": 0,
+        "rmse": 0.0,
+        "max_abs": 0.0,
+        "agrees": true
+      },
+      "edges": {
+        "rows": 11,
+        "invalid": 0,
+        "rmse": 0.0,
+        "max_abs": 0.0,
+        "agrees": true
+      }
+    },
+    "versions": {
+      "pysr": "2.7.3",
+      "numpy": "2.5.5",
+      "juliacall": "0.9.36",
+      "julia": "1.11.9",
+      "SymbolicRegression": "2.7.2"
+    },
+    "evaluations": 58999.0,
+    "task": "dot2",
+    "upstream_function": "Vector2<float>::operator*(Vector2 const&)",
+    "seconds": 7.731862745946273
+  },
+  {
+    "status": "sample_agreement",
+    "equation": "y = x1 * x1 + x0 * x0",
+    "metrics": {
+      "interpolation": {
+        "rows": 512,
+        "invalid": 0,
+        "rmse": 0.0,
+        "max_abs": 0.0,
+        "agrees": true
+      },
+      "wider_range": {
+        "rows": 512,
+        "invalid": 0,
+        "rmse": 0.0,
+        "max_abs": 0.0,
+        "agrees": true
+      },
+      "edges": {
+        "rows": 7,
+        "invalid": 0,
+        "rmse": 0.0,
+        "max_abs": 0.0,
+        "agrees": true
+      }
+    },
+    "versions": {
+      "pysr": "2.7.3",
+      "numpy": "2.5.5",
+      "juliacall": "0.9.36",
+      "julia": "1.11.9",
+      "SymbolicRegression": "2.7.2"
+    },
+    "evaluations": 53518.0,
+    "task": "norm2",
+    "upstream_function": "Vector2<float>::length_squared()",
+    "seconds": 15.456829457078129
+  }
+]

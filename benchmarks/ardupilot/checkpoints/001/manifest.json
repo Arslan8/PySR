@@ -1,0 +1,22 @@
+{
+  "source": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "harness_sha256": "899097681a64a97bc7789231b94461bc4673093a89bb709224d42b0ea6aff387",
+  "runner_sha256": "e8eed61637324aabd8858ede5033106e7044df93b0f63b635a267c8243ee382b",
+  "learner_tree": "0242622e50a844896bf1d6cc0f7fecd3ae8e0507",
+  "config": {
+    "base_operators": {
+      "2": [
+        "+",
+        "-",
+        "*",
+        "/"
+      ]
+    },
+    "rounds": 3,
+    "total_search_budget": 36,
+    "maxsize": 20,
+    "precision": 32,
+    "random_state": 7
+  }
+}
