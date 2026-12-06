@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "015/results.json": "1ca2258e850c797905fc390b669a1016e5e326115aa7ab96277226c2426c6854"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 1572,
+        "body_hash": "06a2422039939de1cfdf9a1636b50668180d6db6ec3df3c4f18b4878ee961aad"
+      },
+      "artifact": "015/results.json",
+      "record": [
+        "results",
+        0,
+        "hundredth_degree_grid"
+      ],
+      "evidence": "exhaustive",
+      "domain": "every 0.01 degree latitude from -90 through +90; absolute tolerance 2e-11 rad/s per component"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 1572,
+        "body_hash": "06a2422039939de1cfdf9a1636b50668180d6db6ec3df3c4f18b4878ee961aad"
+      },
+      "artifact": "015/results.json",
+      "record": [
+        "results",
+        0,
+        "random_native_units"
+      ],
+      "evidence": "sampled",
+      "domain": "4096 seeded native integer latitudes within physical bounds, absolute tolerance 2e-11 rad/s"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF3/AP_NavEKF3_core.cpp",
+        "line": 2038,
+        "body_hash": "90522f439df404fdb5535753b866357cfd907f2add711c1696c3575735dd8c10"
+      },
+      "artifact": "015/results.json",
+      "record": [
+        "results",
+        1,
+        "hundredth_degree_grid"
+      ],
+      "evidence": "exhaustive",
+      "domain": "every 0.01 degree latitude from -90 through +90; absolute tolerance 2e-11 rad/s per component"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF3/AP_NavEKF3_core.cpp",
+        "line": 2038,
+        "body_hash": "90522f439df404fdb5535753b866357cfd907f2add711c1696c3575735dd8c10"
+      },
+      "artifact": "015/results.json",
+      "record": [
+        "results",
+        1,
+        "random_native_units"
+      ],
+      "evidence": "sampled",
+      "domain": "4096 seeded native integer latitudes within physical bounds, absolute tolerance 2e-11 rad/s"
+    }
+  ]
+}

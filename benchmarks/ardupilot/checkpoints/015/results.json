@@ -1,0 +1,86 @@
+{
+  "source": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "bounds": [
+    -900000000,
+    900000000
+  ],
+  "atol": 2e-11,
+  "model": {
+    "center": 0.0,
+    "radius": 900000000.0,
+    "frequency": 1.5707963611075495,
+    "weights": [
+      [
+        0.0,
+        7.292100064482987e-05,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -7.29210004277876e-05
+      ]
+    ]
+  },
+  "results": [
+    {
+      "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+      "line": 1572,
+      "end_line": 1578,
+      "signature": "NavEKF2_core::calcEarthRateNED(Vector3F &omega, int32_t latitude) const",
+      "parse_error": false,
+      "body_hash": "06a2422039939de1cfdf9a1636b50668180d6db6ec3df3c4f18b4878ee961aad",
+      "native_precision": 64,
+      "hundredth_degree_grid": {
+        "calls": 18001,
+        "affine_control_failures": 18001,
+        "failures": 0,
+        "max_abs": 9.861170398978001e-12
+      },
+      "random_native_units": {
+        "calls": 4096,
+        "affine_control_failures": 4096,
+        "failures": 0,
+        "max_abs": 9.536788108963708e-12
+      }
+    },
+    {
+      "path": "libraries/AP_NavEKF3/AP_NavEKF3_core.cpp",
+      "line": 2038,
+      "end_line": 2044,
+      "signature": "NavEKF3_core::calcEarthRateNED(Vector3F &omega, int32_t latitude) const",
+      "parse_error": false,
+      "body_hash": "90522f439df404fdb5535753b866357cfd907f2add711c1696c3575735dd8c10",
+      "native_precision": 64,
+      "hundredth_degree_grid": {
+        "calls": 18001,
+        "affine_control_failures": 18001,
+        "failures": 0,
+        "max_abs": 9.861170398978001e-12
+      },
+      "random_native_units": {
+        "calls": 4096,
+        "affine_control_failures": 4096,
+        "failures": 0,
+        "max_abs": 9.536788108963708e-12
+      }
+    }
+  ],
+  "affine_control_weights": [
+    [
+      4.626181749651069e-05,
+      0.0,
+      -1.1799199519325223e-06
+    ],
+    [
+      6.083005546575029e-06,
+      0.0,
+      -8.766250656687417e-05
+    ]
+  ]
+}

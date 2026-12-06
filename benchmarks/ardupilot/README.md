@@ -542,3 +542,35 @@ bit on those same calls. Across quaternion product and rotation, all
 and the recorded finite inputs. The audit adds precision evidence for two
 existing definitions, and the earlier mismatch remains in the coverage ledger.
 [Arithmetic schedules and replay results](checkpoints/014/results.json)
+
+### Checkpoint 015 — recover the Earth-rate vector from latitude
+
+```bash
+OPENBLAS_NUM_THREADS=1 python benchmarks/ardupilot/earth_rate_input.py --source "$ARDUPILOT_SOURCE" --inventory ap-index --out new-earth-rate-run
+```
+
+The harness verifies the inventory hashes of the EKF2 and EKF3
+`calcEarthRateNED` definitions and compiles the exact member bodies separately.
+Each isolated class uses the pinned math header and its own upstream rate
+constant. The two native callables accept latitude in signed integer units
+of 10⁻⁷ degree and preserve all three native angular velocity components in a Float64 output buffer.
+
+Only the EKF2 callable supplies fitting data. The learner uses 96 random
+training latitudes and 48 independent selection latitudes between the poles.
+Its prior allows a constant, cosine, and sine in each coordinate and one
+unknown shared angular frequency. It fits the frequency numerically, then
+retains the smallest coordinate-wise term sets passing the specified
+absolute tolerance. Neither the physical rate nor the conversion from
+latitude to phase enters the fitter. This is a separate numerical backend.
+An affine control fits the same training queries.
+
+The frozen model evaluates approximately to (A cos φ, 0, −A sin φ), with
+A ≈ 7.2921×10⁻⁵ rad/s and φ ≈ 1.57079636 × latitude / 900000000.
+The full-precision fitted amplitudes for north and down are saved separately.
+Both native functions were checked at every hundredth of a degree from
+−90 through +90 inclusive and at 4,096 additional integer latitudes.
+The result records worst component error in rad/s, the native scalar
+precision, and counts above the preselected 2×10⁻¹¹ rad/s tolerance.
+These are isolated member calls. Agreement of this observable alone
+does not distinguish the two estimator versions.
+[Models and comparison](checkpoints/015/results.json)
