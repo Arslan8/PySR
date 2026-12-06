@@ -61,3 +61,5 @@ This checkout declares PySR 2.7.3 and SymbolicRegression.jl ~2.7.2. The adapter 
 `operator_library_` maps stable names to immutable definitions. `provenance_` indexes discovery evidence and current status by the same names. `equations_[0]` is the selected complete model. `discovery_history_` records the round grammar, guesses, returned model IDs, objective winner, proposals and decisions. Use the saved run to audit which calls appeared after a grammar change.
 
 The evidence is predictive. A useful library can differ from the generating formula, and observations of a final output do not identify a unique internal implementation. Corpus-based abstraction and iterative library learning have precedents in [Stitch](https://arxiv.org/abs/2211.16605) and [DreamCoder](https://arxiv.org/abs/2006.08381). Here the corpus comes from symbolic regression searches.
+
+The [benchmark report](../../benchmarks/recursive_results/README.md) includes the observed hierarchy, held-out errors, reproduction commands, and saved search histories.
