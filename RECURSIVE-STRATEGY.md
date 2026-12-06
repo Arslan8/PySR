@@ -84,4 +84,15 @@ match a native member on its test domain, and both search methods can return
 the same equation. Record either outcome. An optional human-readable name
 describes a frozen definition and has no effect on evaluation.
 
+## Current experimental decision
+
+Use a native callable as an external test oracle. In the compass experiment,
+the evaluator exposes a tilt-corrected field and declination. Search finds
+the heading equation from those numbers. A separate trial uses an earlier
+quaternion product to update stored attitudes. Report these as two different
+results: discovering an equation and selecting how to reuse a function.
+Neither establishes that recursion improved heading estimation. To test the
+next boundary, feed each trajectory timestamped arrivals and let it choose
+its own delayed observation before evaluating the downstream reset.
+
 [Implementation and API](docs/src/recursive-discovery.md) · [Current EKF2 evidence and next 24 hours](benchmarks/ardupilot/EKF2-NEXT-DAY.md)

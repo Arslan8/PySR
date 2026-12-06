@@ -1,6 +1,30 @@
 # ArduPilot EKF2 — next 24 hours of work
 
-## Current plan from published checkpoint 053
+## Next working day from checkpoint 057
+
+The published ledger has sampled behavioral agreement for **31 of 222
+indexed EKF2 definitions (13.96%)** on their recorded domains.
+[Published baseline](checkpoints/057/README.md)
+
+The in-progress compass trial identifies the next two engineering tasks.
+With an already recalled sample, primitive and recursive searches both
+returned `declination - atan2(east, north)` at 80 iterations apiece.
+On seed 5804 all 24 episodes reset and reacquired aiding. Nine of 9,216
+coupled frames exceeded the existing 1e-9 absolute tolerance. The first was
+episode 14, frame 268. The worst error was 1.0422e-9. These preliminary
+measurements do not advance the published ledger.
+
+| Engineering time | Work | Evidence to publish |
+|---|---|---|
+| 0–5 h | Replay the failing prefix and trace the first difference through the native and fitted state updates. | Exact command, first differing quantity, side-by-side values and peak error under the original tolerance. |
+| 5–12 h | Exercise the pinned native compass reader with timestamped randomized vector arrivals, missing samples and health changes. Model its sample selection and delay using training episodes. | Native and fitted acceptance, buffered timestamps, delayed vector and reset eligibility on independently generated episodes. Document fixed settings and unreachable branches. |
+| 12–20 h | Connect each reader to its own reset and navigation state. Freeze the candidate before the new held-out trial. | Compare packet choice, reset frame, attitude, covariance, output history and GPS transitions. Include a control using the newest sample and rerun seed 5804 as a regression. |
+| 20–24 h | Replay in a clean process and publish the verdict on this branch. | Commands, seeds, errors, failed prefixes, primitive and recursive equations and operator provenance. Credit only complete tested definitions on specified domains. |
+
+The day ends with a reproducible verdict on the compass-to-reset path,
+including any remaining divergence. Whole-filter recovery remains open.
+
+## Historical plan from published checkpoint 053
 
 The next working day targets the transition from a cold GPS receiver to
 usable navigation observations in native EKF2. The published baseline has
