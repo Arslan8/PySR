@@ -1,0 +1,17 @@
+{
+  "flight_sha256": "c1408e650cacd87c7c168cdc76e82a8a02cb337a08e88b9c03950904d9265310",
+  "model_sha256": "0fc8a4dd39d2f6ddda7ad46664cc8f1528c81e6e0dfcaf9cff4dc1d9a089f00d",
+  "equation": "(x4 * x3)",
+  "steps": 827,
+  "segment_seconds": [
+    30.900135,
+    12.400037999999999,
+    39.399234
+  ],
+  "rmse_m_s": {
+    "observed_previous": 0.003936886795851833,
+    "free_rollout": 0.38299456409909166,
+    "constant_from_reset": 1.8233107478156676
+  },
+  "max_rollout_error_m_s": 0.7409777525426009
+}

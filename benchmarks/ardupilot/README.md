@@ -629,3 +629,23 @@ Verification compares every output component for all 4,913 combinations
 of 17 Float32 angle values spanning [-π,π], then 1,024 independent
 Float32 input triples per binding. The acceptance rule is a maximum
 component error of 5e-7. [Readable equations and frozen models](checkpoints/016/results.json)
+
+### Checkpoint 036 — real EKF2 SITL velocity rollout
+
+We reloaded the existing frozen vertical-velocity increment model from the
+ArduCopter 4.5.7 experiment and evaluated flight 2, the held-out flight.
+Only primary EKF2 (NKF1), IMU, barometer and GPS records enter this replay.
+Observed down velocity initializes each of three contiguous eligible
+segments (30.9, 12.4 and 39.4 s). Thereafter the model integrates its own
+velocity using logged IMU acceleration and elapsed time. Supplying observed
+velocity at each previous epoch reproduces the previous test RMSE of
+0.00394 m/s. Free rollout gives 0.383 m/s RMSE over 827 steps and a peak
+error of 0.741 m/s. Holding velocity constant from each segment start gives
+1.823 m/s RMSE. This evaluates one output on one simulated flight running
+the native estimator. It adds zero source definitions to the ledger.
+
+```sh
+PYTHONPATH=. python benchmarks/ardupilot/ekf2_velocity_replay.py logs/flight2.BIN EKF2 velocity.json
+```
+
+[Measurements and exact input hashes](checkpoints/036/velocity.json)
