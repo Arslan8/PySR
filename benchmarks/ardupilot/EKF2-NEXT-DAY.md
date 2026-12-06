@@ -74,3 +74,9 @@ reset now run on isolated storage for height-only observations. Measured
 coverage advanced to **6/222 (2.70%)** on recorded domains. Mixed velocity,
 position and height fusion and coupling to covariance prediction remain open.
 [Domain, results, and ledger](checkpoints/043/README.md)
+
+**Checkpoint 044 outcome.** The frozen height gain transferred across six
+mixed velocity, position and height channels in the complete fusion member.
+Channel mapping and update order were recovered from native calls. The next
+coupling target is propagation of state and covariance between observations.
+[Mixed-fusion evidence and limitations](checkpoints/044/README.md)

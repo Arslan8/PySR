@@ -1,0 +1,24 @@
+
+extern "C" void mixed(double *x,double *p,const double *z,const double *noise,
+                      unsigned mode,double *diagnostic) {
+    NavEKF2_core c;
+    memcpy(c.statesArray,x,sizeof(c.statesArray));
+    memcpy(c.P,p,sizeof(c.P));
+    memcpy(c.velPosObs,z,sizeof(c.velPosObs));
+    c.fuseVelData=mode&1; c.fusePosData=mode&2; c.fuseHgtData=mode&4;
+    c.useGpsVertVel=mode&8; c.badIMUdata=mode&16;
+    c.inhibitMagStates=mode&32; c.inhibitWindStates=mode&64;
+    c.gpsSpdAccuracy=noise[0]; c.gpsPosAccuracy=noise[1]; c.posDownObsNoise=noise[2];
+    c.gpsNoiseScaler=noise[3]; c.imuSampleTime_ms=1;
+    c.FuseVelPosNED();
+    memcpy(x,c.statesArray,sizeof(c.statesArray)); memcpy(p,c.P,sizeof(c.P));
+    memcpy(diagnostic,c.innovVelPos,sizeof(c.innovVelPos));
+    memcpy(diagnostic+6,c.varInnovVelPos,sizeof(c.varInnovVelPos));
+    diagnostic[12]=c.velTestRatio;diagnostic[13]=c.posTestRatio;diagnostic[14]=c.hgtTestRatio;
+    diagnostic[15]=c.lastVelPassTime_ms; diagnostic[16]=c.lastPosPassTime_ms;
+    diagnostic[17]=c.lastHgtPassTime_ms;diagnostic[18]=c.badIMUdata;
+    diagnostic[19]=c.faultStatus.bad_nvel;diagnostic[20]=c.faultStatus.bad_evel;
+    diagnostic[21]=c.faultStatus.bad_dvel;diagnostic[22]=c.faultStatus.bad_npos;
+    diagnostic[23]=c.faultStatus.bad_epos;diagnostic[24]=c.faultStatus.bad_dpos;
+    diagnostic[25]=c.tiltErrVec.x;diagnostic[26]=c.tiltErrVec.y;diagnostic[27]=c.tiltErrVec.z;
+}

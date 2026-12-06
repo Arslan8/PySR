@@ -17,7 +17,7 @@ from run import SOURCE_REV
 from pysr.recursive.bilinear import BilinearMap
 
 
-def oracle(source, inventory, out):
+def build_member(source, inventory, out, extension=""):
     if json.loads((inventory / "inventory.json").read_text())["commit"] != SOURCE_REV:
         raise ValueError("unexpected inventory revision")
     with gzip.open(inventory / "functions.jsonl.gz", "rt") as stream:
@@ -64,6 +64,7 @@ def oracle(source, inventory, out):
         text = text.replace("@" + key + "@", value)
     out.mkdir(parents=True, exist_ok=True)
     wrapper = out / "member.cpp"
+    text += extension
     wrapper.write_text(text)
     bind = compile_library(
         source,
@@ -75,6 +76,11 @@ def oracle(source, inventory, out):
             "-DAPM_BUILD_DIRECTORY=APM_BUILD_ArduCopter",
         ),
     )
+    return bind, hashlib.sha256(text.encode()).hexdigest()
+
+
+def oracle(source, inventory, out):
+    bind, digest = build_member(source, inventory, out)
     ptr = np.ctypeslib.ndpointer(np.float64, flags="C_CONTIGUOUS")
     call = bind("step", None, ptr, ptr, ptr, ct.c_uint, ct.c_uint32, ptr)
 
@@ -83,7 +89,7 @@ def oracle(source, inventory, out):
         call(x, p, obs, mode, now, d)
         return x, p, d
 
-    return observe, hashlib.sha256(text.encode()).hexdigest()
+    return observe, digest
 
 
 def predictor():

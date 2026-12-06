@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "044/results.json": "264faa8fae380c7578b428819ec9b4e22f66063dd4a048dea654123d7bfc9fc1"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_PosVelFusion.cpp",
+        "line": 560,
+        "body_hash": "afb918c9bf9945d04a3240157780a3701cdde5a99c2188f3024d33fc4e6f002e"
+      },
+      "artifact": "044/results.json",
+      "record": [
+        "independent"
+      ],
+      "evidence": "sampled",
+      "domain": "2048 seeded mixed velocity, position, height fusion calls with variable masks and no timeouts; 28 state and quaternion slots, full covariance and 28 diagnostics."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_PosVelFusion.cpp",
+        "line": 560,
+        "body_hash": "afb918c9bf9945d04a3240157780a3701cdde5a99c2188f3024d33fc4e6f002e"
+      },
+      "artifact": "044/results.json",
+      "record": [
+        "rollout"
+      ],
+      "evidence": "sampled",
+      "domain": "32 sequences of 96 mixed observation sets carrying covariance and state, aided airborne mode without propagation; absolute tolerance 1e-9 and exact decisions."
+    }
+  ]
+}
