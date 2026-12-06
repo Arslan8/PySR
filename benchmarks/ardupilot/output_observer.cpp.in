@@ -42,7 +42,7 @@ extern "C" void step(const double*x,const double*u,double*b,double*s,unsigned yo
     c.vertCompFiltState={s[0],s[1],s[2]};c.delAngCorrection={s[3],s[4],s[5]};
     c.velErrintegral={s[6],s[7],s[8]};c.posErrintegral={s[9],s[10],s[11]};
     c.outputTrackError={s[12],s[13],s[14]};
-    c.calcOutputStates();
+@DYNAMIC_DT@    c.calcOutputStates();
     memcpy(b,&c.outputDataNew,sizeof(c.outputDataNew));memcpy(b+10,&c.outputDataDelayed,sizeof(c.outputDataDelayed));
     memcpy(b+20,c.storedOutput,sizeof(c.storedOutput));s[0]=c.vertCompFiltState.acc;s[1]=c.vertCompFiltState.vel;s[2]=c.vertCompFiltState.pos;
     for(unsigned i=0;i<3;i++){s[3+i]=c.delAngCorrection[i];s[6+i]=c.velErrintegral[i];s[9+i]=c.posErrintegral[i];

@@ -98,3 +98,9 @@ calls driven by the prediction-and-fusion chain. Coverage advanced to
 **11/222 (4.95%)**. The next missing link is native IMU downsampling and delayed
 buffer recall between the current sample and the filter update.
 [Observer experiment and replay](checkpoints/047/README.md)
+
+**Checkpoint 048 outcome.** The complete single-sensor IMU read/downsampling
+member matched across 9,216 fast frames, and its schedule drove 4,608 output
+observer calls. Sampled definition coverage reached **12/222 (5.41%)**.
+Next, use the recalled packet to drive the delayed filter and compare the
+current output from that single input stream. [Evidence and replay](checkpoints/048/README.md)

@@ -1,0 +1,72 @@
+#include <AP_Math/AP_Math.h>
+#include <AP_NavEKF/EKF_Buffer.h>
+#include <cstdlib>
+#include <cstring>
+#undef INS_MAX_INSTANCES
+#define INS_MAX_INSTANCES 1
+@TARGET@
+template<class T>
+@CLAMP@
+struct NavEKF2_core {
+    @IMU@
+    @STATE@
+    @TIMING@
+    state_elements stateStruct{};
+    imu_elements imuDataNew{},imuDataDelayed{},imuDataDownSampledNew{};
+    struct Ring : ekf_imu_buffer {
+        Ring():ekf_imu_buffer(sizeof(imu_elements)){buffer=nullptr;_filled=false;}
+        ~Ring(){free(buffer);}
+        void push_youngest_element(const imu_elements &e){ekf_imu_buffer::push_youngest_element(&e);}
+        imu_elements get_oldest_element(){imu_elements e;ekf_imu_buffer::get_oldest_element(&e);return e;}
+        const imu_elements& at(unsigned j){return *static_cast<imu_elements*>(get(j));}
+    } storedIMU;
+    struct DAL {
+        const double *u;
+        const DAL& ins()const{return *this;}
+        float get_loop_delta_t()const{return u[8];}
+        bool use_accel(unsigned i)const{return i==0;}
+        bool use_gyro(unsigned i)const{return i==0;}
+        unsigned get_primary_accel()const{return 0;} unsigned get_primary_gyro()const{return 0;}
+        unsigned get_accel_count()const{return 1;} unsigned get_gyro_count()const{return 1;}
+        void get_delta_angle(unsigned,Vector3f&v,float &dt)const{v={float(u[0]),float(u[1]),float(u[2])};dt=u[6];}
+        void get_delta_velocity(unsigned,Vector3f&v,float &dt)const{v={float(u[3]),float(u[4]),float(u[5])};dt=u[7];}
+        Vector3f get_imu_pos_offset(unsigned)const{return {};}
+    } dal;
+    struct {Vector3F gyro_bias,gyro_scale; ftype accel_zbias;} inactiveBias[1]{};
+    Vector3F accelPosOffset,delAngCorrected,delVelCorrected;
+    QuaternionF imuQuatDownSampleNew;
+    ftype dtIMUavg=0,dtEkfAvg=.01;
+    bool runUpdates=false,startPredictEnabled=false;
+    uint32_t framesSincePredict=0,imuSampleTime_ms=0;
+    uint8_t imu_index=0,gyro_index_active=0,accel_index_active=0;
+    ekf_timing timing{};
+    void readIMUData();void learnInactiveBiases();void updateTimingStatistics();
+    bool readDeltaAngle(uint8_t,Vector3F&,ftype&);bool readDeltaVelocity(uint8_t,Vector3F&,ftype&);
+    void correctDeltaAngle(Vector3F&,ftype,uint8_t);void correctDeltaVelocity(Vector3F&,ftype,uint8_t);
+};
+@MEMBERS@
+static void write_sample(double *&d,const NavEKF2_core::imu_elements &e){
+    for(unsigned i=0;i<3;i++)*d++=e.delAng[i];
+    for(unsigned i=0;i<3;i++)*d++=e.delVel[i];
+    *d++=e.delAngDT;*d++=e.delVelDT;*d++=e.time_ms;
+}
+extern "C" bool sequence(const double *inputs,unsigned n,unsigned depth,double *d){
+    NavEKF2_core c{};
+    if(!c.storedIMU.init(depth))return false;
+    for(unsigned j=0;j<n;j++){
+        const double *u=inputs+18*j;c.dal.u=u;c.startPredictEnabled=u[9];c.imuSampleTime_ms=uint32_t(u[10]);
+        c.stateStruct.gyro_bias={u[11],u[12],u[13]};c.stateStruct.gyro_scale={u[14],u[15],u[16]};c.stateStruct.accel_zbias=u[17];
+        c.readIMUData();
+        *d++=c.runUpdates;*d++=c.framesSincePredict;*d++=c.storedIMU.get_youngest_index();*d++=c.storedIMU.get_oldest_index();
+        *d++=c.dtEkfAvg;*d++=c.storedIMU.is_filled();
+        write_sample(d,c.imuDataNew);write_sample(d,c.imuDataDelayed);write_sample(d,c.imuDataDownSampledNew);
+        for(unsigned k=0;k<4;k++)*d++=c.imuQuatDownSampleNew[k];
+        for(unsigned k=0;k<3;k++)*d++=c.delAngCorrected[k];
+        for(unsigned k=0;k<3;k++)*d++=c.delVelCorrected[k];
+        *d++=c.timing.count;*d++=c.timing.dtIMUavg_min;*d++=c.timing.dtIMUavg_max;
+        *d++=c.timing.dtEKFavg_min;*d++=c.timing.dtEKFavg_max;*d++=c.timing.delAngDT_min;
+        *d++=c.timing.delAngDT_max;*d++=c.timing.delVelDT_min;*d++=c.timing.delVelDT_max;
+        for(unsigned i=0;i<depth;i++)write_sample(d,c.storedIMU.at(i));
+    }
+    return true;
+}

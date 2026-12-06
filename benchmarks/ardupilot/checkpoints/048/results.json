@@ -1,0 +1,60 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "wrapper_sha256": "f0886374d0a4b9c2fce84697cb2d8e1b784c65d665cd72b0c64c0571cf64b7b4",
+  "seed": 4801,
+  "atol": 1e-09,
+  "gate_edges": {
+    "cases": 72,
+    "mismatches": 0
+  },
+  "streams": [
+    {
+      "depth": 1,
+      "calls_updates_forced_failed": [
+        3072,
+        1074,
+        196,
+        0
+      ],
+      "max_error": 3.608224830031759e-16,
+      "first_failure": null
+    },
+    {
+      "depth": 4,
+      "calls_updates_forced_failed": [
+        3072,
+        1078,
+        215,
+        0
+      ],
+      "max_error": 3.885780586188048e-16,
+      "first_failure": null
+    },
+    {
+      "depth": 13,
+      "calls_updates_forced_failed": [
+        3072,
+        1087,
+        218,
+        0
+      ],
+      "max_error": 3.885780586188048e-16,
+      "first_failure": null
+    }
+  ],
+  "observer": {
+    "seed": 4802,
+    "episodes": 24,
+    "steps": 192,
+    "updates": 1619,
+    "failed_steps": 0,
+    "first_failure": null,
+    "max_abs_current_delayed_history_aux": [
+      9.769962616701378e-15,
+      9.325873406851315e-15,
+      9.769962616701378e-15,
+      2.5579538487363607e-13
+    ],
+    "wrapper_sha256": "f6640823f13d580d8ca0e3212b0ed420eb91e78cbe8a6a95e2fbffb302d9dc40"
+  }
+}

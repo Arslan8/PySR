@@ -17,7 +17,7 @@ from run import SOURCE_REV
 from strapdown import ATOL, excitation, increments, initial, qbasis
 
 
-def oracle(source, inventory, out):
+def oracle(source, inventory, out, *, dynamic_dt=False):
     if json.loads((inventory / "inventory.json").read_text())["commit"] != SOURCE_REV:
         raise ValueError("unexpected inventory revision")
     with gzip.open(inventory / "functions.jsonl.gz", "rt") as f:
@@ -49,6 +49,7 @@ def oracle(source, inventory, out):
         "MEMBERS": "\n".join(members),
     }.items():
         text = text.replace("@" + key + "@", val)
+    text = text.replace("@DYNAMIC_DT@", "    c.dtEkfAvg=u[18];\n" if dynamic_dt else "")
     out.mkdir(exist_ok=True, parents=True)
     wrapper = out / "observer.cpp"
     wrapper.write_text(text)
@@ -81,6 +82,8 @@ def oracle(source, inventory, out):
     )
 
     def observe(x, u, b, s, young, old, now, delay, update):
+        if u.shape != ((19,) if dynamic_dt else (18,)):
+            raise ValueError("unexpected observer input length")
         b, s = b.copy(), s.copy()
         fn(x, u, b, s, young, old, now, (now - delay) % 2**32, update)
         return b, s
@@ -103,7 +106,10 @@ def generate(rng):
 
 
 def tau_gain(u):
-    return 0.01 / np.clip(float(np.float32(0.01)) * u[17], float(np.float32(0.1)), 0.5)
+    average = u[18] if len(u) == 19 else 0.01
+    return average / max(
+        average, np.clip(float(np.float32(0.01)) * u[17], float(np.float32(0.1)), 0.5)
+    )
 
 
 def freq(u):
@@ -143,7 +149,11 @@ def predictor(fit_model):
 
     def predict(x, u, b, s, young, old, now, delay, update):
         b, s = b.copy(), s.copy()
-        angle, dv = np.split(increments(imu["increment_models"], x, u), 2)
+        calibrated = u
+        if len(u) == 19:
+            calibrated = u.copy()
+            calibrated[11:15] *= 0.01 / u[18]
+        angle, dv = np.split(increments(imu["increment_models"], x, calibrated), 2)
         angle += s[3:6]
         mag = np.linalg.norm(angle)
         q = b[0, :4]

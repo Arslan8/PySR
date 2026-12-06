@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "048/results.json": "4ddd57177db17bffddd19f170e2fc24e9b2d2354abae21598ba01b103c01e828"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+        "line": 325,
+        "body_hash": "f2dc90127b96158e7bf8c272a05d4945fb799cff30803d1c5f865a77e9ab50d4"
+      },
+      "artifact": "048/results.json",
+      "record": [
+        "streams"
+      ],
+      "evidence": "sampled",
+      "domain": "Single enabled gyro/accelerometer, randomized inputs and permission with 16 sequences of 192 frames per ring depth 1,4,13; complete FIFO, delayed packets, accumulators and timing outputs."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+        "line": 325,
+        "body_hash": "f2dc90127b96158e7bf8c272a05d4945fb799cff30803d1c5f865a77e9ab50d4"
+      },
+      "artifact": "048/results.json",
+      "record": [
+        "gate_edges"
+      ],
+      "evidence": "sampled",
+      "domain": "72 gate probes around the normal and forced period thresholds for frame counts 1 through 12."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+        "line": 325,
+        "body_hash": "f2dc90127b96158e7bf8c272a05d4945fb799cff30803d1c5f865a77e9ab50d4"
+      },
+      "artifact": "048/results.json",
+      "record": [
+        "observer"
+      ],
+      "evidence": "sampled",
+      "domain": "24 sequences of 192 fast frames driving the native and predicted four-slot observers, including variable EKF average interval and unsigned clock wrap; common external delayed EKF state."
+    }
+  ]
+}
