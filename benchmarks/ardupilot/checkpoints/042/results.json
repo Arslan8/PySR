@@ -1,0 +1,78 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "inner_sha256": "6208e8c55d929fec6bd77317d7ded706996d8b306f0901256078d2fa8d4f4d38",
+  "outer_sha256": "f1c6beb54616326f6663ee9ecc19a566de5933fd63196088975d3c802876d6bf",
+  "atol": 1e-09,
+  "one_step": {
+    "seed": 4200,
+    "episodes": 1024,
+    "steps": 1,
+    "decision_counts": [
+      467,
+      0,
+      557
+    ],
+    "failed": 0,
+    "first_failure": null,
+    "max_abs_state_cov_quat_ratio": [
+      1.4921397450962104e-13,
+      5.684341886080802e-14,
+      2.7033930649622562e-14,
+      0.0
+    ]
+  },
+  "rollout": {
+    "seed": 4201,
+    "episodes": 32,
+    "steps": 128,
+    "decision_counts": [
+      2089,
+      1975,
+      32
+    ],
+    "failed": 0,
+    "first_failure": null,
+    "max_abs_state_cov_quat_ratio": [
+      5.3290705182007514e-14,
+      2.842170943040401e-14,
+      1.3655743202889425e-14,
+      6.59383658785373e-12
+    ]
+  },
+  "bounded_rollout": {
+    "seed": 4203,
+    "episodes": 32,
+    "steps": 128,
+    "decision_counts": [
+      2215,
+      0,
+      1881
+    ],
+    "failed": 0,
+    "first_failure": null,
+    "max_abs_state_cov_quat_ratio": [
+      1.5631940186722204e-13,
+      1.4210854715202004e-14,
+      6.536438057480609e-15,
+      6.480149750132114e-12
+    ]
+  },
+  "gate_edges": {
+    "seed": 4202,
+    "episodes": 192,
+    "steps": 1,
+    "decision_counts": [
+      128,
+      0,
+      64
+    ],
+    "failed": 0,
+    "first_failure": null,
+    "max_abs_state_cov_quat_ratio": [
+      2.7533531010703882e-14,
+      4.440892098500626e-16,
+      0.0,
+      0.0
+    ]
+  }
+}

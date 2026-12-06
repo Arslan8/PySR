@@ -61,3 +61,10 @@ one-step and feedback tests, including off-diagonal covariance entries and
 both magnetic and wind inhibition flags. The next integration boundary is
 the upstream measurement gate and the downstream quaternion correction.
 [Probe scope, equations and replay command](checkpoints/040/README.md)
+
+**Checkpoint 042 outcome.** The coupled height gate, covariance and state
+correction, and quaternion update agreed over 9,408 native-block transitions.
+The bounded feedback test applied 1,881 corrections; the stress test exercised
+1,975 covariance vetoes. The next integration target is the complete
+`FuseVelPosNED()` member with the same seeded inputs and diagnostic state,
+including timeout-triggered resets. [Domain and replay](checkpoints/042/README.md)
