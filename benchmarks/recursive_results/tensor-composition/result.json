@@ -1,0 +1,98 @@
+{
+  "model": "f1(a0, a1)[i,j] = sum_k(a0[i,k] * a1[k,j])\ny = f1(x0 * x0, x1)",
+  "source": {
+    "id": "21d5ab560f566226759688de925df4c25f2206410ffa34c80a77539593fe6592",
+    "origin": "front",
+    "used": [
+      "rd64_99c7988ed6fee5702501ea992f2134c4"
+    ],
+    "expression": "rd64_99c7988ed6fee5702501ea992f2134c4((x0 * x0), x1)",
+    "supplied_guess": false
+  },
+  "source_round": 0,
+  "compressed_nodes": 5,
+  "description_length": 18,
+  "test": [
+    {
+      "dimensions": [
+        3,
+        4,
+        2
+      ],
+      "pairs": 4,
+      "max_error": 4.440892098500626e-16,
+      "mse": 3.1978461784929727e-32
+    },
+    {
+      "dimensions": [
+        5,
+        7,
+        3
+      ],
+      "pairs": 4,
+      "max_error": 8.881784197001252e-16,
+      "mse": 1.2672940022392076e-31
+    },
+    {
+      "dimensions": [
+        1,
+        6,
+        4
+      ],
+      "pairs": 4,
+      "max_error": 1.7763568394002505e-15,
+      "mse": 3.0603026816313178e-31
+    }
+  ],
+  "fit_seconds": 35.49229545495473,
+  "rounds": [
+    {
+      "round": 0,
+      "iterations": 10,
+      "evaluations": 3549.0,
+      "active": [
+        "rd64_99c7988ed6fee5702501ea992f2134c4"
+      ]
+    },
+    {
+      "round": 1,
+      "iterations": 10,
+      "evaluations": 3476.0,
+      "active": [
+        "rd64_99c7988ed6fee5702501ea992f2134c4",
+        "rd64_d020cdf0b08f1469bebccf2d81c1be80"
+      ]
+    },
+    {
+      "round": 2,
+      "iterations": 10,
+      "evaluations": 3587.0,
+      "active": [
+        "rd64_99c7988ed6fee5702501ea992f2134c4",
+        "rd64_d020cdf0b08f1469bebccf2d81c1be80",
+        "rd64_86ff0f5233773d01fdf3fb3f30acc61c"
+      ]
+    },
+    {
+      "round": 3,
+      "iterations": 10,
+      "evaluations": 3508.0,
+      "active": [
+        "rd64_99c7988ed6fee5702501ea992f2134c4",
+        "rd64_86ff0f5233773d01fdf3fb3f30acc61c",
+        "rd64_3363c3dda9471bb9501dca0dc463d0e2"
+      ]
+    },
+    {
+      "round": 4,
+      "iterations": 10,
+      "evaluations": 3550.0,
+      "active": [
+        "rd64_99c7988ed6fee5702501ea992f2134c4",
+        "rd64_86ff0f5233773d01fdf3fb3f30acc61c",
+        "rd64_3363c3dda9471bb9501dca0dc463d0e2",
+        "rd64_49061edc3c0d933a9873d54c6de711c1"
+      ]
+    }
+  ]
+}

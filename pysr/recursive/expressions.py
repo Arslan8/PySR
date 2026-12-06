@@ -54,11 +54,22 @@ def literal(n):
     return float.fromhex(n.value.split(":")[1])
 
 
+def _node_cost(t):
+    if t.kind == "indexed":
+        from .indexed import IndexedOperator
+
+        op = IndexedOperator.decode(t.value)
+        return (
+            1
+            + sum(map(len, op.layout.operands))
+            + op.layout.output_rank
+            + int(op.layout.reduce_axis)
+        )
+    return 1 + (int(t.value.split(":")[0]) // 32 if t.kind == "constant" else 0)
+
+
 def cost(n):
-    return sum(
-        1 + (int(t.value.split(":")[0]) // 32 if t.kind == "constant" else 0)
-        for t in n.walk()
-    )
+    return sum(map(_node_cost, n.walk()))
 
 
 def abstract(n):
@@ -86,7 +97,12 @@ def validate(n, primitives, library, *, slots=None, features=None, precision=64)
             if constant(literal(t), precision) != t:
                 raise ValueError("invalid or mistyped literal")
             arity = 0
-        elif t.kind == "primitive" and t.value in primitives:
+        elif t.kind == "indexed" and "indexed" in primitives:
+            from .indexed import IndexedOperator
+
+            IndexedOperator.decode(t.value)
+            arity = 2
+        elif t.kind == "primitive" and t.value in PRIMITIVES and t.value in primitives:
             arity = PRIMITIVES[t.value][0]
         elif t.kind == "learned" and t.value in library:
             arity = library[t.value].arity
@@ -247,6 +263,10 @@ def render(n, *, julia=False, aliases=None, min_precedence=0):
         expr = f"{left} {n.value} {right}"
         return f"({expr})" if precedence < min_precedence else expr
     args = [render(c, julia=julia, aliases=aliases) for c in n.children]
+    if n.kind == "indexed":
+        from .indexed import IndexedOperator
+
+        return "(" + IndexedOperator.decode(n.value).equation(args) + ")"
     if n.kind == "primitive" and len(args) == 2:
         return f"({args[0]} {n.value} {args[1]})"
     name = aliases[n.value] if aliases is not None and n.kind == "learned" else n.value

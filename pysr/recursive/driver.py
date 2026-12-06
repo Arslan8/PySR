@@ -146,6 +146,20 @@ class RecursivePySRRegressor:
             raise ValueError("expected finite X[n,p], y[n]")
         return X, y
 
+    _model_kind = "scalar"
+
+    def _search(self, X, y, **kwargs):
+        return backend.search(X, y, **kwargs)
+
+    def _register(self, d):
+        backend.register(d)
+
+    def _compatible_seed(self, tree, active):
+        return tree
+
+    def _seed_text(self, tree):
+        return render(tree, julia=True)
+
     def _seeds(self, active):
         seeds = {}
         for row in self.equations_[:8]:
@@ -161,8 +175,12 @@ class RecursivePySRRegressor:
             for name in active:
                 packed = compress(packed, self.operator_library_[name])
             for candidate in (packed, flat):
-                if sum(1 for _ in candidate.walk()) <= self.config["maxsize"]:
-                    seeds[candidate.key] = render(candidate, julia=True)
+                candidate = self._compatible_seed(candidate, active)
+                if (
+                    candidate is not None
+                    and sum(1 for _ in candidate.walk()) <= self.config["maxsize"]
+                ):
+                    seeds[candidate.key] = self._seed_text(candidate)
         return seeds
 
     def fit(self, X, y, *, validation_data=None):
@@ -184,6 +202,25 @@ class RecursivePySRRegressor:
             "training": fingerprint(X, y),
             "selection": fingerprint(V, target),
         }
+        return self._fit_rounds(X, y, V, target, started)
+
+    def _loss_scale(self, target):
+        return float(np.var(target.astype(float))) or 1.0
+
+    def _candidate_loss(self, tree, X, y, V, target, scale):
+        library = self.operator_library_
+        pred = evaluate(tree, V, library)
+        with np.errstate(all="ignore"):
+            loss = float(np.mean((pred.astype(float) - target) ** 2) / scale)
+        return loss if np.isfinite(evaluate(tree, X, library)).all() else np.inf
+
+    def _rewrite_matches(self, source, packed, V, trial):
+        return np.array_equal(
+            evaluate(source, V, self.operator_library_), evaluate(packed, V, trial)
+        )
+
+    def _fit_rounds(self, X, y, V, target, started, *, initial=None):
+        cfg = self.config
         self.versions_ = versions()
         self.operator_library_ = {}
         self.discovery_history_ = []
@@ -191,12 +228,37 @@ class RecursivePySRRegressor:
         self.provenance_ = {}
         library = self.operator_library_
         active = []
-        scale = float(np.var(target.astype(float))) or 1.0
+        if initial is not None:
+            d, evidence = initial
+            decision = dict(name=d.name, status="provisional", **evidence)
+            if (
+                cfg["max_learned_operators"]
+                and d.expanded_size <= cfg["max_expanded_size"]
+            ):
+                try:
+                    self._register(d)
+                except backend.RegistrationError as exc:
+                    decision.update(status="rejected", reason=str(exc))
+                else:
+                    active.append(d.name)
+            else:
+                decision.update(status="rejected", reason="library or expansion bound")
+            # Retain the inferred dimensions for flat prediction even on rejection.
+            library[d.name] = d
+            self.provenance_[d.name] = dict(round=-1, last_used=-1, **decision)
+        scale = self._loss_scale(target)
         for index in range(cfg["rounds"]):
             iterations = cfg["total_search_budget"] // cfg["rounds"] + int(
                 index < cfg["total_search_budget"] % cfg["rounds"]
             )
             seeds = self._seeds(active)
+            if index == 0 and initial is not None and active:
+                seed = Node(
+                    "learned",
+                    d.name,
+                    tuple(Node("variable", i) for i in range(d.arity)),
+                )
+                seeds[seed.key] = self._seed_text(seed)
             event = {
                 "round": index,
                 "seed": cfg["random_state"] + index,
@@ -206,10 +268,12 @@ class RecursivePySRRegressor:
                 "candidates": [],
                 "decisions": [],
             }
+            if index == 0 and initial is not None:
+                event["decisions"].append(decision)
             self.discovery_history_.append(event)
             pool = {r["tree"]: r for r in self.equations_}
             seen = set()
-            for tree, origin in backend.search(
+            for tree, origin in self._search(
                 X,
                 y,
                 primitives=cfg["base_operators"],
@@ -235,13 +299,8 @@ class RecursivePySRRegressor:
                 expanded = size(tree, library)
                 if expanded > cfg["max_expanded_size"]:
                     continue
-                pred = evaluate(tree, V, library)
-                with np.errstate(all="ignore"):
-                    loss = float(np.mean((pred.astype(float) - target) ** 2) / scale)
-                if (
-                    not np.isfinite(loss)
-                    or not np.isfinite(evaluate(tree, X, library)).all()
-                ):
+                loss = self._candidate_loss(tree, X, y, V, target, scale)
+                if not np.isfinite(loss):
                     continue
                 length = description_length([tree], library)
                 row = {
@@ -338,15 +397,13 @@ class RecursivePySRRegressor:
             source = next(r["tree"] for r in self.equations_ if r["id"] == source_id)
             packed = compress(source, d)
             trial = {**library, d.name: d}
-            if packed == source or not np.array_equal(
-                evaluate(source, V, library), evaluate(packed, V, trial)
-            ):
+            if packed == source or not self._rewrite_matches(source, packed, V, trial):
                 decision.update(
                     status="rejected", reason="complete-model rewrite mismatch"
                 )
                 continue
             try:
-                backend.register(d)
+                self._register(d)
             except backend.RegistrationError as exc:
                 decision.update(status="rejected", reason=str(exc))
                 continue
@@ -384,9 +441,16 @@ class RecursivePySRRegressor:
             d = library[name]
             args = ", ".join(f"a{i}" for i in range(d.arity))
             body = render(d.body, aliases=aliases)
+            suffix = ""
+            if d.body.kind == "indexed":
+                from .indexed import IndexedOperator
+
+                op = IndexedOperator.decode(d.body.value)
+                lhs, body = op.equation([f"a{i}" for i in range(d.arity)]).split(" = ")
+                suffix = lhs[1:]
             if name_operator is not None:
                 proposal = name_operator(
-                    f"{aliases[name]}({args}) = {body}", tuple(lines)
+                    f"{aliases[name]}({args}){suffix} = {body}", tuple(lines)
                 )
                 if (
                     isinstance(proposal, str)
@@ -397,7 +461,7 @@ class RecursivePySRRegressor:
                     and proposal not in aliases.values()
                 ):
                     aliases[name] = proposal
-            lines.append(f"{aliases[name]}({args}) = {body}")
+            lines.append(f"{aliases[name]}({args}){suffix} = {body}")
         lines.append(f"y = {render(tree, aliases=aliases)}")
         return "\n".join(lines)
 
@@ -417,7 +481,9 @@ class RecursivePySRRegressor:
                 "dependencies": d.dependencies,
                 "arguments": [f"a{i}" for i in range(d.arity)],
                 "key": d.body.key,
-                "type": f"float{d.precision}",
+                "type": f"float{d.precision}"
+                if self._model_kind == "scalar"
+                else "tensor<float64>",
                 "domain": "finite intermediates",
                 "depth": d.depth,
                 "definition_cost": d.definition_cost,
@@ -427,6 +493,7 @@ class RecursivePySRRegressor:
         ]
         data = {
             "schema": 1,
+            "model_kind": self._model_kind,
             "config": self.config,
             "versions": self.versions_,
             "splits": self.split_ids_,
@@ -454,7 +521,7 @@ class RecursivePySRRegressor:
         else:
             with gzip.open(path.with_suffix(".json.gz"), "rt") as stream:
                 data = json.load(stream)
-        if data["schema"] != 1:
+        if data["schema"] != 1 or data.get("model_kind", "scalar") != cls._model_kind:
             raise ValueError("unsupported registry schema")
         model = cls(**data["config"])
         model.n_features_in_ = data["features"]
@@ -467,9 +534,13 @@ class RecursivePySRRegressor:
                 model.primitives,
                 model.config["precision"],
             )
-            if (
-                d.name != item["name"]
-                or d.expanded_size > model.config["max_expanded_size"]
+            # A declined indexed proposal still identifies the input buffer layout.
+            layout_only = (
+                d.body.kind == "indexed"
+                and data["provenance"][d.name]["status"] == "rejected"
+            )
+            if d.name != item["name"] or (
+                not layout_only and d.expanded_size > model.config["max_expanded_size"]
             ):
                 raise ValueError("invalid stored definition")
             model.operator_library_[d.name] = d

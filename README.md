@@ -240,7 +240,7 @@ There are also tips for tuning PySR on [this page](https://pysr.ai/tuning).
 
 ### Discover reusable operators
 
-For an opt-in staged search that learns scalar functions from numerical observations and can compose them in later rounds, see [recursive operator discovery](docs/src/recursive-discovery.md).
+Learn reusable scalar functions or infer indexed tensor operators from flat buffers and compose them in subsequent PySR searches. See [recursive operator discovery](docs/src/recursive-discovery.md) and the [tensor search example](examples/recursive_tensor_discovery.py).
 
 ### Detailed Example
 

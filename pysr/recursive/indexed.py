@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
+from functools import lru_cache
 from itertools import permutations, product
 from math import isqrt, prod
 
@@ -92,6 +94,7 @@ class IndexedOperator:
         with np.errstate(all="ignore"):
             result = PRIMITIVES[self.primitive][1](*values)
             if self.reducer is not None:
+                result = np.where(np.isfinite(result), result, np.nan)
                 result = REDUCERS[self.reducer](result, axis=-1)
         return result
 
@@ -113,19 +116,52 @@ class IndexedOperator:
             )
         return self._evaluate(buffers, sizes, max_elements).ravel()
 
-    def __str__(self):
+    def encode(self):
+        return json.dumps(
+            [
+                self.layout.operands,
+                self.layout.output_rank,
+                self.primitive,
+                self.reverse,
+                self.reducer,
+            ],
+            separators=(",", ":"),
+        )
+
+    @staticmethod
+    @lru_cache(maxsize=128)
+    def decode(value):
+        operands, rank, primitive, reverse, reducer = json.loads(value)
+        layout = Layout(tuple(tuple(a) for a in operands), rank, reducer is not None)
+        if (
+            type(rank) is not int
+            or layout not in _layouts()
+            or any(type(i) is not int for axes in operands for i in axes)
+            or primitive not in ("+", "-", "*", "/")
+            or type(reverse) is not bool
+            or reducer not in (None, *REDUCERS)
+        ):
+            raise ValueError("invalid indexed operator encoding")
+        return IndexedOperator(layout, primitive, reverse, reducer)
+
+    def equation(self, operands=("A", "B")):
         axes = "ijk"
 
         def access(name, slots):
             return name + "[" + ",".join(axes[i] for i in slots) + "]"
 
-        args = [access(name, slots) for name, slots in zip("AB", self.layout.operands)]
+        args = [
+            access(name, slots) for name, slots in zip(operands, self.layout.operands)
+        ]
         if self.reverse:
             args.reverse()
         body = f"{args[0]} {self.primitive} {args[1]}"
         if self.reducer:
             body = f"{self.reducer}_{axes[self.layout.output_rank]}({body})"
         return f"{access('Y', range(self.layout.output_rank))} = {body}"
+
+    def __str__(self):
+        return self.equation()
 
 
 def _observations(rows):
@@ -157,13 +193,15 @@ def _loss(op, rows, extents, limit):
 
 
 def fit_indexed_operator(
-    training, *, validation_data, shortlist=16, max_elements=1_000_000
+    training, *, validation_data, shortlist=16, max_elements=1_000_000, statistics=None
 ):
     """Fit one dynamic index program. Each example is three flat numeric buffers."""
     if shortlist < 1 or max_elements < 1:
         raise ValueError("search bounds must be positive")
     train, selection = map(_observations, (training, validation_data))
     pool = []
+    scored = 0
+    selected = 0
     for layout in _layouts():
         extents = _extents(layout, train, max_elements)
         if extents is None:
@@ -172,6 +210,7 @@ def fit_indexed_operator(
             for reverse in (False, True) if primitive in ("-", "/") else (False,):
                 for reducer in REDUCERS if layout.reduce_axis else (None,):
                     op = IndexedOperator(layout, primitive, reverse, reducer)
+                    scored += 1
                     loss = _loss(op, train, extents, max_elements)
                     if np.isfinite(loss):
                         pool.append(
@@ -187,6 +226,7 @@ def fit_indexed_operator(
     for train_loss, cost, label, op in sorted(pool, key=lambda x: x[:3])[:shortlist]:
         extents = _extents(op.layout, selection, max_elements)
         if extents is not None:
+            selected += 1
             score = _loss(op, selection, extents, max_elements)
             key = (score, train_loss, cost, label)
             if np.isfinite(score) and (best is None or key < best[0]):
@@ -194,5 +234,12 @@ def fit_indexed_operator(
     if best is None:
         raise ValueError(
             "no finite compatible program; try varying lengths or increasing bounds"
+        )
+    if statistics is not None:
+        statistics.update(
+            training_candidates=scored,
+            selection_candidates=selected,
+            training_loss=best[0][1],
+            selection_loss=best[0][0],
         )
     return best[1]

@@ -73,7 +73,7 @@ def search(
     maxsize,
     statistics,
 ):
-    from pysr import PySRRegressor, jl
+    from pysr import PySRRegressor
 
     from .logger import EvaluationCounter
 
@@ -105,25 +105,37 @@ def search(
     )
     model.fit(X, y)
     statistics["evaluations"] = counter.evaluations
+    yield from candidate_trees(
+        model, operators, lambda value: constant(value, precision)
+    )
+
+
+def candidate_trees(model, operators, constant_leaf):
+    """Copy the front and final populations before discarding the Julia enumeration."""
+    from pysr import jl
+
     DE = jl.SymbolicRegression.InterfaceDynamicExpressionsModule.DE
 
     def convert(n):
         degree = int(n.degree)
         if not degree:
             if n.constant:
-                return constant(n.val, precision)
+                return constant_leaf(n.val)
             return Node("variable", int(n.feature) - 1)
         op = operators[degree][int(n.op) - 1]
-        return Node(
-            "primitive" if op in PRIMITIVES else "learned",
-            op,
-            tuple(convert(DE.get_child(n, i + 1)) for i in range(degree)),
-        )
+        children = tuple(convert(DE.get_child(n, i + 1)) for i in range(degree))
+        if None in children:
+            return None
+        return Node("primitive" if op in PRIMITIVES else "learned", op, children)
 
     populations, hof = model.julia_state_
     for complexity in model.equations_.complexity:
-        yield convert(DE.get_tree(hof.members[int(complexity) - 1].tree)), "front"
+        tree = convert(DE.get_tree(hof.members[int(complexity) - 1].tree))
+        if tree is not None:
+            yield tree, "front"
     for population in populations[0]:
         for member in population.members:
             if member.loss < float("inf"):
-                yield convert(DE.get_tree(member.tree)), "population"
+                tree = convert(DE.get_tree(member.tree))
+                if tree is not None:
+                    yield tree, "population"

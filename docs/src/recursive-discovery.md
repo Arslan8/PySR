@@ -74,7 +74,7 @@ Selection minimizes validation MSE divided by validation target variance (scale 
 
 This implementation supports scalar Float32 and Float64, the binary primitives `+`, `-`, `*`, `/`, and unary `abs`. A constant carries its precision and exact hexadecimal floating-point value. Search can fit ordinary constants in call arguments. Constants inside an immutable definition are fixed literals and charged to the definition. Ordinary division retains its singularity. The outer evaluator propagates a nonfinite intermediate as NaN, rejects invalid complete candidates on either split, and returns NaN for an invalid prediction row.
 
-The same validated body supplies the Julia function, SymPy mapping, numerical evaluator, and structural expansion. The staged adapter defers eager symbolic export. It registers Julia definitions in dependency order and evaluates them in the serial process. The numerical predictions and bounded expanded export come from the saved AST. Multiprocessing, tensor types, multi-task fitting, general anti-unification and population migration are outside this implementation.
+The same validated body supplies the Julia function, SymPy mapping, numerical evaluator, and structural expansion. The staged adapter defers eager symbolic export. It registers Julia definitions in dependency order and evaluates them in the serial process. The numerical predictions and bounded expanded export come from the saved AST. This scalar driver supports serial search. The tensor driver below shares its registry and selection machinery.
 
 This checkout declares PySR 2.7.3 and SymbolicRegression.jl ~2.7.2. The adapter uses arity-keyed `operators`, `guesses`, the default Julia expression representation, `julia_state_` and the backend evaluation logger. Check the recorded versions when porting tree access to another backend. Schema 1 saves JSON for prediction, including split fingerprints, seed schedule, definitions, per-model scores, provenance and lifecycle decisions. Loading validates the schema, bindings, content-derived names and expansion bounds. Backend checkpoint resume is unsupported. The prediction model contains no training rows or dataset-bound feature columns.
 
@@ -88,7 +88,7 @@ The [benchmark report](../../benchmarks/recursive_results/README.md) includes th
 
 Run `python examples/matrix_discovery.py --output matrix-run`. Each observation supplies eight shuffled real-valued features and four scalar output channels. Only the generator knows how to reshape the features into two matrices. Four independent PySR fits use addition and multiplication, with 150 iterations per channel. In the recorded run all four winners were primitive expressions.
 
-A separate recognizer examines the frozen equations. It groups inputs that feed identical sets of outputs, tries row and column assignments, and requires every product term in every output to agree on the same inner-index pairing. If the equations fail that check it reports a null layout. This tests a matrix-product hypothesis after search. Multiplication by matrices of arbitrary shape and tensor-valued operators inside the search grammar remain open.
+A separate recognizer examines the frozen equations. It groups inputs that feed identical sets of outputs, tries row and column assignments, and requires every product term in every output to agree on the same inner-index pairing. If the equations fail that check it reports a null layout. This tests a matrix-product hypothesis after search. The variable-size experiment below learns one rule across shapes and uses that rule inside PySR.
 
 With 320 training pairs, 128 selection pairs and 512 fresh test pairs, the four scalar predictors gave a combined MSE of 7.68e-33. The recovered layout was:
 
@@ -122,4 +122,37 @@ Y = op(A, B)  # Actual array shapes supply the extents at prediction time.
 y_flat = op.predict_flat(a_flat, b_flat, output_length=6)
 ```
 
-Two flat input lengths alone can admit several factorizations. The flat prediction API therefore takes the output length and requires unique extents for the fitted rule. Search supports rank-one or rank-two operands and outputs, direct axis indexing, a single binary operation and at most one reduced axis. The scalar operations are addition, subtraction, multiplication and division. The reductions are sum, product, min and max. Unseen buffer permutations, unknown operand boundaries, convolutional offsets, arbitrary program induction, and automatic promotion into the recursive scalar PySR grammar are outside this experiment.
+Two flat input lengths alone can admit several factorizations. The flat prediction API therefore takes the output length and requires unique extents for the fitted rule. Search supports rank-one or rank-two operands and outputs, direct axis indexing, a single binary operation and at most one reduced axis. The scalar operations are addition, subtraction, multiplication and division. The reductions are sum, product, min and max. This layout grammar assumes known buffer boundaries and row-major order; it covers direct indexing and one optional reduction.
+
+## Registering indexed operators in recursive PySR search
+
+`RecursiveTensorPySRRegressor` fits directly on iterables of `(a_flat, b_flat, y_flat)`. Supply a separate validation iterable. The fitter chooses an indexed proposal, reconstructs rank-one or rank-two values for each observation, and compiles the proposal into a Julia function for PySR’s `TypeSpec`. The expression grammar includes ordinary elementwise primitives as well as the learned function. Every call takes expression arguments. Different observations within a fit may have different extents.
+
+```python
+from pysr.recursive import RecursiveTensorPySRRegressor
+
+model = RecursiveTensorPySRRegressor(
+    base_operators={2: ["+", "*"]}, rounds=5, total_search_budget=50,
+)
+model.fit(training_triples, validation_data=selection_triples)
+print(model)
+prediction = model.predict(A, B)
+model.save("tensor-run")
+restored = RecursiveTensorPySRRegressor.load("tensor-run")
+flat_prediction = restored.predict_flat(a_flat, b_flat, output_length=6)
+```
+
+PySR receives the proposed function's direct call as an initial guess. Its populations can change either argument or use other operators. Later rounds mine the actual front and population trees, provisionally register composite definitions, and rebuild a fresh typed search from compatible seeds. Selection charges each transitive definition once. Declining or retiring a function leaves its immutable body available to previously archived models. The fitted JSON records a tensor model kind and supports prediction in a fresh process.
+
+The numeric type is Float64, with two input operands of rank one or two. The primitives `+`, `-`, `*` and `/` act elementwise on equal shapes. The unary primitive `abs` is also available. A shape mismatch or nonfinite evaluation discards the candidate. `max_elements` caps each indexed iteration space before allocating its result. Search excludes tensor-valued constant leaves. The driver runs serially, with three populations of 24 and 35 cycles per iteration.
+
+The initial indexed enumeration records the numbers of training and selection candidates and its elapsed time. `shortlist` limits its selection trials. `total_search_budget` is divided over the subsequent PySR rounds. The outer loss weights observations equally, averaging their per-element MSE and normalizing by their mean target squared magnitude. One indexed body costs one operation token, its input and output axis references, and one token for an optional reduction. The remaining definition and call charges follow the scalar scheme. Expanded node count describes the mathematical program; actual loop work varies with shape.
+
+Run `python examples/recursive_tensor_discovery.py --output tensor-run` for a single-task search. The generator squares the left operand elementwise before multiplying matrices. Only its flat numerical examples enter the fitter. The observed model was:
+
+```text
+f1(a0, a1)[i,j] = sum_k(a0[i,k] * a1[k,j])
+y = f1(x0 * x0, x1)
+```
+
+The indexed trial alone missed the target. PySR found the squared argument in a front candidate whose ID was absent from its round's guesses. Held-out evaluation used three previously unseen size triples and both prediction APIs after reload. [Measured results and frozen registry](../../benchmarks/recursive_results/tensor-composition)
