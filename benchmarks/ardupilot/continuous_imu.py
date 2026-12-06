@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+import baro_arrivals
 import covariance_prediction as cov
 import imu_schedule
 import mixed_fusion
@@ -94,7 +95,25 @@ def trajectory(
     return [np.array(v) for v in (timeline, state, outputs, diagnostics, increments)]
 
 
-def evaluate(source, inventory, out):
+def baro_inputs(timeline, reader, events, start_stamp, inputs):
+    rows, earth_rate, _, noise, _ = inputs
+    n = len(rows)
+    update = timeline[:, 0].astype(bool)
+    frames = np.flatnonzero(update)
+    arrivals = np.zeros((len(frames), 9))
+    arrivals[:, :2] = np.asarray(events)[frames]
+    arrivals[:, 2] = timeline[frames, 23]
+    arrivals[:, 3:5] = [20, 10]
+    arrivals[:, 8] = 1
+    packets = reader(arrivals, 4, start_stamp)
+    modes = np.zeros(n, dtype=int)
+    modes[frames] = 4 * packets[:, 3].astype(int)
+    z = np.zeros((n, 6))
+    z[frames, 5] = -packets[:, 5]
+    return (rows, earth_rate, z, noise, modes), packets
+
+
+def evaluate(source, inventory, out, *, barometer=False):
     imu, h1 = imu_schedule.oracle(source, inventory, out / "imu", feedback=True)
     prop, h2 = strapdown.oracle(source, inventory, out / "strapdown", dynamic_dt=True)
     covariance, h3 = cov.oracle(source, inventory, out / "covariance", dynamic_dt=True)
@@ -118,10 +137,14 @@ def evaluate(source, inventory, out):
         lambda x, p, z, r, f: correction.predict(x, p, z, r, f, wiring),
         output_observer.predictor(frozen("047")),
     )
+    if barometer:
+        native_baro, baro_hash = baro_arrivals.oracle(source, inventory, out / "baro")
+        baro_model = frozen("050")
+        packet_errors = requested = 0
     example = None
     control_frames = control_failures = 0
     control_max = 0.0
-    rng = np.random.default_rng(4900)
+    rng = np.random.default_rng(5002 if barometer else 4900)
     worst = np.zeros(6)
     first = None
     failed = updates = forced = 0
@@ -149,10 +172,46 @@ def evaluate(source, inventory, out):
 
         initial = (start, aux, prior, buf, mem)
         inputs = (rows, earth_rate, measurements, noise, fuse_mode)
-        native = trajectory(initial, inputs, imu, prop, covariance, fuse, observer)
-        fitted = trajectory(initial, inputs, *fit_stages)
+        native_inputs = fitted_inputs = wrong_inputs = inputs
+        if barometer:
+            # Schedule depends on IMU timing. Check the preliminary schedule
+            # against each side's actual closed-loop trajectory below.
+            ref_times = imu(rows.copy(), 4, lambda *_: None)
+            fit_times = schedule(rows.copy(), 4, lambda *_: None)
+            latest = int(rows[0, 10])
+            altitude = 0.0
+            events = []
+            for row in rows:
+                if rng.random() < 0.13:
+                    latest, altitude = int(row[10]), rng.normal(0, 2)
+                events.append((latest, altitude))
+            start_stamp = (int(rows[0, 10]) - 100) % 2**32
+
+            context = events, start_stamp, inputs
+            native_inputs, ref_packets = baro_inputs(ref_times, native_baro, *context)
+            fitted_inputs, fit_packets = baro_inputs(
+                fit_times,
+                lambda *args: baro_arrivals.predict(*args, baro_model),
+                *context,
+            )
+            requested += int(ref_packets[:, 3].sum())
+            packet_errors += int(np.any(ref_packets != fit_packets, axis=1).sum())
+            if episode < 4:
+                wrong_inputs, _ = baro_inputs(
+                    fit_times,
+                    lambda *args: baro_arrivals.predict(*args, baro_model, newest=True),
+                    *context,
+                )
+        native = trajectory(
+            initial, native_inputs, imu, prop, covariance, fuse, observer
+        )
+        fitted = trajectory(initial, fitted_inputs, *fit_stages)
+        if barometer:
+            for pre, actual in ((ref_times, native[0]), (fit_times, fitted[0])):
+                if not np.array_equal(pre[:, [0, 23]], actual[:, [0, 23]]):
+                    raise RuntimeError("feedback changed barometer request timing")
         if episode < 4:
-            wrong = trajectory(initial, inputs, *fit_stages, newest=True)
+            wrong = trajectory(initial, wrong_inputs, *fit_stages, newest=not barometer)
             errors = np.max(np.abs(native[2][:, :10] - wrong[2][:, :10]), axis=1)
             control_frames += len(errors)
             control_failures += int(np.sum(errors > ATOL))
@@ -192,7 +251,16 @@ def evaluate(source, inventory, out):
     return {
         "revision": SOURCE_REV,
         "native_hashes": [h1, h2, h3, h4, h5],
-        "seed": 4900,
+        "seed": 5002 if barometer else 4900,
+        **(
+            {
+                "barometer_member_sha256": baro_hash,
+                "height_requests": requested,
+                "packet_mismatches": packet_errors,
+            }
+            if barometer
+            else {}
+        ),
         "episodes": 32,
         "frames": 8192,
         "filter_updates": updates,
@@ -216,8 +284,9 @@ if __name__ == "__main__":
     for key in ["source", "inventory", "out"]:
         p.add_argument(key, type=Path)
     p.add_argument("--replay", action="store_true")
+    p.add_argument("--barometer", action="store_true")
     args = p.parse_args()
-    result = evaluate(args.source, args.inventory, args.out)
+    result = evaluate(args.source, args.inventory, args.out, barometer=args.barometer)
     path = args.out / "results.json"
     if args.replay:
         if result != json.loads(path.read_text()):
@@ -225,3 +294,5 @@ if __name__ == "__main__":
     else:
         path.write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
+    if result["failed_frames"] or result.get("packet_mismatches"):
+        raise SystemExit(1)

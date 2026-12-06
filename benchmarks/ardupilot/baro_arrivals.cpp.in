@@ -1,0 +1,58 @@
+// Isolated EKF2 storage and read-only DAL inputs for repeated numerical calls.
+#include <AP_Math/AP_Math.h>
+#include <AP_NavEKF/EKF_Buffer.h>
+struct Barometer {
+    uint32_t stamp;
+    float altitude;
+    uint32_t get_last_update() const { return stamp; }
+    float get_altitude() const { return altitude; }
+};
+struct Inputs {
+    Barometer sensor;
+    bool takeoff;
+    const Barometer &baro() const { return sensor; }
+    bool get_takeoff_expected() const { return takeoff; }
+};
+struct NavEKF2_core {
+    struct Packet : EKF_obs_element_t { ftype hgt; };
+    Inputs dal{};
+    struct Parameters { int16_t _hgtDelay_ms; } params{}, *frontend = &params;
+    EKF_obs_buffer_t<Packet> storedBaro;
+    Packet baroDataNew{}, imuDataDelayed{};
+    ftype meaHgtAtTakeOff{};
+    uint32_t lastBaroReceived_ms{};
+    uint8_t localFilterTimeStep_ms{};
+    bool sideslip{};
+    bool assume_zero_sideslip() const { return sideslip; }
+    void readBaroData();
+};
+
+@MEMBER@
+
+extern "C" int arrivals(const double *rows, int n, uint8_t capacity,
+                        uint32_t initial_stamp, double *result) {
+    // Serial benchmark. Reinitialising the upstream ring releases its previous allocation.
+    static NavEKF2_core c;
+    if (!c.storedBaro.init(capacity)) return -1;
+    c.lastBaroReceived_ms = initial_stamp;
+    c.baroDataNew = {};
+    for (int i=0; i<n; ++i, rows+=9, result+=6) {
+        c.dal.sensor = {uint32_t(rows[0]), float(rows[1])};
+        c.imuDataDelayed.time_ms = uint32_t(rows[2]);
+        c.params._hgtDelay_ms = int16_t(rows[3]);
+        c.localFilterTimeStep_ms = uint8_t(rows[4]);
+        c.dal.takeoff = bool(rows[5]);
+        c.sideslip = bool(rows[6]);
+        c.meaHgtAtTakeOff = rows[7];
+        const auto previous = c.lastBaroReceived_ms;
+        c.readBaroData();
+        NavEKF2_core::Packet selected{};
+        result[0] = previous != c.lastBaroReceived_ms;
+        result[1] = c.baroDataNew.time_ms;
+        result[2] = c.baroDataNew.hgt;
+        result[3] = rows[8] && c.storedBaro.recall(selected, c.imuDataDelayed.time_ms);
+        result[4] = selected.time_ms;
+        result[5] = selected.hgt;
+    }
+    return 0;
+}

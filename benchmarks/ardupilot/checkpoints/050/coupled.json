@@ -1,0 +1,74 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "native_hashes": [
+    "f4bc64767c56f75e4a416700bf3f4ec3f5257f680392cf853b5a4ec099c7e90d",
+    "acfed0cf28063da264b0110d846224a2a8bb811e1cab9a4efec74d0f58d949e6",
+    "a7eaa91d991cac8ff85507d181069b4e7205f29b7fa6a33f44d55faa86f09e89",
+    "6ac95bfd480e9fcbb1fa96d1a2ffade705472052e7e31622018e348d0a518285",
+    "f6640823f13d580d8ca0e3212b0ed420eb91e78cbe8a6a95e2fbffb302d9dc40"
+  ],
+  "seed": 5002,
+  "barometer_member_sha256": "bd9f116de62e89d0d577ba6aa733e79984ada91cfb3747d06255c1bfa22cb3d7",
+  "height_requests": 358,
+  "packet_mismatches": 0,
+  "episodes": 32,
+  "frames": 8192,
+  "filter_updates": 2915,
+  "example": {
+    "episode": 0,
+    "frame": 11,
+    "now_ms": 4294967267,
+    "delayed_ms": 4294967214,
+    "native_quat_velocity_position": [
+      -0.21595248091156566,
+      -0.8084873061897265,
+      0.372119052260211,
+      0.4015472732607979,
+      -0.7614599530331246,
+      1.3057923471636306,
+      1.002549654173971,
+      0.8105286301688042,
+      0.3218757403961536,
+      -0.4530797635597934
+    ],
+    "fitted_quat_velocity_position": [
+      -0.21595248091156524,
+      -0.8084873061897268,
+      0.37211905226021064,
+      0.40154727326079803,
+      -0.7614599530331247,
+      1.3057923471636304,
+      1.0025496541739713,
+      0.8105286301688042,
+      0.3218757403961536,
+      -0.45307976355979335
+    ]
+  },
+  "newest_packet_control": {
+    "frames": 1024,
+    "current_output_failures": 1018,
+    "max_abs_current_output": 2.899695122003493
+  },
+  "forced_updates": 573,
+  "group_masks": [
+    2656,
+    0,
+    0,
+    0,
+    259,
+    0,
+    0,
+    0
+  ],
+  "absolute_tolerance": 1e-09,
+  "failed_frames": 0,
+  "first_failure": null,
+  "max_abs_imu_delayed_state_current_output_observer_memory_fusion_increment_consistency": [
+    4.624772786954168e-14,
+    8.248512983755063e-12,
+    1.6271428648906294e-12,
+    2.5863755581667647e-11,
+    6.4854788206503144e-12,
+    4.9960036108132044e-15
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "050/results.json": "e21b784f42aea48086cb31c3e87dbf22103a14b7849c0ea725f6936193997903"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+        "line": 685,
+        "body_hash": "bd9f116de62e89d0d577ba6aa733e79984ada91cfb3747d06255c1bfa22cb3d7"
+      },
+      "artifact": "050/results.json",
+      "record": [
+        "failed_frames"
+      ],
+      "evidence": "sampled",
+      "domain": "Complete readBaroData with isolated DAL, randomized finite altitude, takeoff and sideslip flags, timestamp rollover, varied delay and ring sizes 1\u20138. Admission, stored and recalled timestamp and payload checked exactly on 8192 frames."
+    }
+  ]
+}

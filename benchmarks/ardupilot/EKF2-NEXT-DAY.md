@@ -138,3 +138,9 @@ and history feedback. All 8,192 frames passed. The definition count remains
 12/222. Measurement availability still enters as externally supplied flags;
 a next integration boundary is native measurement selection and buffer recall
 before fusion. [Side-by-side output and domain](checkpoints/049/README.md)
+
+**Checkpoint 050 outcome.** Timestamped barometer arrivals drove 358 height
+requests over 8,192 coupled frames with zero packet mismatches. Sampled
+coverage reached 13/222. The remaining height-selection boundary is source
+arbitration and the associated state and noise updates in
+`selectHeightForFusion()`. [Measured results and replay](checkpoints/050/README.md)

@@ -1,0 +1,31 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "member_sha256": "bd9f116de62e89d0d577ba6aa733e79984ada91cfb3747d06255c1bfa22cb3d7",
+  "seed": 5001,
+  "frames": 8192,
+  "admitted": 4458,
+  "recalled": 1111,
+  "failed_frames": 0,
+  "newest_control_failed_frames": 1143,
+  "first_failure": null,
+  "example": {
+    "episode": 0,
+    "frame": 5,
+    "native": [
+      0.0,
+      1187.0,
+      7.189556121826172,
+      1.0,
+      1187.0,
+      7.189556121826172
+    ],
+    "fitted": [
+      0.0,
+      1187.0,
+      7.189556121826172,
+      1.0,
+      1187.0,
+      7.189556121826172
+    ]
+  }
+}
