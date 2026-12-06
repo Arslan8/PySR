@@ -1,0 +1,60 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "hashes": [
+    "241629f60f6cc470d7adb75d316087da87e9e66799d86d28ecf2567bd3122f1d",
+    "66f875c5b64bed7f43c134fb6b69a501e64772bbe92a29fdf776a46fee53c881",
+    "2de1fe439b814fbc37bc6726451159c46193864fb4697629aa83dc8e9645f7f8"
+  ],
+  "atol": 1e-09,
+  "increments": {
+    "seed": 4605,
+    "calls": 2048,
+    "failed_angle_velocity": [
+      0,
+      0
+    ],
+    "max_abs_angle_velocity": [
+      6.730727086790012e-16,
+      7.771561172376096e-16
+    ]
+  },
+  "strapdown": {
+    "seed": 4603,
+    "episodes": 32,
+    "steps": 96,
+    "failed_steps": 0,
+    "first_failure": null,
+    "max_abs_state_aux_cov_height_rate_fusion": [
+      2.1316282072803006e-14,
+      4.4586556668946287e-13,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "accepted_group_masks": null
+  },
+  "coupled": {
+    "seed": 4604,
+    "episodes": 32,
+    "steps": 96,
+    "failed_steps": 0,
+    "first_failure": null,
+    "max_abs_state_aux_cov_height_rate_fusion": [
+      3.664624159682717e-12,
+      9.714234971980318e-11,
+      6.09956529729061e-13,
+      5.240252676230739e-14,
+      4.7919002099661157e-11
+    ],
+    "accepted_group_masks": [
+      741,
+      284,
+      414,
+      262,
+      444,
+      296,
+      333,
+      298
+    ]
+  }
+}

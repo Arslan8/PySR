@@ -15,14 +15,19 @@ from pysr.recursive.bilinear import BilinearMap
 from pysr.recursive.rational import RationalMap
 
 
-def oracle(source, inventory, out):
+def oracle(source, inventory, out, *, motion=False):
     extension = Path(__file__).with_suffix(".cpp.in").read_text()
+    extension = extension.replace(
+        "@MOTION@", "    c.accNavMag=noise[4];\n" if motion else ""
+    )
     bind, digest = build_member(source, inventory, out, extension)
     ptr = np.ctypeslib.ndpointer(np.float64, flags="C_CONTIGUOUS")
     step = bind("mixed", None, ptr, ptr, ptr, ptr, ct.c_uint, ptr)
 
     def observe(x, p, z, noise, mode):
         x, p = x.copy(), p.copy()
+        if noise.shape != (5 if motion else 4,):
+            raise ValueError("incorrect noise input dimensions")
         d = np.zeros(28)
         step(x, p, z, noise, mode, d)
         return x, p, d
@@ -109,12 +114,13 @@ class MixedCorrection:
         d = np.zeros(28)
         idx = wiring["state_indices"]
         innovation = x[idx] - z
-        speed, position, height, scale = noise
+        speed, position, height, scale = noise[:4]
+        acceleration = noise[4] if len(noise) == 5 else 0.0
         variances = np.array(
             [max(0.5, speed) ** 2] * 3 + [max(0.5, position) ** 2] * 2 + [height]
         )
         checks = variances.copy()
-        checks[:3] = 0.25
+        checks[:3] = 0.25 + (float(np.float32(0.05)) * acceleration) ** 2
         prior = p.diagonal()[idx] + checks
         bad = bool(mode & 16)
         if mode & 1 and mode & 8:

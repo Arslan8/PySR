@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "046/results.json": "6e485c3f123a3fec4b549249fdd802c69f34373bd35a334a41b5a0559bbfbc6a",
+    "046/pilot.json": "c127337222da393917ab6a2f03f58893e71220e95712c7f38ee2b09e9dc6f398"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 635,
+        "body_hash": "c533a4b59fc068805ccbb72a82045d7125e21a0be75f79d6ef033be70845c174"
+      },
+      "artifact": "046/results.json",
+      "record": [
+        "increments"
+      ],
+      "evidence": "sampled",
+      "domain": "Corrected three-axis increments from randomized sensor 0 biases, angular increments, scales and intervals; 2048 calls including zero-bias and zero-increment controls."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 643,
+        "body_hash": "0a223e6e1997f81560a60c6ad8d23a96d0e46e051eb7dfa2bacba39517c1f046"
+      },
+      "artifact": "046/results.json",
+      "record": [
+        "increments"
+      ],
+      "evidence": "sampled",
+      "domain": "Corrected three-axis velocity increments including vertical bias, sensor 0; 2048 calls including zero-bias and zero-increment controls."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 655,
+        "body_hash": "3d4aab26720593b9fe5d4318d3b26985948169abe00b6f97c0b0a5623fe463a2"
+      },
+      "artifact": "046/pilot.json",
+      "record": [
+        "strapdown"
+      ],
+      "evidence": "mismatch",
+      "domain": "Pilot with unexcited unaided acceleration limiter, 1933 failed steps."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 655,
+        "body_hash": "3d4aab26720593b9fe5d4318d3b26985948169abe00b6f97c0b0a5623fe463a2"
+      },
+      "artifact": "046/results.json",
+      "record": [
+        "strapdown"
+      ],
+      "evidence": "sampled",
+      "domain": "32 sequences of 96 steps with alternating aiding modes, positive dt and signed IMU increments, fitted limiter and state bounds, 28 state and 28 auxiliary outputs."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 655,
+        "body_hash": "3d4aab26720593b9fe5d4318d3b26985948169abe00b6f97c0b0a5623fe463a2"
+      },
+      "artifact": "046/results.json",
+      "record": [
+        "coupled"
+      ],
+      "evidence": "sampled",
+      "domain": "32 sequences of 96 full prediction and correction cycles under fixed aiding with separate state and covariance feedback, exact gate/fault flags and acceleration-dependent velocity gating."
+    }
+  ]
+}

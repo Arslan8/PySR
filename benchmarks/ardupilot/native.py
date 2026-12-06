@@ -29,10 +29,13 @@ def compile_library(source, out, implementation, wrapper, *, extra_flags=()):
         *extra_flags,
     ]
     objects = []
-    if implementation is not None:
-        obj = out / "implementation.o"
+    units = (
+        (implementation,) if isinstance(implementation, (str, Path)) else implementation
+    )
+    for index, unit in enumerate(units or ()):
+        obj = out / ("implementation.o" if index == 0 else f"implementation-{index}.o")
         subprocess.run(
-            [*flags, "-fvisibility=hidden", "-c", paths / implementation, "-o", obj],
+            [*flags, "-fvisibility=hidden", "-c", paths / unit, "-o", obj],
             check=True,
         )
         objects.append(obj)

@@ -1,0 +1,58 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "hashes": [
+    "241629f60f6cc470d7adb75d316087da87e9e66799d86d28ecf2567bd3122f1d",
+    "66f875c5b64bed7f43c134fb6b69a501e64772bbe92a29fdf776a46fee53c881",
+    "a94cde1fe7c08d9840dec80b574d1e491f576c3eb6b41e3281e62c4f2d33a403"
+  ],
+  "atol": 1e-09,
+  "strapdown": {
+    "seed": 4601,
+    "episodes": 32,
+    "steps": 96,
+    "failed_steps": 1933,
+    "first_failure": {
+      "episode": 0,
+      "step": 57,
+      "errors": [
+        0.030042869567669994,
+        1.4210854715202004e-14,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "max_abs_state_aux_cov_height_rate_fusion": [
+      0.4585319202940543,
+      2.2026824808563106e-13,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "accepted_group_masks": null
+  },
+  "coupled": {
+    "seed": 4602,
+    "episodes": 32,
+    "steps": 96,
+    "failed_steps": 0,
+    "first_failure": null,
+    "max_abs_state_aux_cov_height_rate_fusion": [
+      7.44648787076585e-12,
+      1.0575718079053331e-10,
+      5.369038547087257e-13,
+      1.2745360322696797e-13,
+      4.4565240386873484e-11
+    ],
+    "accepted_group_masks": [
+      754,
+      309,
+      419,
+      259,
+      442,
+      261,
+      347,
+      281
+    ]
+  }
+}

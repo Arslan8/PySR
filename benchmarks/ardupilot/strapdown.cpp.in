@@ -1,0 +1,50 @@
+#include <AP_Math/AP_Math.h>
+#include <cstring>
+#include <cstdlib>
+@LIMITS@
+template<class T>
+@CLAMP@
+struct NavEKF2_core {
+    @STATE@
+    union {state_elements stateStruct; ftype statesArray[28];};
+    NavEKF2_core():stateStruct{} {}
+    static_assert(sizeof(state_elements)==28*sizeof(double));
+    struct {ftype delAngDT,delVelDT;} imuDataDelayed;
+    struct {Vector3F gyro_bias; ftype accel_zbias;} inactiveBias[1];
+    struct Config {int _mag_ef_limit=0;} config; Config *frontend=&config;
+    enum {AID_NONE,AID_ABSOLUTE}; int PV_AidingMode=AID_ABSOLUTE;
+    bool have_table_earth_field=false,inhibitGndState=false;
+    Vector3F delAngCorrected,delVelCorrected,earthRateNED,velDotNED,
+             velDotNEDfilt,delAngBodyOF;
+    Matrix3F prevTnb;
+    ftype dtEkfAvg=.01, terrainState=0, rngOnGnd=.2,accNavMag=0,
+          accNavMagHoriz=0,delTimeOF=0;
+    void correctDeltaAngle(Vector3F&,ftype,uint8_t);
+    void correctDeltaVelocity(Vector3F&,ftype,uint8_t);
+    void UpdateStrapdownEquationsNED();
+    void ConstrainStates();
+    void MagTableConstrain(){std::abort();}
+};
+@MEMBERS@
+extern "C" void step(double *x,double *s,const double *u,bool aided){
+    NavEKF2_core c;
+    memcpy(c.statesArray,x,sizeof(c.statesArray));
+    for(unsigned i=0;i<3;i++)for(unsigned j=0;j<3;j++)c.prevTnb[i][j]=s[3*i+j];
+    c.velDotNEDfilt={s[9],s[10],s[11]};c.delAngBodyOF={s[12],s[13],s[14]};
+    c.delTimeOF=s[15];c.terrainState=s[16];c.PV_AidingMode=aided?c.AID_ABSOLUTE:c.AID_NONE;
+    c.delAngCorrected={u[0],u[1],u[2]}; c.delVelCorrected={u[3],u[4],u[5]};
+    c.imuDataDelayed.delAngDT=u[6];c.imuDataDelayed.delVelDT=u[7];
+    c.earthRateNED={u[8],u[9],u[10]};
+    c.inactiveBias[0].gyro_bias={u[11],u[12],u[13]};
+    c.inactiveBias[0].accel_zbias=u[14];
+    c.correctDeltaAngle(c.delAngCorrected,u[6],0);
+    c.correctDeltaVelocity(c.delVelCorrected,u[7],0);
+    c.UpdateStrapdownEquationsNED();
+    memcpy(x,c.statesArray,sizeof(c.statesArray));
+    for(unsigned i=0;i<3;i++)for(unsigned j=0;j<3;j++)s[3*i+j]=c.prevTnb[i][j];
+    for(unsigned i=0;i<3;i++){
+        s[9+i]=c.velDotNEDfilt[i];s[12+i]=c.delAngBodyOF[i];s[17+i]=c.velDotNED[i];
+        s[22+i]=c.delAngCorrected[i];s[25+i]=c.delVelCorrected[i];
+    }
+    s[15]=c.delTimeOF;s[16]=c.terrainState;s[20]=c.accNavMag;s[21]=c.accNavMagHoriz;
+}

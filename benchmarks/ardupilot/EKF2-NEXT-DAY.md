@@ -85,3 +85,9 @@ coupling target is propagation of state and covariance between observations.
 mixed updates. The ledger records sampled agreement for **7/222 (3.15%)** EKF2
 definitions. The next missing part of the prediction cycle is native strapdown
 state integration. [Equations, scope and replay](checkpoints/045/README.md)
+
+**Checkpoint 046 outcome.** Native IMU increment correction, strapdown,
+covariance prediction and mixed fusion now run in sequence on randomized
+inputs. Sampled coverage reached **10/222 (4.50%)**. The delayed-to-current
+output observer and timing/scheduling of real estimator updates remain open.
+[Evidence and limits](checkpoints/046/README.md)
