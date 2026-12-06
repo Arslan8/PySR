@@ -543,3 +543,41 @@ PYTHONPATH=. python benchmarks/synthetic/vector_history.py pair-runs --compare-p
 All 36 records reproduced after model reload in a fresh process. The same
 loader reproduced the 42 archived checkpoint 030 records. The five scoped
 test suites passed (59 tests).
+
+### Checkpoint 032 — multiplicative periodic effects in vector updates
+
+Both arms search affine, input-product, single-periodic and additive
+two-channel updates. The extended arm also tries a pair whose sine/cosine
+terms can multiply each other. All coefficients and both frequencies are
+estimated from numerical calls. Neither the operands nor generator
+coefficients are supplied to the estimator.
+
+In a three-seed pilot, refining the best coarse frequency pair recovered
+all three pure products but missed one mixed sum-and-product target.
+That model's held-out maximum error was 0.867. We used this development
+finding to change the optimizer to five bounded starts. The final comparison
+includes the original seeds and a fourth generator seed; its uniform replay
+and challenge seeds differ from the pilot. Each fit uses 320 training and
+128 selection calls. Evaluation uses 1,152 uniform steps and a separate
+768-step challenge on [-1,1]² with absolute tolerance 1e-10.
+
+| Target | Worst uniform error, additive search | Worst uniform error, interactions enabled | Challenge passes with interactions enabled |
+|---|---:|---:|---:|
+| Coupled affine | 7.55e-15 | 7.55e-15 | 4/4 |
+| Additive periodic | 1.55e-14 | 1.55e-14 | 4/4 |
+| Product of periodic signals | 1.98 | 6.99e-15 | 4/4 |
+| Sum and product of periodic signals | 1.71 | 9.99e-15 | 4/4 |
+| Quadratic phase (chirp) | 1.22 | 1.27 | 0/4 |
+
+Median collection-and-fit time was 0.046 s for the additive search and 0.152 s with interactions enabled.
+The quadratic-phase control remained outside the model family. Each
+frozen model was reloaded in a fresh process and the records reproduced.
+The new loader also reproduced all 36 checkpoint 031 records. The five
+scoped test suites passed (60 tests).
+
+```sh
+PYTHONPATH=. python benchmarks/synthetic/vector_history.py interaction-runs --compare-interactions
+PYTHONPATH=. python benchmarks/synthetic/vector_history.py interaction-runs --compare-interactions --audit-only
+```
+
+[Equations, timings, and counterexamples](checkpoints/032/results.json)

@@ -169,3 +169,40 @@ def test_joint_frequency_fit_and_budget(tmp_path):
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError, match="stored harmonic"):
         model.load(tmp_path)
+
+
+def test_lagged_periodic_interaction(tmp_path):
+    rng = np.random.default_rng(311)
+
+    def episode(length):
+        x = rng.uniform(-1, 1, (length, 2))
+        y = x.copy()
+        a, b = np.sin(4.19 * x[:-1, 0] + 0.51), np.cos(7.67 * x[:-1, 1] - 0.27)
+        y[1:, 0] += a * b + 0.15 * b
+        y[1:, 1] -= a * b
+        return x, y
+
+    model = VectorAffineHistoryRegressor(
+        max_input_lags=1,
+        max_feedback_lags=0,
+        max_harmonic_trials=2,
+        max_interaction_trials=1,
+    )
+    model.fit([episode(101), episode(83)], validation_data=[episode(56)])
+    assert model.interaction_
+    np.testing.assert_allclose(
+        model.harmonics_, [(0, 4.19), (1, 7.67)], atol=1e-10, rtol=0.0
+    )
+    winner = min((r for r in model.history_ if "score" in r), key=lambda r: r["score"])
+    assert winner["score"] == pytest.approx(
+        winner["normalized_mse"] + 1e-7 * (winner["coefficients"] + 12)
+    )
+    model.save(tmp_path)
+    x, y = episode(81)
+    np.testing.assert_allclose(model.load(tmp_path).predict(x), y, atol=1e-10, rtol=0.0)
+    path = tmp_path / "vector_history.json"
+    data = json.loads(path.read_text())
+    data["harmonics"].pop()
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="stored harmonic"):
+        model.load(tmp_path)

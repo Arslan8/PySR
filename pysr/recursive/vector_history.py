@@ -1,7 +1,13 @@
 """Fit affine vector recurrences and select them by autonomous episode replay."""
 
 import json
-from itertools import chain, combinations, combinations_with_replacement, islice
+from itertools import (
+    chain,
+    combinations,
+    combinations_with_replacement,
+    islice,
+    product,
+)
 from pathlib import Path
 
 import numpy as np
@@ -67,20 +73,20 @@ def _harmonic_trials(train, targets, config):
     upper = config["max_frequency"]
     grid = np.linspace(0.0, upper, 33)[1:]
 
-    def residual(frequencies, channels):
+    def residual(frequencies, channels, interaction=False):
         blocks = []
         for x, _ in train:
-            features = _periodic_columns(x, zip(channels, frequencies))
+            features = _periodic_columns(x, zip(channels, frequencies), interaction)
             blocks.append(np.column_stack([_lagged(features, k) for k in range(p + 1)]))
         design = np.column_stack((affine, np.vstack(blocks)))
         weights = np.linalg.lstsq(design, scaled, rcond=None)[0]
         return (design @ weights - scaled).ravel()
 
-    def refine(initial, channels, lo, hi):
+    def refine(initial, channels, lo, hi, interaction=False):
         fitted = least_squares(
             residual,
             initial,
-            args=(channels,),
+            args=(channels, interaction),
             bounds=(lo, hi),
             max_nfev=64,
             gtol=1e-14,
@@ -88,7 +94,8 @@ def _harmonic_trials(train, targets, config):
             xtol=1e-13,
         )
         return min(
-            (initial, fitted.x), key=lambda w: np.linalg.norm(residual(w, channels))
+            (initial, fitted.x),
+            key=lambda w: np.linalg.norm(residual(w, channels, interaction)),
         )
 
     singles = []
@@ -110,19 +117,43 @@ def _harmonic_trials(train, targets, config):
         frequencies = refine(starts, channels, 0.0, upper)
         yield {"harmonics": tuple(zip(channels, map(float, frequencies)))}
 
+    for first, second in islice(
+        combinations(singles, 2), config["max_interaction_trials"]
+    ):
+        channels, starts = zip(first, second)
+        coarse = grid[3::4]
+        # Refine a representative of each frequency quadrant. A single best
+        # grid point can favor an alias when one marginal effect is weak.
+        bands = np.array_split(coarse, 2)
+        seeds = [starts]
+        for left, right in product(bands, repeat=2):
+            seeds.append(
+                min(
+                    product(left, right),
+                    key=lambda w: np.linalg.norm(residual(w, channels, True)),
+                )
+            )
+        frequencies = min(
+            (refine(w, channels, 0.0, upper, True) for w in seeds),
+            key=lambda w: np.linalg.norm(residual(w, channels, True)),
+        )
+        yield {"interacting_harmonics": tuple(zip(channels, map(float, frequencies)))}
 
-def _periodic_columns(x, terms):
+
+def _periodic_columns(x, terms, interaction=False):
     columns = []
     for channel, frequency in terms:
         phase = frequency * x[:, channel]
         columns.extend((np.sin(phase), np.cos(phase)))
+    if interaction:
+        columns.extend(a * b for a, b in product(columns[:2], columns[2:]))
     return np.column_stack(columns)
 
 
 def _terms(feature):
     if "harmonic" in feature:
         return (feature["harmonic"],)
-    return feature.get("harmonics", ())
+    return feature.get("harmonics", feature.get("interacting_harmonics", ()))
 
 
 class VectorAffineHistoryRegressor:
@@ -144,6 +175,7 @@ class VectorAffineHistoryRegressor:
         max_harmonic_trials=0,
         max_frequency=16.0,
         max_harmonic_pair_trials=0,
+        max_interaction_trials=0,
     ):
         if any(
             type(v) is not int or v < 0
@@ -153,6 +185,7 @@ class VectorAffineHistoryRegressor:
                 max_product_trials,
                 max_harmonic_trials,
                 max_harmonic_pair_trials,
+                max_interaction_trials,
             )
         ):
             raise ValueError("lag and trial bounds must be nonnegative integers")
@@ -169,6 +202,7 @@ class VectorAffineHistoryRegressor:
             "max_harmonic_trials": max_harmonic_trials,
             "max_harmonic_pair_trials": max_harmonic_pair_trials,
             "max_frequency": float(max_frequency),
+            "max_interaction_trials": max_interaction_trials,
         }
 
     def fit(self, episodes, *, validation_data):
@@ -192,9 +226,16 @@ class VectorAffineHistoryRegressor:
         ):
             pair = feature.get("product")
             harmonics = _terms(feature)
+            interaction = "interacting_harmonics" in feature
             with np.errstate(over="ignore", invalid="ignore"):
-                tr = [(self._augment(x, pair, harmonics), y) for x, y in train]
-                va = [(self._augment(x, pair, harmonics), y) for x, y in valid]
+                tr = [
+                    (self._augment(x, pair, harmonics, interaction), y)
+                    for x, y in train
+                ]
+                va = [
+                    (self._augment(x, pair, harmonics, interaction), y)
+                    for x, y in valid
+                ]
             if any(not np.isfinite(x).all() for x, _ in tr + va):
                 history.append({**feature, "status": "invalid_feature"})
                 continue
@@ -207,6 +248,7 @@ class VectorAffineHistoryRegressor:
         self.intercept_, self.input_weights_, self.feedback_weights_ = best[1]
         self.product_ = best[2].get("product")
         self.harmonics_ = _terms(best[2])
+        self.interaction_ = "interacting_harmonics" in best[2]
         self.history_ = history
         return self
 
@@ -216,9 +258,9 @@ class VectorAffineHistoryRegressor:
         return self.harmonics_[0] if len(self.harmonics_) == 1 else None
 
     @staticmethod
-    def _augment(x, pair, harmonics):
+    def _augment(x, pair, harmonics, interaction):
         if harmonics:
-            return np.column_stack((x, _periodic_columns(x, harmonics)))
+            return np.column_stack((x, _periodic_columns(x, harmonics, interaction)))
         if pair is None:
             return x
         i, j = pair
@@ -274,7 +316,10 @@ class VectorAffineHistoryRegressor:
                             entry["status"] = "invalid_rollout"
                             continue
                         score = error + self.config["penalty"] * (
-                            count + int("product" in feature) + 4 * len(_terms(feature))
+                            count
+                            + int("product" in feature)
+                            + 4 * len(_terms(feature))
+                            + 4 * int("interacting_harmonics" in feature)
                         )
                         entry.update(
                             normalized_mse=error, score=score, coefficients=count
@@ -299,12 +344,15 @@ class VectorAffineHistoryRegressor:
     def predict(self, x):
         x = _inputs(x)
         if (
-            x.shape[1] + int(self.product_ is not None) + 2 * len(self.harmonics_)
+            x.shape[1]
+            + int(self.product_ is not None)
+            + 2 * len(self.harmonics_)
+            + 4 * int(self.interaction_)
             != self.input_weights_.shape[1]
         ):
             raise ValueError("input width differs from fitted model")
         return self._rollout(
-            self._augment(x, self.product_, self.harmonics_),
+            self._augment(x, self.product_, self.harmonics_, self.interaction_),
             self.intercept_,
             self.input_weights_,
             self.feedback_weights_,
@@ -335,6 +383,10 @@ class VectorAffineHistoryRegressor:
                 for j, w in self.harmonics_
                 for fn in ("sin", "cos")
             ]
+            if self.interaction_:
+                expressions.extend(
+                    f"{a} * {b}" for a, b in product(expressions[:2], expressions[2:])
+                )
             lines.insert(1, "z[t] = concat(x[t], " + ", ".join(expressions) + ")")
         return "\n".join(lines)
 
@@ -342,7 +394,8 @@ class VectorAffineHistoryRegressor:
         path = Path(directory)
         path.mkdir(parents=True, exist_ok=True)
         data = {
-            "schema": 4,
+            "schema": 5,
+            "interaction": self.interaction_,
             "harmonics": self.harmonics_,
             "product": self.product_,
             "config": self.config,
@@ -358,7 +411,7 @@ class VectorAffineHistoryRegressor:
     @classmethod
     def load(cls, directory):
         data = json.loads((Path(directory) / "vector_history.json").read_text())
-        if data["schema"] not in (1, 2, 3, 4):
+        if data["schema"] not in (1, 2, 3, 4, 5):
             raise ValueError("unsupported vector history schema")
         model = cls(**data["config"])
         c, b, a = (
@@ -400,20 +453,31 @@ class VectorAffineHistoryRegressor:
             ):
                 raise ValueError("invalid stored input product")
             pair = tuple(pair)
-        if data["schema"] == 4:
+        if data["schema"] >= 4:
             terms = data["harmonics"]
         elif data["schema"] == 3 and data["harmonic"] is not None:
             terms = [data["harmonic"]]
         else:
             terms = []
+        interaction = data["interaction"] if data["schema"] >= 5 else False
+        if type(interaction) is not bool:
+            raise ValueError("invalid stored interaction")
         if (
             not isinstance(terms, list)
             or len(terms) > 2
             or (terms and pair is not None)
-            or (len(terms) == 2 and not model.config["max_harmonic_pair_trials"])
+            or (
+                interaction
+                and (len(terms) != 2 or not model.config["max_interaction_trials"])
+            )
+            or (
+                not interaction
+                and len(terms) == 2
+                and not model.config["max_harmonic_pair_trials"]
+            )
         ):
             raise ValueError("invalid stored harmonic list")
-        width = b.shape[1] - 2 * len(terms)
+        width = b.shape[1] - 2 * len(terms) - 4 * int(interaction)
         prior = -1
         for term in terms:
             if (
@@ -426,6 +490,7 @@ class VectorAffineHistoryRegressor:
             ):
                 raise ValueError("invalid stored harmonic")
             prior = term[0]
+        model.interaction_ = interaction
         model.harmonics_ = tuple(tuple(term) for term in terms)
         model.product_ = pair
         model.intercept_, model.input_weights_, model.feedback_weights_ = c, b, a

@@ -608,3 +608,24 @@ miss a later pair, and joint refinement from individual estimates can find a
 local minimum. Each candidate supports at most two distinct periodic inputs
 combined additively. Schema 4 stores all selected terms and also loads
 schemas 1 through 3.
+
+### Interactions between periodic input effects
+
+With at least two periodic channel trials, set `max_interaction_trials` to
+a positive number to try interactions on that many distinct channel pairs,
+in index order. Zero (default) skips them. Each candidate uses the sine and
+cosine of each fitted phase plus the four cross-channel products of those
+basis functions. Separate weights at each input lag and output allow mixed
+additive and multiplicative effects. The complexity score charges four
+extra multiplications plus every additional fitted weight. Simpler candidates
+still compete on the same selection episodes.
+
+Frequency estimation profiles out the linear coefficients on training data.
+In addition to the single-channel estimates, an eight-by-eight frequency
+grid supplies the best starting point in each of four quadrants. The fitter
+refines these five starts with bounded least squares (up to 64 evaluations
+per start) and keeps the lowest training residual. This raises compute per
+pair while reusing the same target calls. The model supports two distinct
+inputs with one constant angular frequency per input; varying-frequency
+signals can fall outside this family. The `interaction_` flag records the
+selected basis. Schema 5 can load earlier vector recurrence models.

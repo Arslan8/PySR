@@ -42,6 +42,11 @@ def generator(seed, family):
             last[1] += np.cos(other * u + phase) - 0.65 * np.sin(omega * v)
         elif family == "periodic_product":
             last[0] += np.sin(omega * u) * np.cos(other * v + phase)
+        elif family == "mixed_periodic":
+            first, second = np.sin(other * u + phase), np.cos(omega * v)
+            last[1] += 0.4 * first - 0.35 * second + 0.8 * first * second
+        elif family == "chirp":
+            last[0] += np.cos(omega * u * u + phase)
         return last
 
     return step, reset, (c, b, a)
@@ -53,12 +58,22 @@ def evaluate(
     compare_products=False,
     compare_harmonics=False,
     compare_pairs=False,
+    compare_interactions=False,
 ):
     if not audit_only:
         out.mkdir(parents=True, exist_ok=False)
     rows = []
     families = ("coupled", "diagonal", "nonlinear")
-    if compare_pairs:
+    compare_pairs = compare_pairs or compare_interactions
+    if compare_interactions:
+        families = (
+            "coupled",
+            "distinct_frequencies",
+            "periodic_product",
+            "mixed_periodic",
+            "chirp",
+        )
+    elif compare_pairs:
         families = (
             "coupled",
             "square",
@@ -71,7 +86,7 @@ def evaluate(
         families += ("square", "sinusoidal")
     if compare_harmonics:
         families += ("phase_shifted", "two_channels")
-    for seed in range(3):
+    for seed in range(4 if compare_interactions else 3):
         for family in families:
             for extended in (False, True):
                 coupled = (
@@ -87,7 +102,8 @@ def evaluate(
                 harmonic_trials = (
                     2 if compare_pairs or (compare_harmonics and extended) else 0
                 )
-                pair_trials = int(compare_pairs and extended)
+                pair_trials = int(compare_interactions or (compare_pairs and extended))
+                interaction_trials = int(compare_interactions and extended)
                 run = out / f"{family}-{seed}-{extended}"
                 step, reset, (c, b, a) = generator(seed, family)
                 if not audit_only:
@@ -106,13 +122,19 @@ def evaluate(
                             max_product_trials=product_trials,
                             max_harmonic_trials=harmonic_trials,
                             max_harmonic_pair_trials=pair_trials,
+                            max_interaction_trials=interaction_trials,
                         ),
                     )
                     (run / "elapsed.json").write_text(
                         json.dumps(time.monotonic() - start)
                     )
                 frozen = VectorAffineHistoryRegressor.load(run)
-                rng = np.random.default_rng((31800 if compare_pairs else 8000) + seed)
+                test_seed = (
+                    95800
+                    if compare_interactions
+                    else (31800 if compare_pairs else 8000)
+                )
+                rng = np.random.default_rng(test_seed + seed)
                 errors = []
                 for _ in range(12):
                     x = rng.uniform(-1, 1, (96, 2))
@@ -147,6 +169,11 @@ def evaluate(
                             if compare_pairs
                             else {}
                         ),
+                        **(
+                            {"max_interaction_trials": interaction_trials}
+                            if compare_interactions
+                            else {}
+                        ),
                         "max_harmonic_trials": harmonic_trials,
                         "max_product_trials": product_trials,
                         "challenge": challenge_callable(
@@ -154,7 +181,12 @@ def evaluate(
                             reset=reset,
                             predict=frozen.predict,
                             bounds=[(-1, 1)] * 2,
-                            seed=(73100 if compare_pairs else 213400) + seed,
+                            seed=(
+                                114900
+                                if compare_interactions
+                                else (73100 if compare_pairs else 213400)
+                            )
+                            + seed,
                             episodes=12,
                             length=64,
                             atol=1e-10,
@@ -199,6 +231,7 @@ if __name__ == "__main__":
     group.add_argument("--compare-products", action="store_true")
     group.add_argument("--compare-harmonics", action="store_true")
     group.add_argument("--compare-pairs", action="store_true")
+    group.add_argument("--compare-interactions", action="store_true")
     args = p.parse_args()
     evaluate(
         args.out,
@@ -206,4 +239,5 @@ if __name__ == "__main__":
         args.compare_products,
         args.compare_harmonics,
         args.compare_pairs,
+        args.compare_interactions,
     )
