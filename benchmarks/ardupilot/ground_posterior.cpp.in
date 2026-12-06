@@ -1,0 +1,27 @@
+// Perform the native posterior calculation synchronously inside the native selector call.
+static void correct(void* context,Selector& caller){
+    auto& core=*static_cast<NavEKF2_core*>(context);
+    core.fusePosData=caller.fusePosData; core.fuseHgtData=caller.fuseHgtData;core.fuseVelData=caller.fuseVelData;
+    memcpy(core.velPosObs,caller.velPosObs,sizeof(core.velPosObs));
+    core.FuseVelPosNED();
+}
+extern "C" void combined(const double*r,const double*values,const double*noise,
+                         double*x,double*p,double*result){
+    Selector c;inputs(c,r,values);
+    NavEKF2_core core;
+    memcpy(core.statesArray,x,sizeof(core.statesArray));memcpy(core.P,p,sizeof(core.P));
+    core.PV_AidingMode=r[0]?NavEKF2_core::AID_NONE:NavEKF2_core::AID_ABSOLUTE;
+    core.config._fusionModeGPS=r[6];core.useGpsVertVel=(r[6]==0);
+    core.onGround=bool(r[0]);core.inFlight=!core.onGround;
+    core.gpsSpdAccuracy=noise[0];core.gpsPosAccuracy=noise[1];core.posDownObsNoise=noise[2];
+    core.gpsNoiseScaler=noise[3];core.accNavMag=noise[4];core.dtEkfAvg=noise[5];
+    core.imuSampleTime_ms=1001;
+    core.lastHgtPassTime_ms=1000;core.hgtInnovFiltState=noise[6];
+    c.context=&core;c.apply=correct;c.SelectVelPosFusion();
+    memcpy(x,core.statesArray,sizeof(core.statesArray));memcpy(p,core.P,sizeof(core.P));
+    result[0]=c.requested;result[1]=c.posVelFusionDelayed;
+    memcpy(result+2,c.velPosObs,sizeof(c.velPosObs));result[8]=core.hgtInnovFiltState;
+    result[9]=core.lastHgtPassTime_ms;result[10]=core.lastPosPassTime_ms;result[11]=core.lastVelPassTime_ms;
+    result[12]=core.posTestRatio;result[13]=core.hgtTestRatio;result[14]=core.velTestRatio;
+    result[15]=c.fuseVelData;result[16]=c.fusePosData;result[17]=c.fuseHgtData;
+}

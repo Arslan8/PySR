@@ -10,10 +10,13 @@ import attitude_readiness
 import cold_receiver
 import covariance_prediction
 import gps_alignment
+import ground_observations
+import height_selection
 import initial_covariance
 import mag_arrivals
 import mag_heading
 import numpy as np
+import position_selector
 import post_reset
 import receiver_reset
 import yaw_fusion
@@ -69,7 +72,7 @@ def experiment(args):
         reference_receiver, _, _ = gps_alignment.oracle(
             args.source, args.inventory, args.out / "diagnostic_gps", cold=True
         )
-    run, _, hashes = aiding_reset.oracle(
+    run, verify_bias, hashes = aiding_reset.oracle(
         args.source, args.inventory, args.out / "controller"
     )
     machinery = post_reset.Replay(args.source, args.inventory, args.out / "navigation")
@@ -78,12 +81,18 @@ def experiment(args):
         index = {"propagation": 1, "fusion": 3, "observer": 4}[args.reference_stage]
         stages[index] = machinery.native[index]
         machinery.fitted = tuple(stages)
+    noise_setting = (
+        cold_receiver.frozen("061", "noise.json")["model"]
+        if args.default_gyro_noise
+        else None
+    )
     cov_native, _ = covariance_prediction.oracle(
         args.source,
         args.inventory,
         args.out / "mode_covariance",
         dynamic_dt=True,
         dynamic_mode=True,
+        gyro_noise=noise_setting["gyro_noise"] if noise_setting else None,
     )
     # Intervene on a dense prior, then identify directions cleared only when unaided.
     sample_rng = np.random.default_rng(5715)
@@ -96,7 +105,13 @@ def experiment(args):
     if not np.all(active.diagonal()[cleared] > 0):
         raise ValueError("unexcited covariance directions")
     cov_fitted = covariance_prediction.predictor(
-        cold_receiver.frozen("057", "covariance.json")
+        cold_receiver.frozen("057", "covariance.json"),
+        fixed_noise=noise_setting,
+        growth_guard=(
+            cold_receiver.frozen("061", "guard.json")["model"]
+            if args.ground_frames and not args.omit_growth_guard
+            else None
+        ),
     )
     model = aiding_cycles.Controller(cold_receiver.frozen("057"))
     geom = cold_receiver.frozen("053")
@@ -152,7 +167,24 @@ def experiment(args):
     compass_mismatches = compass_recalls = 0
     seed = args.seed
     rng = np.random.default_rng(seed)
-    n = 384
+    ground_frames = args.ground_frames
+    n = 384 + ground_frames
+    baro_updates = np.zeros(2, int)
+    baro_error = 0.0
+    qualification = []
+    if ground_frames:
+        selector, _ = position_selector.oracle(
+            args.source, args.inventory, args.out / "selector"
+        )
+        routing = position_selector.with_hold_expression(
+            cold_receiver.frozen("061", "selector.json")["model"],
+            Node.unpack(
+                cold_receiver.frozen("061", "hold.json")["reports"][-1]["tree"]
+            ),
+        )
+        barometer, _ = height_selection.oracle(
+            args.source, args.inventory, args.out / "barometer"
+        )
     worst = np.zeros(7)
     alignment_error = 0.0
     if args.reference_stage == "heading":
@@ -167,6 +199,19 @@ def experiment(args):
     for ep in range(args.episodes):
         start, rows = episode(rng, ep, n)
         yaw_memory = np.zeros((2, 5))
+        qualified_at = [None, None]
+        previous_observation = np.zeros((2, 6))
+        if ground_frames:
+            ground_rng = np.random.default_rng([seed, ep, 61])
+            rows[:ground_frames, 3] = 3
+            rows[:ground_frames, 23:25] = rows[0, 23:25]
+            rows[:ground_frames, 25:28] = 0.0
+            height_packets = ground_observations.packets(
+                barometer, rows[:, 0], ground_rng
+            )
+            baro_error = max(
+                baro_error, float(np.max(np.abs(height_packets[0] - height_packets[1])))
+            )
         # Matched quiet warmup from the production initial error of one.
         alignment = np.zeros((2, 14))
         alignment[:, 0] = 1.0
@@ -198,6 +243,18 @@ def experiment(args):
         native_rows = rows.copy()
         fitted_rows = rows.copy()
         x, aux, buf, mem = base
+        if ground_frames:
+            # Start level and stationary. Origin and filter attitude are distinct:
+            # the receiver must still qualify while EKF tilt and yaw align.
+            x[:] = 0
+            x[12:15] = 1
+            x[24] = 1
+            aux[:] = 0
+            aux[:9] = np.eye(3).ravel()
+            buf[:] = 0
+            buf[:, 0] = 1
+            mem[:] = 0
+            d[19:21] = 0
         states = [
             [
                 x.copy(),
@@ -230,6 +287,10 @@ def experiment(args):
                     # single-sensor branch; individual updates can still be unhealthy.
                     arrivals[:, 7] = 1
                     arrivals[:, 12:15] = arrivals[0, 12:15]
+                if ground_frames:
+                    arrivals[:, 9:12] = np.array(
+                        [300.0, 0.0, 200.0]
+                    ) + ground_rng.normal(0, 4, (n, 3))
                 capacity = 1 + ep % 8
                 native_packets = read_compass(arrivals, capacity, initial_stamp)
                 fitted_packets = mag_arrivals.predict(
@@ -314,7 +375,10 @@ def experiment(args):
                 gate[3:5] = rx[[34, 17]]
                 gate[5] = row[6]
                 gate[17:19] = (now - 2000) % 2**32
-                gate[19] = 2 + 0.002 * j
+                if ground_frames:
+                    gate[19] = height_packets[k][j - 1, 3] if j else 0.0
+                else:
+                    gate[19] = 2 + 0.002 * j
                 rr, gg = receiver_reset.measurements(r, g, row, rx)
                 rr[1] = mode
                 gg[8:14] = 0
@@ -322,6 +386,20 @@ def experiment(args):
                 s = np.vstack((x[3:9], buf[:, 4:]))
                 if args.initial_covariance:
                     max_bias_var = float(np.max(p.diagonal()[9:12]))
+                    if ground_frames and qualified_at[k] is None:
+                        inputs = (
+                            p.diagonal()[9:12],
+                            gg[19:].reshape(3, 3),
+                            gate[9],
+                            gate[10],
+                        )
+                        ready = (
+                            verify_bias(*inputs)
+                            if k == 0
+                            else aiding_reset.learned_bias(model.reset, *inputs)
+                        )
+                        if ready:
+                            qualified_at[k] = j
                     min_worst_bias_var[k] = min(min_worst_bias_var[k], max_bias_var)
                 s, p, d = control(rr, gg, s, p, d, gate)
                 if args.initial_covariance:
@@ -373,7 +451,14 @@ def experiment(args):
                             -magnetic.dec if ep % 2 else float(np.float32(magnetic.dec))
                         )
                         yaw_input = np.r_[
-                            packet[10:13], decl, 0.35, 300, now, 1, mode, aux[[2, 5]]
+                            packet[10:13],
+                            decl,
+                            0.35,
+                            300,
+                            now,
+                            int(not ground_frames),
+                            mode,
+                            aux[[2, 5]],
                         ]
                         updated_x, updated_p, yaw_memory[k] = yaw_steps[k](
                             x, p, yaw_input, yaw_memory[k]
@@ -394,16 +479,53 @@ def experiment(args):
                                 "ratio": yaw_memory[k, 1],
                             }
                 diagnostic = np.zeros(28)
-                if rx[17] and mode == 0:
-                    z = np.r_[rx[20:25], -rx[19]]
-                    x, p, diagnostic = stages[3](
-                        x, p, z, np.array([rx[4], rx[5], 1.0, rx[7], aux[20], 0.01]), 11
+                baro_ready = bool(ground_frames and height_packets[k][j, 6])
+                if ground_frames:
+                    hh = height_packets[k][j]
+                    request = [mode, rx[17], baro_ready, 0, 0, 0.01, row[6]]
+                    source_values = np.r_[
+                        previous_observation[k], rx[20:25], d[19:21], hh[8]
+                    ]
+                    selected = (
+                        selector(request, source_values)
+                        if k == 0
+                        else position_selector.predict(request, source_values, routing)
                     )
-                    d[22:24] = diagnostic[12:14]
-                    alignment[k, 1:4] = diagnostic[25:28]
+                    previous_observation[k] = selected[2:8]
+                    flags = int(selected[0])
+                    if mode == 1 and args.omit_ground_position:
+                        flags &= ~2
+                    z = selected[2:8].copy()
+                else:
+                    flags = 3 if mode == 0 and rx[17] else 0
+                    z = np.r_[rx[20:25], -rx[19]]
+                if flags:
+                    variance = height_packets[k][j, 9] if baro_ready else 1.0
+                    if mode == 1:
+                        flags |= 512
+                        baro_updates[k] += 1
+                    elif flags & 1:
+                        flags |= 8
+                    x, p, diagnostic = stages[3](
+                        x,
+                        p,
+                        z,
+                        np.array([rx[4], rx[5], variance, rx[7], aux[20], 0.01]),
+                        flags,
+                    )
+                    if ground_frames:
+                        if flags & 1:
+                            d[22] = diagnostic[12]
+                        if flags & 2:
+                            d[23] = diagnostic[13]
+                        if np.any(diagnostic[15:17]):
+                            alignment[k, 1:4] = diagnostic[25:28]
+                    else:
+                        d[22:24] = diagnostic[12:14]
+                        alignment[k, 1:4] = diagnostic[25:28]
                     accepted = diagnostic[15:17].astype(bool)
                     d[np.array([8, 9])[accepted]] = now
-                    if k == 0:
+                    if k == 0 and mode == 0 and rx[17]:
                         passed += int(accepted.sum())
                         rejected += int((~accepted).sum())
                 obs = np.r_[u[:8], np.zeros(3), u[11:15], 0.01, 1.0, 25.0, 0.01]
@@ -472,6 +594,7 @@ def experiment(args):
                             "fitted": got[1][3:9].tolist(),
                         }
                     )
+        qualification.append(qualified_at)
         histories.append(
             {
                 "episode": ep,
@@ -544,6 +667,19 @@ def experiment(args):
         report["started_from_covariance_init"] = True
         report["gyro_bias_qualified_frames"] = bias_qualified
         report["minimum_maximum_gyro_bias_variance"] = min_worst_bias_var
+    if args.omit_growth_guard:
+        report["omit_fitted_covariance_guard"] = True
+    if args.omit_ground_position:
+        report["both_lanes_omit_ground_position_control"] = True
+    if noise_setting:
+        report["gyro_bias_process_noise"] = noise_setting["gyro_noise"]
+    if ground_frames:
+        report["ground_alignment"] = {
+            "frames_before_dropouts": ground_frames,
+            "first_bias_threshold_frame": qualification,
+            "unaided_baro_updates": baro_updates.tolist(),
+            "max_baro_error": baro_error,
+        }
     if args.omit_yaw_posterior:
         report["diagnostic_omit_fitted_yaw_posterior"] = True
     if args.rounded_phase:
@@ -564,7 +700,8 @@ def experiment(args):
             and (np.any(yaw_counts == 0) or not np.array_equal(*yaw_counts))
         )
         or compass_mismatches
-        or acquired < 12
+        or baro_error > 1e-9
+        or acquired < min(args.episodes, 12)
         or not rejected
         or not report.get("magnetic_reset_pass", True)
     ):
@@ -581,6 +718,11 @@ if __name__ == "__main__":
     modes.add_argument("--aligned-start", action="store_true")
     modes.add_argument("--magnetic-heading", action="store_true")
     p.add_argument("--replay", action="store_true")
+    p.add_argument(
+        "--omit-growth-guard",
+        action="store_true",
+        help="diagnostic omission of the fitted high-position-variance guard",
+    )
     modes.add_argument("--compass-arrivals", action="store_true")
     p.add_argument(
         "--reference-stage",
@@ -615,7 +757,32 @@ if __name__ == "__main__":
         action="store_true",
         help="initialize both covariances independently from numeric noise settings",
     )
+    p.add_argument(
+        "--ground-frames",
+        type=int,
+        default=0,
+        help="additional stationary frames at 100 Hz with unaided barometer and position fusion",
+    )
+    p.add_argument(
+        "--default-gyro-noise",
+        action="store_true",
+        help="use the pinned EKF2 gyro-bias process-noise default and calibrated 100 Hz noise matrix",
+    )
+    p.add_argument(
+        "--omit-ground-position",
+        action="store_true",
+        help="control suppressing unaided horizontal observations on both trajectories",
+    )
     args = p.parse_args()
+    if args.omit_ground_position and not args.ground_frames:
+        p.error("omission control requires a ground trial")
+    if args.ground_frames and (
+        args.ground_frames < 0
+        or not (args.initial_covariance and args.yaw_fusion and args.rounded_phase)
+    ):
+        p.error(
+            "ground alignment requires positive ground frames, initial covariance, yaw fusion and rounded phase"
+        )
     if args.omit_yaw_posterior and not args.yaw_fusion:
         p.error("omitting yaw corrections requires --yaw-fusion")
     if args.yaw_fusion and not args.compass_arrivals:

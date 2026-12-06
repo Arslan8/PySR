@@ -1,0 +1,15 @@
+{
+  "native_hash": "4294cfc5a7cc15ce2ae7c257e1a1a7d4dc499077baa40f48be8c3ccfee57c140",
+  "model": {
+    "indices": [
+      6,
+      7
+    ],
+    "last_propagating_sum": 10000.0
+  },
+  "seed": 6119,
+  "cases": 1024,
+  "failures": 0,
+  "control_failures": 407,
+  "max_error": 8.131516293641283e-20
+}

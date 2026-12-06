@@ -1,0 +1,49 @@
+// Numeric subcall boundaries for the pinned position/velocity selector.
+// GPS antenna offset is zero; no new receiver, external navigation or yaw-reset request.
+#include <AP_Math/AP_Math.h>
+#include <cstdlib>
+#include <cstring>
+struct NavEKF2_core {
+    enum { AID_ABSOLUTE, AID_NONE, HGT_SOURCE_GPS=2, HGT_SOURCE_EXTNAV=6 };
+    struct Gps {Vector3F vel; Vector2F pos; double hgt; uint8_t sensor_idx;} gpsDataDelayed{};
+    struct {Vector3F pos; bool posReset;} extNavDataDelayed{};
+    struct {Vector3F vel;} extNavVelDelayed{};
+    struct Ring {bool ready{}; template<class T> bool recall(T&, uint32_t){return ready;}} storedGPS,storedExtNav,storedExtNavVel;
+    struct {uint32_t time_ms;} imuDataDelayed{};
+    struct {int _fusionModeGPS;} config{}, *frontend=&config;
+    struct {Vector3F position;} stateStruct{},storedOutput[2]{},outputDataNew{},outputDataDelayed{};
+    struct {double pos;} vertCompFiltState{};
+    bool magFusePerformed{},posVelFusionDelayed{},extNavDataToFuse{},extNavVelToFuse{},gpsDataToFuse{},extNavUsedForPos{},extNavUsedForYaw{},fuseVelData{},fusePosData{},fuseHgtData{},yawAlignComplete{},extNavYawResetRequest{},magYawResetRequest{},gpsYawResetRequest{},finalInflightYawInit{};
+    unsigned PV_AidingMode{},activeHgtSource{},last_gps_idx{},imu_buffer_length=2;
+    uint32_t imuSampleTime_ms{},lastPosReset_ms{},lastPosResetD_ms{};
+    Vector2F posResetNE{},lastKnownPositionNE{};
+    double dtIMUavg{},posResetD{},hgtMea{},velPosObs[6]{};
+    bool heightReady{};double heightObs{};unsigned requested{};
+    bool use_compass() const{return true;}
+    void selectHeightForFusion(){fuseHgtData=heightReady;if(fuseHgtData)velPosObs[5]=heightObs;}
+    void* context{}; void (*apply)(void*,NavEKF2_core&){};
+    void FuseVelPosNED(){requested=fuseVelData|(fusePosData<<1)|(fuseHgtData<<2); if(apply)apply(context,*this);}
+    void readGpsData(){} void CorrectGPSForAntennaOffset(Gps&){}
+    void CorrectExtNavForSensorOffset(Vector3F&){std::abort();}
+    void CorrectExtNavVelForSensorOffset(Vector3F&){std::abort();}
+    void controlMagYawReset(){std::abort();}void fuseEulerYaw(){std::abort();}void realignYawGPS(){std::abort();}
+    void ResetPositionD(double){std::abort();}void ResetPositionNE(double,double){std::abort();}
+    void SelectVelPosFusion();
+};
+@BODY@
+static void inputs(NavEKF2_core& c,const double* r,const double* values){
+    c.PV_AidingMode=r[0];c.storedGPS.ready=r[1];c.heightReady=r[2];
+    c.magFusePerformed=r[3];c.posVelFusionDelayed=r[4];c.dtIMUavg=r[5];c.config._fusionModeGPS=r[6];
+    memcpy(c.velPosObs,values,6*sizeof(double));
+    c.gpsDataDelayed.vel={values[6],values[7],values[8]};
+    c.gpsDataDelayed.pos={values[9],values[10]};
+    c.lastKnownPositionNE={values[11],values[12]};c.heightObs=values[13];
+}
+extern "C" void select_pv(const double* r,const double* values,double* out){
+    NavEKF2_core c;
+    inputs(c,r,values);
+    c.SelectVelPosFusion();
+    out[0]=c.requested;out[1]=c.posVelFusionDelayed;
+    memcpy(out+2,c.velPosObs,6*sizeof(double));
+    out[8]=c.fuseVelData;out[9]=c.fusePosData;out[10]=c.fuseHgtData;
+}

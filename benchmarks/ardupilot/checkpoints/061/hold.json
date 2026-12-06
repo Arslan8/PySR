@@ -1,0 +1,169 @@
+{
+  "training": 768,
+  "selection": 256,
+  "enumerated_settings": 192,
+  "reports": [
+    {
+      "recursive": false,
+      "equation": "y = x0 * (((x4 - x0) * x3 + 1.5925920351993745) * 0.6279072114745798) * x2",
+      "tree": [
+        "primitive",
+        "*",
+        [
+          [
+            "primitive",
+            "*",
+            [
+              [
+                "variable",
+                0,
+                []
+              ],
+              [
+                "primitive",
+                "*",
+                [
+                  [
+                    "primitive",
+                    "+",
+                    [
+                      [
+                        "primitive",
+                        "*",
+                        [
+                          [
+                            "primitive",
+                            "-",
+                            [
+                              [
+                                "variable",
+                                4,
+                                []
+                              ],
+                              [
+                                "variable",
+                                0,
+                                []
+                              ]
+                            ]
+                          ],
+                          [
+                            "variable",
+                            3,
+                            []
+                          ]
+                        ]
+                      ],
+                      [
+                        "constant",
+                        "64:0x1.97b41c930d283p+0",
+                        []
+                      ]
+                    ]
+                  ],
+                  [
+                    "constant",
+                    "64:0x1.417d0dd46968ap-1",
+                    []
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "variable",
+            2,
+            []
+          ]
+        ]
+      ],
+      "selected_learned_calls": 0,
+      "wrong_decisions": 6,
+      "max_score_error": 0.6279071876359147,
+      "iterations": 100,
+      "evaluations": 131985.0,
+      "seconds": 22.38292430015281
+    },
+    {
+      "recursive": true,
+      "equation": "y = x0 * ((x4 * x5 - x5) * x3 + x0) * x2",
+      "tree": [
+        "primitive",
+        "*",
+        [
+          [
+            "primitive",
+            "*",
+            [
+              [
+                "variable",
+                0,
+                []
+              ],
+              [
+                "primitive",
+                "+",
+                [
+                  [
+                    "primitive",
+                    "*",
+                    [
+                      [
+                        "primitive",
+                        "-",
+                        [
+                          [
+                            "primitive",
+                            "*",
+                            [
+                              [
+                                "variable",
+                                4,
+                                []
+                              ],
+                              [
+                                "variable",
+                                5,
+                                []
+                              ]
+                            ]
+                          ],
+                          [
+                            "variable",
+                            5,
+                            []
+                          ]
+                        ]
+                      ],
+                      [
+                        "variable",
+                        3,
+                        []
+                      ]
+                    ]
+                  ],
+                  [
+                    "variable",
+                    0,
+                    []
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "variable",
+            2,
+            []
+          ]
+        ]
+      ],
+      "selected_learned_calls": 0,
+      "wrong_decisions": 0,
+      "max_score_error": 0.0,
+      "iterations": 100,
+      "evaluations": 131283.0,
+      "seconds": 11.525710869813338
+    }
+  ]
+}

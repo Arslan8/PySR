@@ -144,6 +144,9 @@ class MixedCorrection:
         variances = np.array(
             [max(0.5, speed) ** 2] * 3 + [max(0.5, position) ** 2] * 2 + [height]
         )
+        unaided = bool(mode & 512)
+        if unaided:
+            variances[:5] = 0.25
         checks = variances.copy()
         checks[:3] = 0.25 + (float(np.float32(0.05)) * acceleration) ** 2
         prior = p.diagonal()[idx] + checks
@@ -165,7 +168,11 @@ class MixedCorrection:
                     self.gate * np.sum(prior[indices])
                 )
                 d[12 + group] = ratio
-                if bad or ratio < 1:
+                if (
+                    bad
+                    or (unaided and group == 1)
+                    or ratio < (3 if unaided and group == 2 else 1)
+                ):
                     active[indices] = True
                     d[15 + group] = 1
         active[2] = bool(active[0] and mode & 8)
@@ -184,6 +191,9 @@ class MixedCorrection:
                     (mode >> 5) & 3,
                     noise[5] if len(noise) == 6 else 0.01,
                 )
+                if ok and unaided:
+                    p[12:15, :] = 0
+                    p[:, 12:15] = 0
                 d[19 + i] = not ok
                 if ok and i != 5:
                     d[25:] += x[:3]

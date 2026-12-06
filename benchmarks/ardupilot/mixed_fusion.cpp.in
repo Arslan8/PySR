@@ -10,6 +10,10 @@ extern "C" void mixed(double *x,double *p,const double *z,const double *noise,
     c.inhibitMagStates=mode&32; c.inhibitWindStates=mode&64;
     c.gpsSpdAccuracy=noise[0]; c.gpsPosAccuracy=noise[1]; c.posDownObsNoise=noise[2];
     c.gpsNoiseScaler=noise[3]; c.imuSampleTime_ms=1;
+    if (mode & 512) {
+        c.PV_AidingMode=NavEKF2_core::AID_NONE;
+        c.onGround=true; c.inFlight=false;
+    }
 @MOTION@@PERIOD@    c.FuseVelPosNED();
     memcpy(x,c.statesArray,sizeof(c.statesArray)); memcpy(p,c.P,sizeof(c.P));
     memcpy(diagnostic,c.innovVelPos,sizeof(c.innovVelPos));

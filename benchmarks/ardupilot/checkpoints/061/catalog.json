@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "061/posterior.json": "6e244cbd17e0ee0f5d602072d2ed21069efa7d331cb66d402c4a9532d13559de"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_PosVelFusion.cpp",
+        "line": 379,
+        "body_hash": "8adc81681ccdf5777f8ba8f340cda399be4005c08486fd0cefde09d2cca8f6f8"
+      },
+      "artifact": "061/posterior.json",
+      "record": [
+        "failures"
+      ],
+      "evidence": "sampled",
+      "domain": "2048 native selector calls synchronously executing FuseVelPosNED, with numerical delayed GPS and height-selection subcall outputs and zero antenna offset. Covers unaided and absolute modes, fixed receiver identity, GPS fusion settings 0/1/2, deferred calls, 24-state covariance, filtered height innovation and pass clocks. Excludes external navigation, source changes and yaw reset requests."
+    }
+  ]
+}

@@ -1,0 +1,385 @@
+{
+  "full": {
+    "seed": 6101,
+    "episodes": 1,
+    "frames": 12384,
+    "failed_frames": 0,
+    "first": null,
+    "max_errors": [
+      0.0,
+      2.3342439092743916e-14,
+      4.884981308350689e-14,
+      2.682229438555339e-14,
+      7.777112287499222e-13,
+      1.4210854715202004e-14,
+      1.4210854715202004e-14
+    ],
+    "reacquired": 1,
+    "histories": [
+      {
+        "episode": 0,
+        "transitions": [
+          [
+            2592,
+            1,
+            0
+          ],
+          [
+            12019,
+            0,
+            1
+          ],
+          [
+            12056,
+            1,
+            0
+          ],
+          [
+            12179,
+            0,
+            1
+          ],
+          [
+            12248,
+            1,
+            0
+          ],
+          [
+            12371,
+            0,
+            1
+          ]
+        ],
+        "gyro_blocked_after_loss": 0
+      }
+    ],
+    "ground_alignment": {
+      "frames_before_dropouts": 12000,
+      "first_bias_threshold_frame": [
+        [
+          2590,
+          2590
+        ]
+      ],
+      "unaided_baro_updates": [
+        337,
+        337
+      ],
+      "max_baro_error": 0.0
+    },
+    "minimum_maximum_gyro_bias_variance": [
+      8.928108566649954e-12,
+      8.928108566649096e-12
+    ],
+    "gyro_bias_process_noise": 0.0001,
+    "full_report_sha256": "84b82e5302c8fe61fa7a570cb10615af87290e59cff2d8bd0ca55e78ef639fbc"
+  },
+  "old": {
+    "seed": 6101,
+    "episodes": 1,
+    "frames": 12384,
+    "failed_frames": 0,
+    "first": null,
+    "max_errors": [
+      0.0,
+      2.3311214070176334e-14,
+      3.863576125695545e-14,
+      2.6537799735493195e-14,
+      7.776002064474596e-13,
+      4.461491939777851e-17,
+      1.0901002323038256e-14
+    ],
+    "reacquired": 0,
+    "histories": [
+      {
+        "episode": 0,
+        "transitions": [],
+        "gyro_blocked_after_loss": 0
+      }
+    ],
+    "ground_alignment": {
+      "frames_before_dropouts": 12000,
+      "first_bias_threshold_frame": [
+        [
+          null,
+          null
+        ]
+      ],
+      "unaided_baro_updates": [
+        1548,
+        1548
+      ],
+      "max_baro_error": 0.0
+    },
+    "minimum_maximum_gyro_bias_variance": [
+      3.9059459678074e-09,
+      3.9059459678073876e-09
+    ],
+    "full_report_sha256": "67f70b0346413aceb6d94d8087d426685c63d4d16cb1ae21b1f3a15331582b03"
+  },
+  "validation": {
+    "seed": 6116,
+    "episodes": 2,
+    "frames": 32768,
+    "failed_frames": 0,
+    "first": null,
+    "max_errors": [
+      0.0,
+      2.1344037648418634e-14,
+      5.0182080713057076e-14,
+      2.5000834735777744e-14,
+      8.473777235451507e-13,
+      1.4210854715202004e-14,
+      1.4210854715202004e-14
+    ],
+    "reacquired": 2,
+    "histories": [
+      {
+        "episode": 0,
+        "transitions": [
+          [
+            2640,
+            1,
+            0
+          ],
+          [
+            16019,
+            0,
+            1
+          ],
+          [
+            16088,
+            1,
+            0
+          ],
+          [
+            16211,
+            0,
+            1
+          ],
+          [
+            16280,
+            1,
+            0
+          ]
+        ],
+        "gyro_blocked_after_loss": 0
+      },
+      {
+        "episode": 1,
+        "transitions": [
+          [
+            2608,
+            1,
+            0
+          ],
+          [
+            16019,
+            0,
+            1
+          ],
+          [
+            16088,
+            1,
+            0
+          ],
+          [
+            16211,
+            0,
+            1
+          ],
+          [
+            16280,
+            1,
+            0
+          ]
+        ],
+        "gyro_blocked_after_loss": 0
+      }
+    ],
+    "ground_alignment": {
+      "frames_before_dropouts": 16000,
+      "first_bias_threshold_frame": [
+        [
+          2637,
+          2637
+        ],
+        [
+          2605,
+          2605
+        ]
+      ],
+      "unaided_baro_updates": [
+        688,
+        688
+      ],
+      "max_baro_error": 0.0
+    },
+    "minimum_maximum_gyro_bias_variance": [
+      4.965460959351711e-12,
+      4.9654609593510146e-12
+    ],
+    "gyro_bias_process_noise": 0.0001,
+    "full_report_sha256": "05118f81a7b5b6f9f65fc53806e30d58beafef79419815e6b0c4d2ba18dacbe0"
+  },
+  "nohold": {
+    "seed": 6101,
+    "episodes": 1,
+    "frames": 12384,
+    "failed_frames": 11700,
+    "first": {
+      "episode": 0,
+      "step": 684,
+      "errors": [
+        0.0,
+        1.0735856648125264e-13,
+        31.55475767388907,
+        1.0356993040971929e-13,
+        2.7633451082920146e-13,
+        0.0,
+        0.0
+      ],
+      "columns": [
+        0,
+        7,
+        175,
+        8,
+        11,
+        0,
+        0
+      ],
+      "down_position_integral": {
+        "native": {
+          "previous_integral": -0.6487426419024538,
+          "state_down": -0.00985140154617161,
+          "delayed_down": -0.04192383771727283,
+          "updated_integral": -0.6166702057313526
+        },
+        "fitted": {
+          "previous_integral": -0.6487426419027315,
+          "state_down": -0.009851401546170618,
+          "delayed_down": -0.041923837717273184,
+          "updated_integral": -0.6166702057316289
+        }
+      }
+    },
+    "max_errors": [
+      0.0,
+      193.58294788189778,
+      49441354.92073767,
+      188.08594898594538,
+      1580.4095508817138,
+      0.0,
+      68161.15025947675
+    ],
+    "reacquired": 0,
+    "histories": [
+      {
+        "episode": 0,
+        "transitions": [],
+        "gyro_blocked_after_loss": 0
+      }
+    ],
+    "ground_alignment": {
+      "frames_before_dropouts": 12000,
+      "first_bias_threshold_frame": [
+        [
+          null,
+          null
+        ]
+      ],
+      "unaided_baro_updates": [
+        1548,
+        1548
+      ],
+      "max_baro_error": 0.0
+    },
+    "minimum_maximum_gyro_bias_variance": [
+      2.1535746474543902e-08,
+      2.472306175810783e-08
+    ],
+    "gyro_bias_process_noise": 0.0001,
+    "both_lanes_omit_ground_position_control": true,
+    "full_report_sha256": "8035882b9db5e43969056d01faaeeab06cb9a84c5f564df7a91f057590debd6a"
+  },
+  "guarded": {
+    "seed": 6101,
+    "episodes": 1,
+    "frames": 12384,
+    "failed_frames": 10017,
+    "first": {
+      "episode": 0,
+      "step": 1714,
+      "errors": [
+        0.0,
+        2.2319923687064147e-12,
+        1.0040821507573128e-09,
+        2.262634524186069e-12,
+        3.1521452115157444e-12,
+        0.0,
+        5.329070518200751e-15
+      ],
+      "columns": [
+        0,
+        7,
+        76,
+        8,
+        6,
+        0,
+        11
+      ],
+      "down_position_integral": {
+        "native": {
+          "previous_integral": -0.050245051303455995,
+          "state_down": 0.015019211583243623,
+          "delayed_down": 0.02077521531917915,
+          "updated_integral": -0.056001055039391526
+        },
+        "fitted": {
+          "previous_integral": -0.05024505130350277,
+          "state_down": 0.01501921158324498,
+          "delayed_down": 0.020775215319180286,
+          "updated_integral": -0.05600105503943808
+        }
+      }
+    },
+    "max_errors": [
+      0.0,
+      4.558842192636803e-09,
+      7.528287824243307e-07,
+      4.516550689004362e-09,
+      3.779450707952492e-08,
+      0.0,
+      7.399648893624544e-07
+    ],
+    "reacquired": 0,
+    "histories": [
+      {
+        "episode": 0,
+        "transitions": [],
+        "gyro_blocked_after_loss": 0
+      }
+    ],
+    "ground_alignment": {
+      "frames_before_dropouts": 12000,
+      "first_bias_threshold_frame": [
+        [
+          null,
+          null
+        ]
+      ],
+      "unaided_baro_updates": [
+        1548,
+        1548
+      ],
+      "max_baro_error": 0.0
+    },
+    "minimum_maximum_gyro_bias_variance": [
+      2.1535746474543902e-08,
+      2.153574647378448e-08
+    ],
+    "gyro_bias_process_noise": 0.0001,
+    "both_lanes_omit_ground_position_control": true,
+    "full_report_sha256": "7664ce1436ca7c34ece7389799e93f0fefd1bc88a66a271e7b4a53b578799d8c"
+  }
+}

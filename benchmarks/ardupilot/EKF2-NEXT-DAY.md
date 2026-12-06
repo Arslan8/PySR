@@ -272,3 +272,15 @@ on every frame. Next, execute the actual unaided horizontal observation
 and height fusion and measure how long it takes the bias variances to
 qualify for GPS. Preserve the cold non-entry run as a regression case.
 [Equations, omission control and cold verdict](checkpoints/060/README.md)
+
+**Checkpoint 061 outcome.** Starting with native covariance initialization,
+a level stationary state and the production gyro-bias process-noise setting,
+native and fitted trajectories first entered GPS aiding at the same frame in
+three ground episodes (25.92–26.40 seconds). Unaided position updates and
+height fusion were exercised through loss and reacquisition. Removing the
+horizontal constraint prevented entry. A separate covariance guard improved
+that negative control, which still exceeded numerical tolerance. Coverage
+reached 43/222. The next startup boundary is deriving attitude and output
+history from accelerometer readings and waiting for native IMU-buffer readiness
+instead of supplying a level state and a prequalified reader.
+[Equations, matched controls and scope](checkpoints/061/README.md)

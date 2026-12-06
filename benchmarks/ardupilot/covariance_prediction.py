@@ -21,7 +21,9 @@ N = 24
 ATOL = 1e-9
 
 
-def oracle(source, inventory, out, *, dynamic_dt=False, dynamic_mode=False):
+def oracle(
+    source, inventory, out, *, dynamic_dt=False, dynamic_mode=False, gyro_noise=None
+):
     if json.loads((inventory / "inventory.json").read_text())["commit"] != SOURCE_REV:
         raise ValueError("incorrect inventory")
     with gzip.open(inventory / "functions.jsonl.gz", "rt") as stream:
@@ -63,6 +65,13 @@ def oracle(source, inventory, out, *, dynamic_dt=False, dynamic_mode=False):
         )
         text = text.replace(
             "c.dtEkfAvg=u[19];", "c.dtEkfAvg=u[19]; c.PV_AidingMode=int(u[20]);"
+        )
+    if gyro_noise is not None:
+        if not np.isfinite(gyro_noise) or not 0 <= gyro_noise <= 1:
+            raise ValueError("gyro process noise outside [0,1]")
+        text = text.replace(
+            "NavEKF2_core c{};",
+            f"NavEKF2_core c{{}}; c.config._gyroBiasProcessNoise={float(gyro_noise).hex()};",
         )
     out.mkdir(parents=True, exist_ok=True)
     wrapper = out / "propagation.cpp"
@@ -147,7 +156,7 @@ def fit(observe):
     }
 
 
-def predictor(model):
+def predictor(model, *, fixed_noise=None, growth_guard=None):
     caps = json.loads((CHECKS / "040/model.json").read_text())["caps"]
 
     def unpack(key, count):
@@ -161,8 +170,18 @@ def predictor(model):
 
     def predict(u, p, h):
         f = (basis(u) @ transition).reshape(N, N)
-        q = (np.array([u[10] ** 2, u[10] ** 4]) @ noise).reshape(N, N)
+        if fixed_noise is None:
+            q = (np.array([u[10] ** 2, u[10] ** 4]) @ noise).reshape(N, N)
+        else:
+            if u[10] != fixed_noise["dt"]:
+                raise ValueError("fixed noise requires calibrated timestep")
+            q = np.diag(fixed_noise["diagonal"])
         out = f @ p @ f.T + q
+        if growth_guard:
+            rows = growth_guard["indices"]
+            if p.diagonal()[rows].sum() > growth_guard["last_propagating_sum"]:
+                out[rows, :] = p[rows, :]
+                out[:, rows] = p[:, rows]
         np.fill_diagonal(
             out,
             np.clip(
