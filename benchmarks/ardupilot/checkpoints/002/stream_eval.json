@@ -1,0 +1,13 @@
+{
+  "order": 5,
+  "exhaustive": {
+    "observations": 52488,
+    "max_abs": 2.779451080403561e-08,
+    "failures": 0
+  },
+  "long_streams": {
+    "observations": 12721,
+    "max_abs": 1.575896931171883e-06,
+    "failures": 0
+  }
+}

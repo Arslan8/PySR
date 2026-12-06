@@ -46,3 +46,59 @@ Rerunning the same command loads the run manifest and skips tasks with
 committed result files. Each task writes its model, metrics and log events.
 Exceptions are logged and propagate. The repository checkpoint contains
 the manifest, completed progress log, per-task metrics and structural audit.
+
+## Checkpoint 002: function as input
+
+The recovery criterion is behavioral equivalence on an explicit domain. A
+sampled test, an exhaustive finite-domain check and a source comparison are
+recorded as distinct evidence. The live entry point accepts a Python or
+Python-bound native callable, its argument ranges, and available source.
+It chooses arguments, repeatedly calls the function, and records each input
+and return in queries.jsonl. Native source is compiled into the implementation
+under test; the manifest records its digest. With a reset callback, the
+pipeline maintains one instance throughout each episode and uses no teacher
+outputs during prediction.
+
+```python
+from pysr.recursive.callable import recover_callable
+
+model = recover_callable(function, bounds=[(-2, 2), (-2, 2)],
+                         source=source_file, output="new-function-run")
+```
+
+The stateless backend uses recursive PySR. The stateful backend estimates
+causal affine input-history rules and chooses the memory length by validation
+over complete independent episodes. It fits the startup coefficients
+separately and searches orders one through twelve by default. This backend
+can represent bounded linear input memory. Hidden nonlinear and feedback
+states require additional model families.
+
+Two callable bindings were exercised in-process. One invoked
+Vector2f::length_squared on each query. The other invoked the same upstream
+AverageFilterFloat_Size5::apply object repeatedly and called its reset at
+episode boundaries. The latter had 48 training and 24 selection episodes
+of 32 samples each. It selected five taps. During startup it recovered
+approximately equal weights over the available samples. After five samples
+each of its five weights was approximately 0.2.
+
+* All 49 coordinate pairs in {-3,...,3}² matched the squared norm exactly.
+* All 6,561 length-eight sequences over {-1,0,1}, starting at reset,
+  matched at all eight steps within absolute and relative tolerance 2e-5.
+  This covers all shorter prefixes and rollover. Maximum absolute error in
+  the callable run was 3.95e-8.
+* A separate stream run used variable-length training episodes and also
+  tested 12,721 steps on 64 longer random sequences in [-20,20]. Its maximum
+  absolute error there was 1.58e-6. Long arbitrary streams outside the
+  exhaustive domain remain unverified.
+* The checkpoint-001 frozen scalar models were checked on the full
+  Cartesian grid {-3,...,3} for every input. Observation counts and
+  errors are in checkpoints/002/scalar_grid.json.
+
+```bash
+python benchmarks/ardupilot/domain_eval.py --source "$ARDUPILOT_SOURCE" --scalar-run ap-run --out ap-domain
+python benchmarks/ardupilot/function_input.py --source "$ARDUPILOT_SOURCE" --out new-live-run
+```
+
+Use a new directory for each live run. The complete per-call logs and frozen
+models are stored there. The repository checkpoint retains the summaries,
+learned stateful coefficients, and progress log.

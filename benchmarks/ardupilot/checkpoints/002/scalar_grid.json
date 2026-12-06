@@ -1,0 +1,27 @@
+{
+  "norm2": {
+    "observations": 49,
+    "max_abs": 0.0,
+    "failures": 0
+  },
+  "dot2": {
+    "observations": 2401,
+    "max_abs": 0.0,
+    "failures": 0
+  },
+  "cross2": {
+    "observations": 2401,
+    "max_abs": 0.0,
+    "failures": 0
+  },
+  "average2": {
+    "observations": 49,
+    "max_abs": 0.0,
+    "failures": 0
+  },
+  "average5": {
+    "observations": 16807,
+    "max_abs": 2.384185791015625e-07,
+    "failures": 0
+  }
+}

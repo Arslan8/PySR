@@ -1,0 +1,123 @@
+"""Recover a numerical model by running a callable within a caller-specified domain."""
+
+import hashlib
+import inspect
+import json
+from pathlib import Path
+
+import numpy as np
+
+from .driver import RecursivePySRRegressor
+from .history import fit_input_history
+
+
+def recover_callable(
+    function,
+    bounds,
+    *,
+    source=None,
+    reset=None,
+    output,
+    seed=0,
+    training=192,
+    selection=96,
+    episode_length=32,
+    max_order=12,
+    estimator=None,
+):
+    """Probe a scalar callable. With reset, counts denote episodes of episode_length.
+
+    Stateless targets receive one positional argument per bound. The resettable
+    input-history backend supports one scalar argument. Source may be a Path
+    for native functions. A new run directory retains its queries and model.
+    """
+    bounds = np.asarray(bounds, dtype=float)
+    if (
+        bounds.ndim != 2
+        or bounds.shape[1] != 2
+        or not len(bounds)
+        or not np.isfinite(bounds).all()
+        or np.any(bounds[:, 0] >= bounds[:, 1])
+    ):
+        raise ValueError("expected finite (lower, upper) bounds for each argument")
+    if any(type(n) != int or n < 1 for n in (training, selection, episode_length)):
+        raise ValueError("query counts must be positive integers")
+    if reset is not None and (len(bounds) != 1 or estimator is not None):
+        raise ValueError("resettable recovery uses the scalar input-history backend")
+    code = (
+        Path(source).read_bytes()
+        if source is not None
+        else inspect.getsource(function).encode()
+    )
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=False)
+    rng = np.random.default_rng(seed)
+    manifest = {
+        "function": getattr(
+            function,
+            "__qualname__",
+            getattr(function, "__name__", type(function).__name__),
+        ),
+        "source_sha256": hashlib.sha256(code).hexdigest(),
+        "bounds": bounds.tolist(),
+        "stateful": reset is not None,
+        "training": training,
+        "selection": selection,
+        "episode_length": episode_length if reset is not None else None,
+        "seed": seed,
+    }
+    (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    with (output / "queries.jsonl").open("w", buffering=1) as stream:
+
+        def acquire(split, count):
+            episodes = []
+            for i in range(count):
+                x = rng.uniform(
+                    bounds[:, 0],
+                    bounds[:, 1],
+                    size=(episode_length if reset is not None else 1, len(bounds)),
+                )
+                if reset is not None:
+                    reset()
+                    print(
+                        json.dumps({"phase": split, "episode": i, "event": "reset"}),
+                        file=stream,
+                    )
+                y = []
+                for j, row in enumerate(x):
+                    entry = {
+                        "phase": split,
+                        "episode": i,
+                        "step": j,
+                        "args": row.tolist(),
+                    }
+                    try:
+                        value = float(function(*row))
+                        if not np.isfinite(value):
+                            raise ValueError("call returned a nonfinite output")
+                    except Exception as exc:
+                        print(json.dumps({**entry, "error": repr(exc)}), file=stream)
+                        raise
+                    print(json.dumps({**entry, "return": value}), file=stream)
+                    y.append(value)
+                episodes.append((x, np.asarray(y)))
+            if reset is None:
+                return np.vstack([x for x, y in episodes]), np.concatenate(
+                    [y for x, y in episodes]
+                )
+            return [(x[:, 0], y) for x, y in episodes]
+
+        train = acquire("training", training)
+        valid = acquire("selection", selection)
+    if reset is None:
+        model = RecursivePySRRegressor() if estimator is None else estimator
+        model.fit(*train, validation_data=valid)
+        model.save(output)
+    else:
+        model, trace = fit_input_history(
+            train, validation_data=valid, max_order=max_order
+        )
+        (output / "history.json").write_text(
+            json.dumps({"rules": model.rules, "order_search": trace}, indent=2) + "\n"
+        )
+    return model

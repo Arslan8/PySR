@@ -1,0 +1,5 @@
+{"checkpoint": "scalar_grid", "source": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325"}
+{"checkpoint": "stream_model", "source": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325"}
+{"checkpoint": "stream_eval", "source": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325"}
+{"task": "norm2", "event": "callable_verified", "fit_calls": 288, "resets": 0, "manifest": {"function": "squared_length", "source_sha256": "e3c67685e37419a01e278692ac3d70b45243dafabd0d22f44dfb2983e87058ea", "bounds": [[-2.0, 2.0], [-2.0, 2.0]], "stateful": false, "training": 192, "selection": 96, "episode_length": null, "seed": 0}}
+{"task": "average", "event": "callable_verified", "fit_calls": 2304, "resets": 72, "manifest": {"function": "execute.<locals>.apply_sample", "source_sha256": "26caef5dd88e242a4ccf898b542de535c19db8dd5c43555bf3c095efb027b7a2", "bounds": [[-2.0, 2.0]], "stateful": true, "training": 48, "selection": 24, "episode_length": 32, "seed": 0}}
