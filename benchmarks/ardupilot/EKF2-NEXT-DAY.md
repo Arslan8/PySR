@@ -91,3 +91,10 @@ covariance prediction and mixed fusion now run in sequence on randomized
 inputs. Sampled coverage reached **10/222 (4.50%)**. The delayed-to-current
 output observer and timing/scheduling of real estimator updates remain open.
 [Evidence and limits](checkpoints/046/README.md)
+
+**Checkpoint 047 outcome.** The current and delayed navigation output, all four
+tested history slots, and the observer feedback states matched across 6,215
+calls driven by the prediction-and-fusion chain. Coverage advanced to
+**11/222 (4.95%)**. The next missing link is native IMU downsampling and delayed
+buffer recall between the current sample and the filter update.
+[Observer experiment and replay](checkpoints/047/README.md)

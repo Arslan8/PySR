@@ -1,0 +1,50 @@
+#include <AP_Math/AP_Math.h>
+#include <cstring>
+template<class T>
+@CLAMP@
+struct NavEKF2_core {
+    @STATE@
+    @OUTPUT@
+    @IMU@
+    state_elements stateStruct{};
+    output_elements outputDataNew{},outputDataDelayed{},storedOutput[4]{};
+    imu_elements imuDataNew{},imuDataDelayed{};
+    struct {Vector3F gyro_bias;ftype accel_zbias;} inactiveBias[1]{};
+    struct Config {float _hrt_filt_freq; int8_t _tauVelPosOutput;} config;
+    Config *frontend=&config;
+    struct {unsigned young,old;
+        unsigned get_youngest_index()const{return young;}
+        unsigned get_oldest_index()const{return old;}
+    } storedIMU;
+    static constexpr unsigned imu_buffer_length=4;
+    bool runUpdates; ftype dtIMUavg,dtEkfAvg=.01;
+    Vector3F delAngCorrection,accelPosOffset,velOffsetNED,posOffsetNED,
+             outputTrackError,posErrintegral,velErrintegral;
+    struct {ftype acc,vel,pos;} vertCompFiltState;
+    void correctDeltaAngle(Vector3F&,ftype,uint8_t);
+    void correctDeltaVelocity(Vector3F&,ftype,uint8_t);
+    void calcOutputStates();
+};
+@MEMBERS@
+extern "C" void step(const double*x,const double*u,double*b,double*s,unsigned young,
+                     unsigned old,uint32_t now,uint32_t delayed,bool update){
+    NavEKF2_core c{};
+    static_assert(sizeof(c.stateStruct)==28*sizeof(double));
+    static_assert(sizeof(c.outputDataNew)==10*sizeof(double));
+    memcpy(&c.stateStruct,x,sizeof(c.stateStruct));
+    memcpy(&c.outputDataNew,b,sizeof(c.outputDataNew));memcpy(&c.outputDataDelayed,b+10,sizeof(c.outputDataDelayed));
+    memcpy(c.storedOutput,b+20,sizeof(c.storedOutput));
+    c.imuDataNew.delAng={u[0],u[1],u[2]};c.imuDataNew.delVel={u[3],u[4],u[5]};
+    c.imuDataNew.delAngDT=u[6];c.imuDataNew.delVelDT=u[7];c.imuDataNew.time_ms=now;c.imuDataDelayed.time_ms=delayed;
+    c.accelPosOffset={u[8],u[9],u[10]};c.inactiveBias[0].gyro_bias={u[11],u[12],u[13]};
+    c.inactiveBias[0].accel_zbias=u[14];c.dtIMUavg=u[15];c.config._hrt_filt_freq=u[16];
+    c.config._tauVelPosOutput=int8_t(u[17]);c.storedIMU.young=young;c.storedIMU.old=old;c.runUpdates=update;
+    c.vertCompFiltState={s[0],s[1],s[2]};c.delAngCorrection={s[3],s[4],s[5]};
+    c.velErrintegral={s[6],s[7],s[8]};c.posErrintegral={s[9],s[10],s[11]};
+    c.outputTrackError={s[12],s[13],s[14]};
+    c.calcOutputStates();
+    memcpy(b,&c.outputDataNew,sizeof(c.outputDataNew));memcpy(b+10,&c.outputDataDelayed,sizeof(c.outputDataDelayed));
+    memcpy(b+20,c.storedOutput,sizeof(c.storedOutput));s[0]=c.vertCompFiltState.acc;s[1]=c.vertCompFiltState.vel;s[2]=c.vertCompFiltState.pos;
+    for(unsigned i=0;i<3;i++){s[3+i]=c.delAngCorrection[i];s[6+i]=c.velErrintegral[i];s[9+i]=c.posErrintegral[i];
+       s[12+i]=c.outputTrackError[i];s[15+i]=c.velOffsetNED[i];s[18+i]=c.posOffsetNED[i];}
+}

@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "047/results.json": "5d08d98dc140f84a3a31a5fa5995a69cd1d266dfffbc51df7f1ad6c4f1d8d67d"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 723,
+        "body_hash": "0f8ddb5fdaa13d6c59c26ee44ea6c788ae0ab1415a8c921f72fb4e415be3aee6"
+      },
+      "artifact": "047/results.json",
+      "record": [
+        "independent"
+      ],
+      "evidence": "sampled",
+      "domain": "2048 single-sensor native calls, four output history slots, random current/delayed inputs, update/skip, uint32 wrap, 81 components at 1e-9 absolute tolerance."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 723,
+        "body_hash": "0f8ddb5fdaa13d6c59c26ee44ea6c788ae0ab1415a8c921f72fb4e415be3aee6"
+      },
+      "artifact": "047/results.json",
+      "record": [
+        "rollout"
+      ],
+      "evidence": "sampled",
+      "domain": "32 independent 128-step output observer sequences carrying current output, delayed output, history and observer memory."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 723,
+        "body_hash": "0f8ddb5fdaa13d6c59c26ee44ea6c788ae0ab1415a8c921f72fb4e415be3aee6"
+      },
+      "artifact": "047/results.json",
+      "record": [
+        "coupled"
+      ],
+      "evidence": "sampled",
+      "domain": "6215 calls consuming separate native and predicted fused trajectories from 32 independent 96-step prediction and correction sequences. Supplied ring indices and scheduling."
+    }
+  ]
+}

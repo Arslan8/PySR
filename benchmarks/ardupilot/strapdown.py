@@ -267,7 +267,17 @@ def check_increments(observe, model):
     }
 
 
-def assess(observe, predict, observe_cov, predict_cov, observe_fuse, seed, coupled):
+def assess(
+    observe,
+    predict,
+    observe_cov,
+    predict_cov,
+    observe_fuse,
+    seed,
+    coupled,
+    *,
+    after_step=None,
+):
     rng = np.random.default_rng(seed)
     model = fusion.MixedCorrection()
     wiring = json.loads((CHECKS / "044/wiring.json").read_text())
@@ -309,6 +319,8 @@ def assess(observe, predict, observe_cov, predict_cov, observe_fuse, seed, coupl
                 diagnostic_error = np.max(np.abs(da - db))
                 exact = np.array_equal(da[15:25], db[15:25])
                 groups[int(da[15]) + 2 * int(da[16]) + 4 * int(da[17])] += 1
+            if after_step is not None:
+                after_step(episode, step, xa, xb)
             err = [
                 np.max(np.abs(xa - xb)),
                 np.max(np.abs(sa - sb)),

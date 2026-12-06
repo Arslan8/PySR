@@ -1,0 +1,71 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "wrapper_sha256": "2c48cd9c41caf79cbc14a1bad89a5bb1cb7c255de14c2ab59a1f9245a47cb61e",
+  "atol": 1e-09,
+  "independent": {
+    "seed": 4701,
+    "episodes": 2048,
+    "steps": 1,
+    "updates": 1384,
+    "wrapped_delay_calls": 99,
+    "failures": 0,
+    "first_failure": null,
+    "max_abs_current_delayed_history_aux": [
+      1.7763568394002505e-15,
+      0.0,
+      1.5543122344752192e-15,
+      2.1316282072803006e-14
+    ]
+  },
+  "rollout": {
+    "seed": 4702,
+    "episodes": 32,
+    "steps": 128,
+    "updates": 2725,
+    "wrapped_delay_calls": 359,
+    "failures": 0,
+    "first_failure": null,
+    "max_abs_current_delayed_history_aux": [
+      8.881784197001252e-15,
+      8.881784197001252e-15,
+      8.881784197001252e-15,
+      3.126388037344441e-13
+    ]
+  },
+  "coupled": {
+    "filter": {
+      "seed": 4704,
+      "episodes": 32,
+      "steps": 96,
+      "failed_steps": 0,
+      "first_failure": null,
+      "max_abs_state_aux_cov_height_rate_fusion": [
+        3.057998299027531e-12,
+        8.683187502356304e-11,
+        7.900347043232614e-13,
+        7.749356711883593e-14,
+        2.3248958314070478e-11
+      ],
+      "accepted_group_masks": [
+        719,
+        311,
+        430,
+        293,
+        436,
+        282,
+        333,
+        268
+      ]
+    },
+    "observer_seed": 4703,
+    "observer_calls": 6215,
+    "failed_observer_calls": 0,
+    "first_failure": null,
+    "max_abs_current_delayed_history_aux": [
+      1.7603696278456482e-12,
+      1.7454926393156711e-12,
+      1.7550405573274475e-12,
+      3.029754225281067e-11
+    ]
+  }
+}
