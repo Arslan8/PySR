@@ -616,3 +616,38 @@ PYTHONPATH=. python benchmarks/synthetic/vector_history.py composed-runs --compa
 
 Fresh processes reproduced all 40 new records and all 40 archived
 checkpoint 032 records. The five scoped test suites passed (61 tests).
+
+### Checkpoint 034 — searching the operand of a periodic function
+
+On four seeds the baseline was the full checkpoint 033 search. The extended
+arm additionally screened up to 256 arithmetic expression trees, with
+at most four proceeding to frequency refinement and model selection.
+No generator expression was passed to the learner. Both arms received
+identical training and selection transcripts (320 and 128 calls respectively).
+Each frozen model predicted 1,152 independent uniform steps and faced a
+separate 768-step challenge on [-1,1]², with absolute tolerance 1e-10.
+
+| Synthetic target | Worst uniform error, previous search | With operand search | Passing fresh challenges with operand search |
+|---|---:|---:|---:|
+| Affine feedback | 6.66e-15 | 6.66e-15 | 4/4 |
+| Phase depending on one square | 3.55e-15 | 3.55e-15 | 4/4 |
+| Phase depending on sum of squares | 2.47 | 5.11e-15 | 4/4 |
+| Phase depending on a signed difference | 2.44 | 8.66e-15 | 4/4 |
+| Exponential phase | 2.81 | 2.90 | 0/4 |
+
+All four sum-of-squares runs selected `q = (x0*x0) + (x1*x1)`.
+All four difference runs selected `q = x1 - x0*x1`, the negative of
+the generator's operand. Sine changes sign and cosine is even, so fitted
+output weights can represent either choice. The baseline failed on all
+eight. Neither arm recovered the exponential phase. Median collection
+and fitting took 0.282 s and 0.398 s respectively on this machine.
+
+```sh
+PYTHONPATH=. python benchmarks/synthetic/vector_history.py operand-runs --compare-expression-phases
+PYTHONPATH=. python benchmarks/synthetic/vector_history.py operand-runs --compare-expression-phases --audit-only
+```
+
+[Selected equations, measurements and counterexamples](checkpoints/034/results.json)
+
+The five scoped test suites passed (62 tests). Fresh processes reproduced
+all 40 new records and the 40 records from checkpoint 033.

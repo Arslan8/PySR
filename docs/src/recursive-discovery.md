@@ -650,3 +650,27 @@ their product. Model export prints the expression for that column. Schema 6
 preserves the binding and can read earlier saved vector-history models.
 This bounded composition covers a single product inside the phase. General
 symbolic expression search uses the recursive symbolic backend.
+
+### Searching the expression inside a periodic function
+
+Set `max_phase_expressions` on the vector-history estimator to search for
+a scalar expression `q` over the raw input channels. Each candidate uses
+the existing immutable expression nodes for variables and binary addition,
+subtraction and multiplication. Enumeration proceeds by depth, up to two
+binary operations along a path, and stops at the supplied number of trees.
+Commutative operators use one orientation; subtraction preserves operand
+order. Setting the budget to zero (default) skips this search.
+
+Screening uses training observations. After accounting for the allowed
+affine lag terms, it scores eight trial frequencies per tree using sine
+and cosine of its current value. At most four trees proceed to continuous
+frequency fitting and full lag-order and feedback search. Complete
+validation rollouts select among all candidate models. The score charges
+each operand-tree node in addition to the periodic feature and fitted
+matrix weights. The evaluated columns contain the sine and cosine of
+the operand. Schema 7 saves the operand tree, and loads previous schemas.
+
+The depth and screening caps can exclude a useful expression. In
+particular, screening at the current step can miss a purely delayed
+effect. Periodicity is supplied as a candidate family. The searched
+operand appears in `phase_operand_` and in the exported equation.

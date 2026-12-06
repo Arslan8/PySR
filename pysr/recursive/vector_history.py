@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import least_squares
 
+from .expressions import Node, cost, evaluate, render, validate
 from .history import _inputs
 
 
@@ -62,14 +63,15 @@ def _design(train, p, q):
     )
 
 
-def _harmonic_trials(train, targets, config, channels=None):
+def _harmonic_trials(train, targets, config, channels=None, affine=None):
     limit = min(config["max_harmonic_trials"], train[0][0].shape[1])
     if channels is None:
         channels = range(limit)
     if not channels:
         return
     p, q = config["max_input_lags"], config["max_feedback_lags"]
-    affine = _design(train, p, q)
+    if affine is None:
+        affine = _design(train, p, q)
     scale = np.std(targets, axis=0)
     scaled = targets / np.where(scale > 0, scale, 1.0)
     upper = config["max_frequency"]
@@ -142,6 +144,62 @@ def _harmonic_trials(train, targets, config, channels=None):
         yield {"interacting_harmonics": tuple(zip(channels, map(float, frequencies)))}
 
 
+def _operand_trees(width):
+    leaves = [Node("variable", i) for i in range(width)]
+    nodes = list(leaves)
+    # Enumerate binary trees in layers. A depth-two tree has at least one
+    # child from the preceding layer.
+    previous = 0
+    for _ in range(2):
+        boundary = len(nodes)
+        for i in range(boundary):
+            for j in range(boundary):
+                if max(i, j) < previous:
+                    continue
+                for op in ("+", "-", "*"):
+                    if (op != "-" and j < i) or (op == "-" and i == j):
+                        continue
+                    node = Node("primitive", op, (nodes[i], nodes[j]))
+                    yield node
+                    nodes.append(node)
+        previous = boundary
+
+
+def _expression_phase_trials(train, targets, config):
+    budget = config["max_phase_expressions"]
+    if not budget:
+        return
+    x = np.vstack([x for x, _ in train])
+    nuisance = _design(train, config["max_input_lags"], config["max_feedback_lags"])
+    u, s, _ = np.linalg.svd(nuisance, full_matrices=False)
+    basis = u[:, s > np.finfo(float).eps * max(nuisance.shape) * s[0]]
+    target = targets - basis @ (basis.T @ targets)
+    scales = np.std(targets, axis=0)
+    target /= np.where(scales > 0, scales, 1.0)
+    shortlist = []
+    for index, tree in enumerate(islice(_operand_trees(x.shape[1]), budget)):
+        q = evaluate(tree, x, {})
+        with np.errstate(over="ignore"):
+            if not np.isfinite(q * config["max_frequency"]).all() or q.min() == q.max():
+                continue
+        error = np.inf
+        for frequency in np.linspace(0.0, config["max_frequency"], 9)[1:]:
+            phase = frequency * q
+            columns = np.column_stack((np.sin(phase), np.cos(phase)))
+            columns -= basis @ (basis.T @ columns)
+            weights = np.linalg.lstsq(columns, target, rcond=None)[0]
+            error = min(error, np.linalg.norm(target - columns @ weights))
+        shortlist.append((error, index, tree))
+        shortlist.sort(key=lambda item: item[:2])
+        del shortlist[4:]
+    for _, _, tree in shortlist:
+        augmented = [(np.column_stack((x, evaluate(tree, x, {}))), y) for x, y in train]
+        for feature in _harmonic_trials(
+            augmented, targets, config, channels=(x.shape[1],), affine=nuisance
+        ):
+            yield {"operand": tree, **feature}
+
+
 def _product_phase_trials(train, targets, config):
     width = train[0][0].shape[1]
     pairs = combinations_with_replacement(range(width), 2)
@@ -196,6 +254,7 @@ class VectorAffineHistoryRegressor:
         max_harmonic_pair_trials=0,
         max_interaction_trials=0,
         max_product_phase_trials=0,
+        max_phase_expressions=0,
     ):
         if any(
             type(v) is not int or v < 0
@@ -207,6 +266,7 @@ class VectorAffineHistoryRegressor:
                 max_harmonic_pair_trials,
                 max_interaction_trials,
                 max_product_phase_trials,
+                max_phase_expressions,
             )
         ):
             raise ValueError("lag and trial bounds must be nonnegative integers")
@@ -225,6 +285,7 @@ class VectorAffineHistoryRegressor:
             "max_frequency": float(max_frequency),
             "max_interaction_trials": max_interaction_trials,
             "max_product_phase_trials": max_product_phase_trials,
+            "max_phase_expressions": max_phase_expressions,
         }
 
     def fit(self, episodes, *, validation_data):
@@ -246,21 +307,40 @@ class VectorAffineHistoryRegressor:
             ({"product": pair} for pair in pairs),
             _harmonic_trials(train, targets, self.config),
             _product_phase_trials(train, targets, self.config),
+            _expression_phase_trials(train, targets, self.config),
         ):
             pair = feature.get("product")
             harmonics = _terms(feature)
             interaction = "interacting_harmonics" in feature
             with np.errstate(over="ignore", invalid="ignore"):
                 tr = [
-                    (self._augment(x, pair, harmonics, interaction), y)
+                    (
+                        self._augment(
+                            x, pair, harmonics, interaction, feature.get("operand")
+                        ),
+                        y,
+                    )
                     for x, y in train
                 ]
                 va = [
-                    (self._augment(x, pair, harmonics, interaction), y)
+                    (
+                        self._augment(
+                            x, pair, harmonics, interaction, feature.get("operand")
+                        ),
+                        y,
+                    )
                     for x, y in valid
                 ]
             if any(not np.isfinite(x).all() for x, _ in tr + va):
-                history.append({**feature, "status": "invalid_feature"})
+                history.append(
+                    {
+                        **{
+                            k: v.pack() if k == "operand" else v
+                            for k, v in feature.items()
+                        },
+                        "status": "invalid_feature",
+                    }
+                )
                 continue
             winner, records = self._fit_orders(tr, va, targets, scale, feature)
             history.extend(records)
@@ -269,6 +349,7 @@ class VectorAffineHistoryRegressor:
         if best is None:
             raise ValueError("no identifiable finite vector recurrence")
         self.intercept_, self.input_weights_, self.feedback_weights_ = best[1]
+        self.phase_operand_ = best[2].get("operand")
         self.product_ = best[2].get("product")
         self.harmonics_ = _terms(best[2])
         self.interaction_ = "interacting_harmonics" in best[2]
@@ -281,7 +362,11 @@ class VectorAffineHistoryRegressor:
         return self.harmonics_[0] if len(self.harmonics_) == 1 else None
 
     @staticmethod
-    def _augment(x, pair, harmonics, interaction):
+    def _augment(x, pair, harmonics, interaction, operand):
+        if operand is not None:
+            q = evaluate(operand, x, {})
+            phase = harmonics[0][1] * q
+            return np.column_stack((x, np.sin(phase), np.cos(phase)))
         if pair is not None:
             x = _with_product(x, pair)
         if harmonics:
@@ -306,7 +391,12 @@ class VectorAffineHistoryRegressor:
                         "feedback_lags": q,
                         "feedback": "full" if full else ("diagonal" if q else "none"),
                     }
-                    entry.update({k: list(v) for k, v in feature.items()})
+                    entry.update(
+                        {
+                            k: v.pack() if k == "operand" else list(v)
+                            for k, v in feature.items()
+                        }
+                    )
                     history.append(entry)
                     coefficients = np.zeros((design.shape[1], ny))
                     count = 0
@@ -340,6 +430,7 @@ class VectorAffineHistoryRegressor:
                         score = error + self.config["penalty"] * (
                             count
                             + int("product" in feature)
+                            + (cost(feature["operand"]) if "operand" in feature else 0)
                             + 4 * len(_terms(feature))
                             + 4 * int("interacting_harmonics" in feature)
                         )
@@ -374,7 +465,13 @@ class VectorAffineHistoryRegressor:
         ):
             raise ValueError("input width differs from fitted model")
         return self._rollout(
-            self._augment(x, self.product_, self.harmonics_, self.interaction_),
+            self._augment(
+                x,
+                self.product_,
+                self.harmonics_,
+                self.interaction_,
+                self.phase_operand_,
+            ),
             self.intercept_,
             self.input_weights_,
             self.feedback_weights_,
@@ -410,6 +507,10 @@ class VectorAffineHistoryRegressor:
                 w = self.harmonics_[0][1]
                 expressions = ["q[t]", f"sin({w} * q[t])", f"cos({w} * q[t])"]
                 lines.insert(1, f"q[t] = x[t][{i}] * x[t][{j}]")
+            if self.phase_operand_ is not None:
+                w = self.harmonics_[0][1]
+                expressions = [f"sin({w} * q[t])", f"cos({w} * q[t])"]
+                lines.insert(1, f"q[t] = {render(self.phase_operand_)}")
             if self.interaction_:
                 expressions.extend(
                     f"{a} * {b}" for a, b in product(expressions[:2], expressions[2:])
@@ -421,7 +522,10 @@ class VectorAffineHistoryRegressor:
         path = Path(directory)
         path.mkdir(parents=True, exist_ok=True)
         data = {
-            "schema": 6,
+            "schema": 7,
+            "operand": self.phase_operand_.pack()
+            if self.phase_operand_ is not None
+            else None,
             "interaction": self.interaction_,
             "harmonics": self.harmonics_,
             "product": self.product_,
@@ -438,7 +542,7 @@ class VectorAffineHistoryRegressor:
     @classmethod
     def load(cls, directory):
         data = json.loads((Path(directory) / "vector_history.json").read_text())
-        if data["schema"] not in (1, 2, 3, 4, 5, 6):
+        if data["schema"] not in (1, 2, 3, 4, 5, 6, 7):
             raise ValueError("unsupported vector history schema")
         model = cls(**data["config"])
         c, b, a = (
@@ -506,15 +610,33 @@ class VectorAffineHistoryRegressor:
             ):
                 raise ValueError("invalid stored input product")
             pair = tuple(pair)
+        operand = None
+        if data["schema"] >= 7 and data["operand"] is not None:
+            operand = Node.unpack(data["operand"])
+            validate(operand, ("+", "-", "*"), {}, features=width)
+            if (
+                pair is not None
+                or len(terms) != 1
+                or not model.config["max_phase_expressions"]
+                or operand.kind != "primitive"
+                or any(n.kind not in ("variable", "primitive") for n in operand.walk())
+                or any(
+                    grand.children
+                    for child in operand.children
+                    for grand in child.children
+                )
+            ):
+                raise ValueError("invalid stored phase operand")
         prior = -1
         for term in terms:
             if (
                 not isinstance(term, list)
                 or len(term) != 2
                 or type(term[0]) is not int
-                or (pair is not None and term[0] != width)
+                or ((pair is not None or operand is not None) and term[0] != width)
                 or (
                     pair is None
+                    and operand is None
                     and not prior
                     < term[0]
                     < min(width, model.config["max_harmonic_trials"])
@@ -526,6 +648,7 @@ class VectorAffineHistoryRegressor:
             prior = term[0]
         model.interaction_ = interaction
         model.harmonics_ = tuple(tuple(term) for term in terms)
+        model.phase_operand_ = operand
         model.product_ = pair
         model.intercept_, model.input_weights_, model.feedback_weights_ = c, b, a
         model.history_ = data["search"]

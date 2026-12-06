@@ -51,6 +51,10 @@ def generator(seed, family):
             last[1] += np.sin(other * u * v + phase) + 0.3 * u * v
         elif family == "sum_phase":
             last[0] += np.cos(omega * (u * u + v * v) + phase)
+        elif family == "signed_phase":
+            last[1] += np.sin(other * (u * v - v) + phase)
+        elif family == "exponential_phase":
+            last[0] += np.cos(omega * np.exp(u + v))
         return last
 
     return step, reset, (c, b, a)
@@ -64,14 +68,24 @@ def evaluate(
     compare_pairs=False,
     compare_interactions=False,
     compare_product_phases=False,
+    compare_expression_phases=False,
 ):
     if not audit_only:
         out.mkdir(parents=True, exist_ok=False)
     rows = []
     families = ("coupled", "diagonal", "nonlinear")
+    compare_product_phases = compare_product_phases or compare_expression_phases
     compare_interactions = compare_interactions or compare_product_phases
     compare_pairs = compare_pairs or compare_interactions
-    if compare_product_phases:
+    if compare_expression_phases:
+        families = (
+            "coupled",
+            "chirp",
+            "sum_phase",
+            "signed_phase",
+            "exponential_phase",
+        )
+    elif compare_product_phases:
         families = ("coupled", "periodic_product", "chirp", "cross_phase", "sum_phase")
     elif compare_interactions:
         families = (
@@ -114,7 +128,13 @@ def evaluate(
                 interaction_trials = int(
                     compare_product_phases or (compare_interactions and extended)
                 )
-                phase_trials = 3 if compare_product_phases and extended else 0
+                phase_trials = (
+                    3
+                    if compare_expression_phases
+                    or (compare_product_phases and extended)
+                    else 0
+                )
+                expression_trials = 256 if compare_expression_phases and extended else 0
                 run = out / f"{family}-{seed}-{extended}"
                 step, reset, (c, b, a) = generator(seed, family)
                 if not audit_only:
@@ -135,6 +155,7 @@ def evaluate(
                             max_harmonic_pair_trials=pair_trials,
                             max_interaction_trials=interaction_trials,
                             max_product_phase_trials=phase_trials,
+                            max_phase_expressions=expression_trials,
                         ),
                     )
                     (run / "elapsed.json").write_text(
@@ -148,6 +169,8 @@ def evaluate(
                 )
                 if compare_product_phases:
                     test_seed = 178900
+                if compare_expression_phases:
+                    test_seed = 227300
                 rng = np.random.default_rng(test_seed + seed)
                 errors = []
                 for _ in range(12):
@@ -193,6 +216,11 @@ def evaluate(
                             if compare_product_phases
                             else {}
                         ),
+                        **(
+                            {"max_phase_expressions": expression_trials}
+                            if compare_expression_phases
+                            else {}
+                        ),
                         "max_harmonic_trials": harmonic_trials,
                         "max_product_trials": product_trials,
                         "challenge": challenge_callable(
@@ -201,7 +229,9 @@ def evaluate(
                             predict=frozen.predict,
                             bounds=[(-1, 1)] * 2,
                             seed=(
-                                162810
+                                224310
+                                if compare_expression_phases
+                                else 162810
                                 if compare_product_phases
                                 else 114900
                                 if compare_interactions
@@ -254,6 +284,7 @@ if __name__ == "__main__":
     group.add_argument("--compare-pairs", action="store_true")
     group.add_argument("--compare-interactions", action="store_true")
     group.add_argument("--compare-product-phases", action="store_true")
+    group.add_argument("--compare-expression-phases", action="store_true")
     args = p.parse_args()
     evaluate(
         args.out,
@@ -263,4 +294,5 @@ if __name__ == "__main__":
         args.compare_pairs,
         args.compare_interactions,
         args.compare_product_phases,
+        args.compare_expression_phases,
     )

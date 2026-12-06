@@ -239,3 +239,28 @@ def test_composed_periodic_operand(tmp_path):
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError, match="stored harmonic"):
         model.load(tmp_path)
+
+
+def test_phase_expression_search_and_reload(tmp_path):
+    rng = np.random.default_rng(772)
+
+    def episode(n):
+        x = rng.uniform(-1, 1, (n, 2))
+        phase = 4.12 * (x[:, 0] ** 2 + x[:, 1] ** 2)
+        y = x.copy()
+        y[:, 1] += np.cos(phase + 0.23)
+        return x, y
+
+    model = VectorAffineHistoryRegressor(max_phase_expressions=256, max_feedback_lags=0)
+    model.fit([episode(164)], validation_data=[episode(50)])
+    assert model.phase_operand_ is not None
+    assert 1 <= sum("operand" in row for row in model.history_) <= 4
+    model.save(tmp_path)
+    x, y = episode(95)
+    np.testing.assert_allclose(model.load(tmp_path).predict(x), y, atol=1e-10, rtol=0.0)
+    path = tmp_path / "vector_history.json"
+    data = json.loads(path.read_text())
+    data["operand"] = ["primitive", "+", [["variable", 0, []], ["variable", 2, []]]]
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="unbound leaf"):
+        model.load(tmp_path)
