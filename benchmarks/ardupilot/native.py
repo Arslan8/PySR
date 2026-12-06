@@ -28,18 +28,21 @@ def compile_library(source, out, implementation, wrapper, *, extra_flags=()):
         f"-I{paths}",
         *extra_flags,
     ]
-    obj = out / "implementation.o"
-    subprocess.run(
-        [*flags, "-fvisibility=hidden", "-c", paths / implementation, "-o", obj],
-        check=True,
-    )
+    objects = []
+    if implementation is not None:
+        obj = out / "implementation.o"
+        subprocess.run(
+            [*flags, "-fvisibility=hidden", "-c", paths / implementation, "-o", obj],
+            check=True,
+        )
+        objects.append(obj)
     lib = out / "functions.so"
     subprocess.run(
         [
             *flags,
             "-shared",
-            Path(__file__).with_name(wrapper),
-            obj,
+            Path(__file__).parent / wrapper,
+            *objects,
             "-Wl,--gc-sections,-z,defs",
             "-o",
             lib,

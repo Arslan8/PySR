@@ -1,0 +1,6 @@
+{"function": "hz_to_nsec", "body_hash": "9a4cb9e366f40442b031fe22e8a74b0fef75a432ec04a06b450d5be8f6ab1d3c", "status": "source_agreement", "equation": "1000000000 // x", "queries": 140}
+{"function": "nsec_to_hz", "body_hash": "9d6630fd0782051fcfe9353e315feff792bd36e57d192b7eeb8f170dd55f08fb", "status": "source_agreement", "equation": "1000000000 // x", "queries": 140}
+{"function": "usec_to_nsec", "body_hash": "b466131e433e8fb9d30ea22c62e7d3db27baa75a32cdf905236a9bd5ba6da2be", "status": "source_agreement", "equation": "(1000 * x) mod 2^32", "queries": 140}
+{"function": "nsec_to_usec", "body_hash": "7e020741e62ac6d4a12bc9984ae412e9e3f8de0138f3d4481319abe008563e16", "status": "source_agreement", "equation": "x // 1000", "queries": 150}
+{"function": "hz_to_usec", "body_hash": "cdebc8047275f92873c78a8b0fc63f1920fc1e712523b80bf95740985cc52860", "status": "source_agreement", "equation": "1000000 // x", "queries": 140}
+{"function": "usec_to_hz", "body_hash": "e785e8a3db89c172bb4850f5dadd1489b4c2f40233d8ea0359ff397d7b909644", "status": "source_agreement", "equation": "1000000 // x", "queries": 140}

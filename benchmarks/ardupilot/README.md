@@ -367,3 +367,37 @@ int16 value exactly. This argument covers finite int16 streams of arbitrary
 length from construction. Midstream reset and floating-point inputs have
 separate semantics outside this check.
 [Upstream filter](https://github.com/ArduPilot/ardupilot/blob/2a3dc4b7bf2507120f7378a7b2fde73185e0c325/libraries/Filter/ModeFilter.cpp)
+
+### Checkpoint 010 — inventory-backed unsigned conversions
+
+```bash
+python benchmarks/ardupilot/unsigned_input.py --source "$ARDUPILOT_SOURCE" --inventory ap-index --out new-unsigned-run
+```
+
+The batch scans the pinned `AP_Math.h` for unary constexpr functions with
+a named uint32_t argument and uint32_t result. It checks each definition
+against the source inventory by path, line and body hash, and generates a
+native binding for each supported body. The current audit supports a single
+unsigned multiplication or quotient involving the argument and a named
+positive unsigned constant. This source restriction selects the batch. The
+fitter receives only a callable and the word width.
+
+The search fits three families: modular affine maps, integer division by a
+constant, and integer division of a constant by the input. For a candidate
+of the second kind it queries the first positive quotient by binary search.
+It rejects candidates that disagree on the observations, including probes
+near powers of two and additional random words. The positive input domain
+excludes the zero denominator in frequency-to-period conversions.
+
+The runner reloads the fitted coefficients and compares the output with
+the compiled implementation at every integer from 1 through 65,535 and at
+2,048 seeded 32-bit inputs per function. For the source audit it obtains
+the multiplier or divisor from the compiler, with static assertions on its
+unsigned type and range, and compares it with the frozen model. The operand
+order distinguishes the two kinds of quotient. Multiplication followed by
+conversion to uint32_t gives the low 32 bits even if the native intermediate
+is wider. For these six definitions the audit therefore covers all positive
+uint32_t inputs. Pairs with identical equations count as separate source
+definitions with the same behavior. This batch does not count all source
+definitions as distinct algorithms.
+[Inventory identities, equations and verification results](checkpoints/010/results.json)

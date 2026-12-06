@@ -1,0 +1,140 @@
+{
+  "commit": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "domain": [
+    1,
+    4294967295
+  ],
+  "small_domain": [
+    1,
+    65535
+  ],
+  "wide_calls_per_target": 2048,
+  "results": [
+    {
+      "path": "libraries/AP_Math/AP_Math.h",
+      "line": 269,
+      "end_line": 272,
+      "signature": "hz_to_nsec(uint32_t freq)",
+      "parse_error": false,
+      "body_hash": "9a4cb9e366f40442b031fe22e8a74b0fef75a432ec04a06b450d5be8f6ab1d3c",
+      "function": "hz_to_nsec",
+      "status": "source_agreement",
+      "model": {
+        "bits": 32,
+        "operation": "reciprocal",
+        "coefficient": 1000000000,
+        "offset": 0
+      },
+      "equation": "1000000000 // x",
+      "resolved_constant": 1000000000,
+      "source_operation": "reciprocal",
+      "small_domain_failures": 0,
+      "wide_failures": 0
+    },
+    {
+      "path": "libraries/AP_Math/AP_Math.h",
+      "line": 274,
+      "end_line": 277,
+      "signature": "nsec_to_hz(uint32_t nsec)",
+      "parse_error": false,
+      "body_hash": "9d6630fd0782051fcfe9353e315feff792bd36e57d192b7eeb8f170dd55f08fb",
+      "function": "nsec_to_hz",
+      "status": "source_agreement",
+      "model": {
+        "bits": 32,
+        "operation": "reciprocal",
+        "coefficient": 1000000000,
+        "offset": 0
+      },
+      "equation": "1000000000 // x",
+      "resolved_constant": 1000000000,
+      "source_operation": "reciprocal",
+      "small_domain_failures": 0,
+      "wide_failures": 0
+    },
+    {
+      "path": "libraries/AP_Math/AP_Math.h",
+      "line": 279,
+      "end_line": 282,
+      "signature": "usec_to_nsec(uint32_t usec)",
+      "parse_error": false,
+      "body_hash": "b466131e433e8fb9d30ea22c62e7d3db27baa75a32cdf905236a9bd5ba6da2be",
+      "function": "usec_to_nsec",
+      "status": "source_agreement",
+      "model": {
+        "bits": 32,
+        "operation": "affine",
+        "coefficient": 1000,
+        "offset": 0
+      },
+      "equation": "(1000 * x) mod 2^32",
+      "resolved_constant": 1000,
+      "source_operation": "affine",
+      "small_domain_failures": 0,
+      "wide_failures": 0
+    },
+    {
+      "path": "libraries/AP_Math/AP_Math.h",
+      "line": 284,
+      "end_line": 287,
+      "signature": "nsec_to_usec(uint32_t nsec)",
+      "parse_error": false,
+      "body_hash": "7e020741e62ac6d4a12bc9984ae412e9e3f8de0138f3d4481319abe008563e16",
+      "function": "nsec_to_usec",
+      "status": "source_agreement",
+      "model": {
+        "bits": 32,
+        "operation": "divide",
+        "coefficient": 1000,
+        "offset": 0
+      },
+      "equation": "x // 1000",
+      "resolved_constant": 1000,
+      "source_operation": "divide",
+      "small_domain_failures": 0,
+      "wide_failures": 0
+    },
+    {
+      "path": "libraries/AP_Math/AP_Math.h",
+      "line": 289,
+      "end_line": 292,
+      "signature": "hz_to_usec(uint32_t freq)",
+      "parse_error": false,
+      "body_hash": "cdebc8047275f92873c78a8b0fc63f1920fc1e712523b80bf95740985cc52860",
+      "function": "hz_to_usec",
+      "status": "source_agreement",
+      "model": {
+        "bits": 32,
+        "operation": "reciprocal",
+        "coefficient": 1000000,
+        "offset": 0
+      },
+      "equation": "1000000 // x",
+      "resolved_constant": 1000000,
+      "source_operation": "reciprocal",
+      "small_domain_failures": 0,
+      "wide_failures": 0
+    },
+    {
+      "path": "libraries/AP_Math/AP_Math.h",
+      "line": 294,
+      "end_line": 297,
+      "signature": "usec_to_hz(uint32_t usec)",
+      "parse_error": false,
+      "body_hash": "e785e8a3db89c172bb4850f5dadd1489b4c2f40233d8ea0359ff397d7b909644",
+      "function": "usec_to_hz",
+      "status": "source_agreement",
+      "model": {
+        "bits": 32,
+        "operation": "reciprocal",
+        "coefficient": 1000000,
+        "offset": 0
+      },
+      "equation": "1000000 // x",
+      "resolved_constant": 1000000,
+      "source_operation": "reciprocal",
+      "small_domain_failures": 0,
+      "wide_failures": 0
+    }
+  ]
+}
