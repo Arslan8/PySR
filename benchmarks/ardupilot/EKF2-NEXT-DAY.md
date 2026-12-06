@@ -80,3 +80,8 @@ mixed velocity, position and height channels in the complete fusion member.
 Channel mapping and update order were recovered from native calls. The next
 coupling target is propagation of state and covariance between observations.
 [Mixed-fusion evidence and limitations](checkpoints/044/README.md)
+
+**Checkpoint 045 outcome.** A fitted full covariance predictor now runs between
+mixed updates. The ledger records sampled agreement for **7/222 (3.15%)** EKF2
+definitions. The next missing part of the prediction cycle is native strapdown
+state integration. [Equations, scope and replay](checkpoints/045/README.md)

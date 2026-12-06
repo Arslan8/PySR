@@ -1,0 +1,52 @@
+{
+  "fusion_wrapper_sha256": "a94cde1fe7c08d9840dec80b574d1e491f576c3eb6b41e3281e62c4f2d33a403",
+  "coupled": {
+    "seed": 4503,
+    "episodes": 32,
+    "steps": 96,
+    "failures": 0,
+    "first_failure": null,
+    "accepted_group_masks": [
+      762,
+      273,
+      427,
+      261,
+      460,
+      298,
+      342,
+      249
+    ],
+    "max_abs_state_cov_height_rate_diagnostics": [
+      4.4355630279824254e-12,
+      1.3271606036369121e-12,
+      1.493805079633148e-13,
+      5.1386450650170445e-11
+    ]
+  },
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "wrapper_sha256": "66f875c5b64bed7f43c134fb6b69a501e64772bbe92a29fdf776a46fee53c881",
+  "atol": 1e-09,
+  "training_calls": 9600,
+  "independent": {
+    "seed": 4501,
+    "episodes": 1024,
+    "steps": 1,
+    "failures": 0,
+    "max_abs_covariance_height_rate": [
+      3.175237850427948e-14,
+      3.552713678800501e-15
+    ],
+    "first_failure": null
+  },
+  "rollout": {
+    "seed": 4502,
+    "episodes": 32,
+    "steps": 64,
+    "failures": 0,
+    "max_abs_covariance_height_rate": [
+      3.291233952040784e-10,
+      1.1723955140041653e-13
+    ],
+    "first_failure": null
+  }
+}

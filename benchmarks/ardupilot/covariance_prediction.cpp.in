@@ -1,0 +1,40 @@
+#include <AP_Math/AP_Math.h>
+#include <cstring>
+@LIMIT@
+template<typename T>
+@CLAMP@
+struct NavEKF2_core {
+    using Matrix24=ftype[24][24]; using Vector24=ftype[24]; using Vector25=ftype[25];
+    using Vector5=ftype[5]; using Vector8=ftype[8]; using Vector23=ftype[23];
+    struct {Vector3F velocity,gyro_bias,gyro_scale; ftype accel_zbias; QuaternionF quat;} stateStruct;
+    struct {Vector3F delVel,delAng; ftype delAngDT;} imuDataDelayed;
+    struct Config {
+        float _windVelProcessNoise=.1f,_wndVarHgtRateScale=0,_gyroBiasProcessNoise=.02f,
+        _accelBiasProcessNoise=.01f,_gyroScaleProcessNoise=.003f,_magEarthProcessNoise=.002f,
+        _magBodyProcessNoise=.002f,_gyrNoise=.015f,_accNoise=.4f,_magNoise=.05f;
+    } config;
+    Config *frontend=&config;
+    struct {bool get_takeoff_expected()const{return false;}} dal;
+    enum {AID_NONE,PV_AidingMode}; static constexpr uint8_t stateIndexLim=23;
+    bool inhibitMagStates=false,inhibitWindStates=false,lastInhibitMagStates=false,needMagBodyVarReset=false;
+    Matrix24 P{},nextP{}; ftype dtEkfAvg=.01,dt=0,hgtRate=0;
+    @ZERO_RANGE@
+    void CopyCovariances(); void ConstrainVariances(); void CovariancePrediction();
+    void zeroRows(Matrix24&,uint8_t,uint8_t); void zeroCols(Matrix24&,uint8_t,uint8_t);
+};
+@MEMBERS@
+extern "C" double propagate(const double *u,double *p,double h) {
+    NavEKF2_core c{};
+    c.stateStruct.quat=QuaternionF(u);
+    c.imuDataDelayed.delAng=Vector3F(u[4],u[5],u[6]);
+    c.imuDataDelayed.delVel=Vector3F(u[7],u[8],u[9]);
+    c.imuDataDelayed.delAngDT=u[10];
+    c.stateStruct.gyro_bias=Vector3F(u[11],u[12],u[13]);
+    c.stateStruct.gyro_scale=Vector3F(u[14],u[15],u[16]);
+    c.stateStruct.accel_zbias=u[17]; c.stateStruct.velocity.z=u[18];
+    c.hgtRate=h;
+    memcpy(c.P,p,sizeof(c.P));
+    c.CovariancePrediction();
+    memcpy(p,c.P,sizeof(c.P));
+    return c.hgtRate;
+}

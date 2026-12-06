@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "045/results.json": "5387910a33b40023de58cc3990b8deca09fbb181a06eff7a393fadf6210acbce"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 885,
+        "body_hash": "6f11f7230b444bab15e41b6a74d58fd93caed55d5ce801ae25806bd9b843c683"
+      },
+      "artifact": "045/results.json",
+      "record": [
+        "independent"
+      ],
+      "evidence": "sampled",
+      "domain": "1024 sampled full 24-state covariance updates with random unit quaternion, IMU increments, biases and dt, fixed noise, no inhibition, height-rate scaling or resets. Positive-semidefinite priors and 1e-9 absolute tolerance."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 885,
+        "body_hash": "6f11f7230b444bab15e41b6a74d58fd93caed55d5ce801ae25806bd9b843c683"
+      },
+      "artifact": "045/results.json",
+      "record": [
+        "rollout"
+      ],
+      "evidence": "sampled",
+      "domain": "32 independent sequences of 64 covariance updates carrying all covariance entries and height rate at randomized operating points."
+    },
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_core.cpp",
+        "line": 885,
+        "body_hash": "6f11f7230b444bab15e41b6a74d58fd93caed55d5ce801ae25806bd9b843c683"
+      },
+      "artifact": "045/results.json",
+      "record": [
+        "coupled"
+      ],
+      "evidence": "sampled",
+      "domain": "32 independent 96-step episodes of covariance prediction followed by mixed fusion, separate state/covariance feedback and exact fault/acceptance flags. No inertial strapdown state propagation."
+    }
+  ]
+}
