@@ -1,0 +1,48 @@
+// The runner inserts hash-verified native code at the marked locations.
+#include <AP_Math/AP_Math.h>
+#include <cstdlib>
+#include <cstring>
+@LIMIT@
+template <typename T>
+@CONSTRAIN@
+static_assert(sizeof(ftype) == sizeof(double));
+struct Slice {
+    ftype P[24][24], KHP[24][24], Kfusion[28], dtEkfAvg = 0.01;
+    uint8_t stateIndexLim = 23;
+    enum { AID_NONE, PV_AidingMode }; // fixed aided mode
+    // Unreachable in this probe's fixed aiding mode.
+    static void zeroRows(ftype (&)[24][24], int, int) { std::abort(); }
+    static void zeroCols(ftype (&)[24][24], int, int) { std::abort(); }
+    @SYMMETRY@
+    @VARIANCES@
+    bool observe(double *statesArray, double z, double variance, unsigned flags) {
+        struct {
+            Vector3F position;
+            Vector3F angErr;
+        } stateStruct;
+        stateStruct.position.z = statesArray[8];
+        struct { bool get_touchdown_expected() { return false; } } dal;
+        enum { HGT_SOURCE_BARO, activeHgtSource = HGT_SOURCE_BARO };
+        const int obsIndex = 5, stateIndex = 3 + obsIndex;
+        const bool inhibitMagStates = flags & 1, inhibitWindStates = flags & 2;
+        ftype velPosObs[6]{}, innovVelPos[6]{}, varInnovVelPos[6]{}, R_OBS[6]{}, SK;
+        velPosObs[5] = z;
+        R_OBS[5] = variance;
+        @INNOVATION@
+        @FUSION@
+        // Mirror the upstream union's first three state slots after angErr.zero().
+        memcpy(statesArray, &stateStruct.angErr.x, 3 * sizeof(ftype));
+        @STATE@
+        }
+        return healthyFusion;
+    }
+};
+extern "C" bool observe(double *state, double *covariance, double *gain,
+                        double z, double variance, unsigned flags) {
+    Slice s{};
+    memcpy(s.P, covariance, sizeof(s.P));
+    const bool healthy = s.observe(state, z, variance, flags);
+    memcpy(covariance, s.P, sizeof(s.P));
+    memcpy(gain, s.Kfusion, 24 * sizeof(double));
+    return healthy;
+}

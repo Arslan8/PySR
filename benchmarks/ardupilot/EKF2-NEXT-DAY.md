@@ -55,3 +55,9 @@ for height, variance, timestamp and update/skip behavior. An equality failure
 from the pilot and the source-assisted evaluation-order choice are documented.
 The outstanding native target in this plan is the accepted barometric
 observation in `FuseVelPosNED`. [Recorded evidence](checkpoints/039/results.json)
+
+**Checkpoint 040 outcome.** The isolated aided barometric update passed the
+one-step and feedback tests, including off-diagonal covariance entries and
+both magnetic and wind inhibition flags. The next integration boundary is
+the upstream measurement gate and the downstream quaternion correction.
+[Probe scope, equations and replay command](checkpoints/040/README.md)
