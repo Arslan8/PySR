@@ -131,3 +131,32 @@ arbitrary frequencies and other numeric specializations remain open.
 ```bash
 PYTHON_JULIACALL_THREADS=1 OPENBLAS_NUM_THREADS=1 python benchmarks/ardupilot/feedback_input.py --source "$ARDUPILOT_SOURCE" --out new-feedback-run
 ```
+
+### Checkpoint 004 — live byte-buffer functions
+
+With the pinned ArduPilot checkout and build dependencies described above, run
+
+```bash
+python benchmarks/ardupilot/byte_input.py --source "$ARDUPILOT_SOURCE" --out new-byte-run
+```
+
+The runner compiles upstream `AP_Math/crc.cpp`. For each function it passes
+a callable and unsigned result width to `fit_byte_callable`. Non-buffer
+arguments have the fixed values in `byte_probe.cpp`. Training calls the
+function on the empty buffer and on 512 generated prefixes. The previous
+prefix output is the candidate state. The learner tries an affine update
+modulo the output word size, then an affine update over individual bits
+using XOR. It solves for the coefficients from observed transitions.
+These two operator families are supplied priors. Their fitted coefficients
+and initial states come from live calls. This path runs independently of
+the scalar PySR equation search.
+
+After serialization and reload, the runner compares each fitted model
+bit-for-bit against the compiled function. Checkpoint 004 matched 17 of 19
+functions on all 65,793 byte strings of length zero through two. Each also
+matched on 256 sampled longer strings. The exhaustive claim is limited to
+the short strings and the parameter values in the wrapper. Both candidate
+families failed training on `crc_sum8_with_carry` and `crc_fletcher16`.
+See [per-function decisions](checkpoints/004/progress.jsonl) and
+[fitted models](checkpoints/004/models.json). Each new run also writes
+every training query to the target's `queries.jsonl`.
