@@ -104,7 +104,7 @@ class RecursiveTensorPySRRegressor(RecursivePySRRegressor):
             "body": body.pack(),
         }
         evidence.update(induction_seconds=time.monotonic() - started, **statistics)
-        return self._fit_rounds(X, y, V, target, started, initial=(d, evidence))
+        return self._fit_rounds(X, y, V, target, started, initial=[(d, evidence)])
 
     def _compatible_seed(self, tree, active):
         # Ordinary composite bodies expand into expressions. Indexed loops still

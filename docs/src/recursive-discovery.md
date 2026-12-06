@@ -2,6 +2,30 @@
 
 `pysr.recursive.RecursivePySRRegressor` takes numerical observations of one scalar output. A fresh PySR search evolves trees using primitives and any operators discovered in earlier rounds. Each learned operator takes expression arguments. For instance, a unary operator discovered on a feature can subsequently take a product, a constant, or another learned call as its argument.
 
+## Workload independence
+
+The installed `pysr.recursive` package takes numerical observations or a
+callable with an input contract. Keep reference implementations, native
+bindings, source-specific scheduling, target formulas and previous benchmark
+checkpoints in external evaluators. Source-assisted comparisons should be
+reported separately from discovery using only observed outputs.
+
+For a scalar callable, `recover_callable` accepts one bound per argument.
+Omit `source` to probe an opaque function, including a builtin or native
+binding. Supplying a source path records its digest for provenance. A
+guide for indexed search changes candidate order. Omitting it runs the
+same grammar. A compatible transferred vector definition may be tried
+alongside automatically proposed components, within the active library
+budget. An incompatible definition gets a recorded rejection. Selection
+still uses complete-model performance and complexity.
+
+The synthetic portability benchmark supplies no source, workload checkpoints,
+target labels or fitted operator library to the learner. It checks an
+installed wheel on a live scalar function and on generated indexed
+functions with absent and misleading guides. See the reproduction commands
+in `benchmarks/synthetic/README.md`.
+
+
 ## Run a search
 
 Install this checkout with `python -m pip install -e .`. From the repository root, run `python examples/recursive_discovery.py` for a complete single-task experiment. The example writes the registry, trial history, and selected models to `run_directory/model.json`.

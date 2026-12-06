@@ -1,7 +1,6 @@
 """Recover a numerical model by running a callable within a caller-specified domain."""
 
 import hashlib
-import inspect
 import json
 from pathlib import Path
 
@@ -47,10 +46,12 @@ def recover_callable(
         raise ValueError("resettable recovery uses the scalar input-history backend")
     if feedback and reset is None:
         raise ValueError("feedback requires a resettable callable")
-    code = (
-        Path(source).read_bytes()
+    # Explicit source is provenance only. Builtins and opaque native callables
+    # can be probed through the same entry point without inspectable Python code.
+    digest = (
+        hashlib.sha256(Path(source).read_bytes()).hexdigest()
         if source is not None
-        else inspect.getsource(function).encode()
+        else None
     )
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
@@ -61,7 +62,7 @@ def recover_callable(
             "__qualname__",
             getattr(function, "__name__", type(function).__name__),
         ),
-        "source_sha256": hashlib.sha256(code).hexdigest(),
+        "source_sha256": digest,
         "bounds": bounds.tolist(),
         "stateful": reset is not None,
         "training": training,

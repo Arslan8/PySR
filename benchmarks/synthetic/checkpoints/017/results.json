@@ -1,0 +1,129 @@
+{
+  "scalar": {
+    "equation": "f1(a0) = a0 * a0\ny = f1(x1 + x1 * x1) - f1(x0) * (-2.092576853493388 * (x0 - -1.2381761279813668))",
+    "expanded_equation": "(((x1 + (x1 * x1)) * (x1 + (x1 * x1))) - ((x0 * x0) * (-2.092576853493388 * (x0 - -1.2381761279813668))))",
+    "held_out_calls": 256,
+    "max_absolute_error": 1.6143213251989401,
+    "test_mse": 0.21628946307673658,
+    "budget_iterations": 36,
+    "fit_iterations": 36,
+    "source_digest": null,
+    "library_size": 2
+  },
+  "indexed": [
+    {
+      "seed": 0,
+      "hint": "absent",
+      "equation": "Y[i,j] = min_k(A[i,k] + B[k,j])",
+      "train_calls": 12,
+      "selection_calls": 6,
+      "held_out_calls": 64,
+      "max_absolute_error": 0.0,
+      "statistics": {
+        "compatible_candidates": 192,
+        "guided": false,
+        "exact_tolerance": 0.0,
+        "verified_early": true,
+        "training_candidates": 28,
+        "selection_candidates": 1,
+        "training_loss": 0.0,
+        "selection_loss": 0.0
+      }
+    },
+    {
+      "seed": 0,
+      "hint": "misleading",
+      "equation": "Y[i,j] = min_k(A[i,k] + B[k,j])",
+      "train_calls": 12,
+      "selection_calls": 6,
+      "held_out_calls": 64,
+      "max_absolute_error": 0.0,
+      "statistics": {
+        "compatible_candidates": 192,
+        "guided": true,
+        "exact_tolerance": 0.0,
+        "verified_early": true,
+        "training_candidates": 42,
+        "selection_candidates": 1,
+        "training_loss": 0.0,
+        "selection_loss": 0.0
+      }
+    },
+    {
+      "seed": 1,
+      "hint": "absent",
+      "equation": "Y[i,j] = min_k(A[i,k] - B[k,j])",
+      "train_calls": 12,
+      "selection_calls": 6,
+      "held_out_calls": 64,
+      "max_absolute_error": 0.0,
+      "statistics": {
+        "compatible_candidates": 192,
+        "guided": false,
+        "exact_tolerance": 0.0,
+        "verified_early": true,
+        "training_candidates": 32,
+        "selection_candidates": 1,
+        "training_loss": 0.0,
+        "selection_loss": 0.0
+      }
+    },
+    {
+      "seed": 1,
+      "hint": "misleading",
+      "equation": "Y[i,j] = min_k(A[i,k] - B[k,j])",
+      "train_calls": 12,
+      "selection_calls": 6,
+      "held_out_calls": 64,
+      "max_absolute_error": 0.0,
+      "statistics": {
+        "compatible_candidates": 192,
+        "guided": true,
+        "exact_tolerance": 0.0,
+        "verified_early": true,
+        "training_candidates": 46,
+        "selection_candidates": 1,
+        "training_loss": 0.0,
+        "selection_loss": 0.0
+      }
+    },
+    {
+      "seed": 11,
+      "hint": "absent",
+      "equation": "Y[i,j] = sum_k(A[i,k] * B[k,j])",
+      "train_calls": 12,
+      "selection_calls": 6,
+      "held_out_calls": 64,
+      "max_absolute_error": 0.0,
+      "statistics": {
+        "compatible_candidates": 192,
+        "guided": false,
+        "exact_tolerance": 0.0,
+        "verified_early": true,
+        "training_candidates": 37,
+        "selection_candidates": 1,
+        "training_loss": 0.0,
+        "selection_loss": 0.0
+      }
+    },
+    {
+      "seed": 11,
+      "hint": "misleading",
+      "equation": "Y[i,j] = sum_k(A[i,k] * B[k,j])",
+      "train_calls": 12,
+      "selection_calls": 6,
+      "held_out_calls": 64,
+      "max_absolute_error": 0.0,
+      "statistics": {
+        "compatible_candidates": 192,
+        "guided": true,
+        "exact_tolerance": 0.0,
+        "verified_early": true,
+        "training_candidates": 51,
+        "selection_candidates": 1,
+        "training_loss": 0.0,
+        "selection_loss": 0.0
+      }
+    }
+  ]
+}

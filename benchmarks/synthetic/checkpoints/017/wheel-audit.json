@@ -1,0 +1,14 @@
+{
+  "wheel": "pysr-2.7.3-py3-none-any.whl",
+  "sha256": "c0eb056411e3fdb684de23be226e458aa457a7663f01d6572b278dd10c46a46d",
+  "members_checked": 92,
+  "excluded_content_tokens": [
+    "ardupilot",
+    "arducopter",
+    "navekf"
+  ],
+  "source_checkout_excluded": true,
+  "additional_excluded_paths": [
+    "/tmp/ap-recovery"
+  ]
+}

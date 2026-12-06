@@ -75,8 +75,7 @@ class RecursiveVectorPySRRegressor(RecursiveTensorPySRRegressor):
             for name, rows in [("training", train), ("selection", selection)]
         }
         components = (
-            reuse_operator is None
-            and self.config["discover_components"]
+            self.config["discover_components"]
             and self.config["max_learned_operators"] > 0
         )
         self._proposals, self._count = propose(
@@ -87,48 +86,69 @@ class RecursiveVectorPySRRegressor(RecursiveTensorPySRRegressor):
             min(self.config["maxsize"], self.config["max_expanded_size"]),
             component_search=components,
         )
-        initial = None
-        if reuse_operator is not None:
-            if reuse_operator.arity != 2 or reuse_operator.dependencies:
-                raise ValueError(
-                    "transfer requires a closed binary primitive definition"
-                )
-            d = definition(reuse_operator.body, 2, {}, self.primitives, 64)
-            if d != reuse_operator:
-                raise ValueError("incompatible transferred definition")
-            initial = (
-                d,
-                {"source": "transferred vector definition", "body": d.body.pack()},
-            )
-        elif components and self._proposals:
+        initial = []
+        rejected = []
+        if components and self._proposals:
             candidate = self._proposals[0]
             body, binding = abstract(candidate)
             # Shared-transform proposals always visit the first operand first.
             if binding != (0, 1):
                 raise ValueError("unexpected vector proposal argument order")
             d = definition(body, 2, {}, self.primitives, 64)
-            initial = (
-                d,
-                {
-                    "source": "vector component search",
-                    "candidate": candidate.key,
-                    "body": body.pack(),
-                    "training_examples": len(train),
-                },
+            initial.append(
+                (
+                    d,
+                    {
+                        "source": "vector component search",
+                        "candidate": candidate.key,
+                        "body": body.pack(),
+                        "training_examples": len(train),
+                    },
+                )
             )
-        return self._fit_rounds(X, y, V, target, started, initial=initial)
+        if reuse_operator is not None:
+            evidence = {
+                "source": "transferred vector definition",
+                "body": reuse_operator.body.pack(),
+            }
+            try:
+                if reuse_operator.arity != 2 or reuse_operator.dependencies:
+                    raise ValueError(
+                        "transfer requires a closed binary primitive definition"
+                    )
+                d = definition(reuse_operator.body, 2, {}, self.primitives, 64)
+                if d != reuse_operator:
+                    raise ValueError("incompatible transferred definition")
+            except ValueError as exc:
+                rejected.append(
+                    dict(
+                        name=reuse_operator.name,
+                        status="rejected",
+                        reason=str(exc),
+                        **evidence,
+                    )
+                )
+            else:
+                if initial and initial[0][0] == d:
+                    initial[0][1]["also_transferred"] = True
+                else:
+                    initial.append((d, evidence))
+        return self._fit_rounds(
+            X, y, V, target, started, initial=initial, rejected=rejected
+        )
 
     def _seeds(self, active):
         if not self.equations_:
             trees = list(self._proposals)
-            if active:
+            for name in active:
                 args = tuple(Node("variable", i) for i in (0, 1))
-                component = Node("learned", active[0], args)
+                component = Node("learned", name, args)
                 # Also let a transferred call consume newly transformed inputs.
-                if (
-                    self.provenance_[component.value]["source"]
-                    == "transferred vector definition"
-                ):
+                if self.provenance_[component.value][
+                    "source"
+                ] == "transferred vector definition" or self.provenance_[
+                    component.value
+                ].get("also_transferred"):
                     unary = self.config["base_operators"].get(1, [])
                     for op in unary:
                         transformed = tuple(

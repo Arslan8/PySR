@@ -134,3 +134,36 @@ def test_rank_with_ties_and_transferred_binary_operator(tmp_path):
     )
     for a, b, y in rows[9:]:
         np.testing.assert_allclose(restored.predict(a, b), y)
+
+
+@pytest.mark.parametrize("hint_primitive", ["+", "-"])
+def test_transferred_hint_preserves_component_discovery(hint_primitive):
+    from pysr.recursive.expressions import definition
+
+    args = tuple(Node("argument", i) for i in (0, 1))
+    body = Node("primitive", "sum", (Node("primitive", hint_primitive, args),))
+    hint = definition(body, 2, {}, {"sum", hint_primitive}, 64)
+    rng = np.random.default_rng(75)
+    rows = []
+    for n in range(3, 15):
+        a, b = rng.normal(size=(2, n))
+        rows.append((a, b, [np.sum(a * b) ** 2]))
+    model = RecursiveVectorPySRRegressor(
+        base_operators={1: ["sum"], 2: ["+", "*"]},
+        discover_components=True,
+        transform_depth=0,
+        maxsize=16,
+        rounds=1,
+        total_search_budget=1,
+        max_learned_operators=1,
+        complexity_penalty=0.0,
+    )
+    model.fit(rows[:7], validation_data=rows[7:10], reuse_operator=hint)
+    decisions = model.discovery_history_[0]["decisions"]
+    assert any(
+        d.get("source") == "vector component search" and d["status"] == "provisional"
+        for d in decisions
+    )
+    assert any(d["name"] == hint.name and d["status"] == "rejected" for d in decisions)
+    for a, b, y in rows[10:]:
+        np.testing.assert_allclose(model.predict(a, b), y)

@@ -84,3 +84,27 @@ def test_feedback_selects_autonomous_recurrence(tmp_path):
     state.clear()
     np.testing.assert_allclose(restored.predict(x), [step(v) for v in x], atol=1e-11)
     np.testing.assert_equal(restored.predict([]), [])
+
+
+def test_opaque_callable_needs_no_source(tmp_path):
+    import math
+
+    class Estimator:
+        def fit(self, x, y, *, validation_data):
+            np.testing.assert_array_equal(y, [math.sin(v) for v in x[:, 0]])
+
+        def save(self, path):
+            pass
+
+    recover_callable(
+        math.sin,
+        [(-1, 1)],
+        output=tmp_path / "opaque",
+        training=12,
+        selection=4,
+        estimator=Estimator(),
+    )
+    assert (
+        json.loads((tmp_path / "opaque/manifest.json").read_text())["source_sha256"]
+        is None
+    )

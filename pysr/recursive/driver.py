@@ -221,7 +221,7 @@ class RecursivePySRRegressor:
             evaluate(source, V, self.operator_library_), evaluate(packed, V, trial)
         )
 
-    def _fit_rounds(self, X, y, V, target, started, *, initial=None):
+    def _fit_rounds(self, X, y, V, target, started, *, initial=(), rejected=()):
         cfg = self.config
         self.versions_ = versions()
         self.operator_library_ = {}
@@ -230,11 +230,13 @@ class RecursivePySRRegressor:
         self.provenance_ = {}
         library = self.operator_library_
         active = []
-        if initial is not None:
-            d, evidence = initial
+        initial_decisions = list(rejected)
+        for d, evidence in initial:
+            if d.name in library:
+                continue
             decision = dict(name=d.name, status="provisional", **evidence)
             if (
-                cfg["max_learned_operators"]
+                len(active) < cfg["max_learned_operators"]
                 and d.expanded_size <= cfg["max_expanded_size"]
             ):
                 try:
@@ -246,6 +248,7 @@ class RecursivePySRRegressor:
             else:
                 decision.update(status="rejected", reason="library or expansion bound")
             # Retain the inferred dimensions for flat prediction even on rejection.
+            initial_decisions.append(decision)
             library[d.name] = d
             self.provenance_[d.name] = dict(round=-1, last_used=-1, **decision)
         scale = self._loss_scale(target)
@@ -254,13 +257,15 @@ class RecursivePySRRegressor:
                 index < cfg["total_search_budget"] % cfg["rounds"]
             )
             seeds = self._seeds(active)
-            if index == 0 and initial is not None and active:
-                seed = Node(
-                    "learned",
-                    d.name,
-                    tuple(Node("variable", i) for i in range(d.arity)),
-                )
-                seeds[seed.key] = self._seed_text(seed)
+            if index == 0:
+                for name in active:
+                    d = library[name]
+                    seed = Node(
+                        "learned",
+                        name,
+                        tuple(Node("variable", i) for i in range(d.arity)),
+                    )
+                    seeds[seed.key] = self._seed_text(seed)
             event = {
                 "round": index,
                 "seed": cfg["random_state"] + index,
@@ -270,8 +275,8 @@ class RecursivePySRRegressor:
                 "candidates": [],
                 "decisions": [],
             }
-            if index == 0 and initial is not None:
-                event["decisions"].append(decision)
+            if index == 0:
+                event["decisions"].extend(initial_decisions)
             self.discovery_history_.append(event)
             pool = {r["tree"]: r for r in self.equations_}
             seen = set()
