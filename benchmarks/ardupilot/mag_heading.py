@@ -269,11 +269,12 @@ class NavigationHeading:
         self.memory = [d.copy(), d.copy()]
         self.event = {}
 
-    def step(self, k, j, ep, alignment, x, buf, p, now):
-        if alignment[6] or not alignment[7] or j % 7 != ep % 7:
+    def step(self, k, j, ep, alignment, x, buf, p, now, *, packet=None):
+        if alignment[6] or not alignment[7] or (packet is None and j % 7 != ep % 7):
             return p
         r = np.zeros(18)
-        r[:5] = [*self.measurement, self.dec, -self.dec]
+        measurement = self.measurement if packet is None else packet[10:13]
+        r[:5] = [*measurement, self.dec, -self.dec]
         r[5:10] = [ep % 2, 1, 0.3, 0.1, 0.4]
         r[11:18] = [0.05, x[8], 0, now, 1, 1, x[8]]
         d = self.memory[k]
@@ -292,6 +293,10 @@ class NavigationHeading:
             "delta_yaw": d[3],
             "quaternion": q[0].tolist(),
         }
+        if packet is not None:
+            event = self.event["native" if k == 0 else "fitted"]
+            event["measurement_ms"] = int(packet[13])
+            event["field"] = measurement.tolist()
         if k == 1:
             self.events.append(self.event)
         return p

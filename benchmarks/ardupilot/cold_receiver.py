@@ -22,14 +22,18 @@ def frozen(index, filename="model.json"):
 
 
 class Acquisition:
-    def __init__(self, model, geometry, *, ignore_wait=False):
+    def __init__(self, model, geometry, *, ignore_wait=False, harmonic=None):
         self.lane = gps_alignment.Lane()
         self.common = None
         self.model = model
         self.geometry = geometry
         self.ignore_wait = ignore_wait
         self.height = Node.unpack(frozen("054", "search.json")["reports"][-1]["tree"])
-        self.harmonic = HarmonicModel.unpack(frozen("015", "results.json")["model"])
+        self.harmonic = (
+            harmonic
+            if harmonic is not None
+            else HarmonicModel.unpack(frozen("015", "results.json")["model"])
+        )
 
     def external(self, r):
         if r[37] and self.common is None:

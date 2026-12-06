@@ -10,6 +10,7 @@ import attitude_readiness
 import cold_receiver
 import covariance_prediction
 import gps_alignment
+import mag_arrivals
 import mag_heading
 import numpy as np
 import post_reset
@@ -61,10 +62,20 @@ def experiment(args):
     native_receiver, _, _ = gps_alignment.oracle(
         args.source, args.inventory, args.out / "gps", cold=True
     )
+    reference_receiver = None
+    if args.reference_stage == "receiver":
+        reference_receiver, _, _ = gps_alignment.oracle(
+            args.source, args.inventory, args.out / "diagnostic_gps", cold=True
+        )
     run, _, hashes = aiding_reset.oracle(
         args.source, args.inventory, args.out / "controller"
     )
     machinery = post_reset.Replay(args.source, args.inventory, args.out / "navigation")
+    if args.reference_stage in ("propagation", "fusion", "observer"):
+        stages = list(machinery.fitted)
+        index = {"propagation": 1, "fusion": 3, "observer": 4}[args.reference_stage]
+        stages[index] = machinery.native[index]
+        machinery.fitted = tuple(stages)
     cov_native, _ = covariance_prediction.oracle(
         args.source,
         args.inventory,
@@ -100,14 +111,29 @@ def experiment(args):
         mag_heading.NavigationHeading(
             args.source, args.inventory, args.out / "magnetic"
         )
-        if args.magnetic_heading
+        if args.magnetic_heading or args.compass_arrivals
         else None
     )
+    if args.compass_arrivals:
+        read_compass, _ = mag_arrivals.oracle(
+            args.source, args.inventory, args.out / "compass_reader"
+        )
+        compass_model = cold_receiver.frozen("059", "reader.json")["model"]
+    harmonic = None
+    if args.rounded_phase:
+        from pysr.recursive.harmonic import RoundedPhaseModel
+
+        harmonic = RoundedPhaseModel.unpack(
+            cold_receiver.frozen("059", "earth.json")["model"]
+        )
+    compass_mismatches = compass_recalls = 0
     seed = args.seed
     rng = np.random.default_rng(seed)
     n = 384
     worst = np.zeros(7)
     alignment_error = 0.0
+    if args.reference_stage == "heading":
+        magnetic.fitted = magnetic.native
     first_tilt = []
     yaw_responses = []
     bad = acquired = rejected = passed = wrong = 0
@@ -164,6 +190,19 @@ def experiment(args):
         all_fitted = fitted_rows
         if magnetic:
             magnetic.start(x, ep)
+            if args.compass_arrivals:
+                arrivals, initial_stamp = mag_arrivals.generate(
+                    rows[:, 0].astype(np.int64), ep, seed, challenge=False
+                )
+                capacity = 1 + ep % 8
+                native_packets = read_compass(arrivals, capacity, initial_stamp)
+                fitted_packets = mag_arrivals.predict(
+                    arrivals, capacity, initial_stamp, compass_model
+                )
+                compass_mismatches += int(
+                    np.any(native_packets != fitted_packets, axis=1).sum()
+                )
+                compass_recalls += int(native_packets[:, 9].sum())
             warm = np.repeat(rows[:1], 64, axis=0)
             warm[:, 0:3] = ((int(rows[0, 0]) - np.arange(64, 0, -1) * 250) % 2**32)[
                 :, None
@@ -171,12 +210,15 @@ def experiment(args):
             warm[:, 25:28] = 0
             start = (int(warm[0, 0]) - 250) % 2**32
             native_receiver(warm, start, latest=True, unaided=True)
+            if reference_receiver:
+                reference_receiver(warm, start, latest=True, unaided=True)
             all_fitted = np.vstack((warm, fitted_rows))
             fitted_rows = all_fitted[len(warm) :]
         fitted = receiver_reset.fitted_reader(
             all_fitted,
             start,
             geom,
+            harmonic=harmonic,
             unaided=lambda states=states: states[1][5][14] != 0,
         )
         if magnetic:
@@ -191,7 +233,13 @@ def experiment(args):
             saved = []
             observer_trace = []
             for k, (control, stages) in enumerate(
-                ((run, machinery.native), (model.step, machinery.fitted))
+                (
+                    (run, machinery.native),
+                    (
+                        run if args.reference_stage == "controller" else model.step,
+                        machinery.fitted,
+                    ),
+                )
             ):
                 x, aux, buf, mem, p, d, height, last = states[k]
                 row = (native_rows if k == 0 else fitted_rows)[j]
@@ -199,17 +247,17 @@ def experiment(args):
                 row[35:37] = [x[8], buf[0, 9]]
                 mode = int(d[14])
                 now = int(row[0])
-                rx = (
-                    native_receiver(
+                reader = native_receiver if k == 0 else reference_receiver
+                if reader:
+                    rx = reader(
                         row[None, :],
                         start,
                         reset=j == 0 and not magnetic,
                         latest=True,
                         unaided=mode != 0,
                     )[0]
-                    if k == 0
-                    else next(fitted)
-                )
+                else:
+                    rx = next(fitted)
                 if last != rx[0] and rx[25]:
                     d[18] = 0
                 gate = h.copy()
@@ -240,7 +288,14 @@ def experiment(args):
                 x[3:9] = s[0]
                 buf[:, 4:] = s[1:]
                 if magnetic:
-                    p = magnetic.step(k, j, ep, ar, x, buf, p, now)
+                    if args.compass_arrivals:
+                        packet = (native_packets if k == 0 else fitted_packets)[j]
+                        if packet[9] and arrivals[j, 7] and not packet[3]:
+                            p = magnetic.step(
+                                k, j, ep, ar, x, buf, p, now, packet=packet
+                            )
+                    else:
+                        p = magnetic.step(k, j, ep, ar, x, buf, p, now)
                     if k == 0 and ar[6] and yaw_at is None:
                         yaw_at = j
                 mode = int(d[14])
@@ -259,7 +314,7 @@ def experiment(args):
                 u = np.r_[increments[j], 0.01, 0.01, rx[31:34], x[9:12], x[15], 0.01]
                 x, aux = stages[1](x, aux, u, mode != 1)
                 cov_input = np.r_[x[24:], u[:7], x[9:16], x[5], 0.01]
-                if k == 0:
+                if k == 0 or args.reference_stage == "covariance":
                     p, height = cov_native(np.r_[cov_input, mode], p, height)
                 else:
                     p, height = cov_fitted(cov_input, p, height)
@@ -390,6 +445,13 @@ def experiment(args):
         report["max_reset_difference"] = largest
         report["magnetic_resets"] = magnetic.events
         report["yaw_reset_frames"] = report.pop("yaw_acknowledgment_frames")
+    if args.compass_arrivals:
+        report["reader_mismatch_frames"] = compass_mismatches
+        report["reader_recalls"] = compass_recalls
+    if args.rounded_phase:
+        report["rounded_receiver_phase"] = True
+    if args.reference_stage:
+        report["diagnostic_native_stage_on_fitted_inputs"] = args.reference_stage
     dest = args.out / "results.json"
     if args.replay:
         if report != json.loads(dest.read_text()):
@@ -399,6 +461,7 @@ def experiment(args):
     print(json.dumps(report))
     if (
         bad
+        or compass_mismatches
         or acquired < 12
         or not rejected
         or not report.get("magnetic_reset_pass", True)
@@ -416,4 +479,28 @@ if __name__ == "__main__":
     modes.add_argument("--aligned-start", action="store_true")
     modes.add_argument("--magnetic-heading", action="store_true")
     p.add_argument("--replay", action="store_true")
-    experiment(p.parse_args())
+    modes.add_argument("--compass-arrivals", action="store_true")
+    p.add_argument(
+        "--reference-stage",
+        choices=[
+            "propagation",
+            "fusion",
+            "observer",
+            "heading",
+            "controller",
+            "receiver",
+            "covariance",
+        ],
+        help="Diagnostic intervention on the fitted trajectory for error attribution",
+    )
+    p.add_argument(
+        "--rounded-phase",
+        action="store_true",
+        help="use the validated mixed-precision receiver harmonic",
+    )
+    args = p.parse_args()
+    if args.reference_stage == "heading" and not (
+        args.magnetic_heading or args.compass_arrivals
+    ):
+        p.error("the heading intervention requires a magnetic navigation mode")
+    experiment(args)

@@ -140,3 +140,100 @@ def fit_harmonic_callable(
         else:
             return None
     return HarmonicModel(center, radius, frequency, tuple(weights))
+
+
+@dataclass(frozen=True)
+class RoundedPhaseModel:
+    """Quadrature pair with a float32 input conversion followed by a float64 phase."""
+
+    input_scale: float
+    angular_scale: float
+    cosine: tuple
+    sine: tuple
+
+    def __call__(self, x):
+        coordinate = np.asarray(x, dtype=np.float32) * np.float32(self.input_scale)
+        phase = np.asarray(coordinate, dtype=np.float64) * self.angular_scale
+        return (
+            np.cos(phase)[..., None] * self.cosine
+            + np.sin(phase)[..., None] * self.sine
+        )
+
+    def pack(self):
+        return {
+            "input_scale": self.input_scale,
+            "angular_scale": self.angular_scale,
+            "cosine": self.cosine,
+            "sine": self.sine,
+        }
+
+    @classmethod
+    def unpack(cls, data):
+        return cls(
+            data["input_scale"],
+            data["angular_scale"],
+            tuple(data["cosine"]),
+            tuple(data["sine"]),
+        )
+
+
+def fit_rounded_quadrature(function, baseline, xs, selection):
+    """Refine an origin-centered quadrature-pair fit using numerical queries.
+
+    Test decimal input unit scales under binary32 rounding. The baseline supplies
+    cosine/sine channel identities and signs. Equal-amplitude quadrature and
+    unwrapped training phases strictly inside (-pi, pi) are model assumptions.
+    Keep the ordinary harmonic model if validation fails to favor a refinement.
+    """
+    weights = np.asarray(baseline.weights)
+    ci = np.flatnonzero(weights[:, 1])
+    si = np.flatnonzero(weights[:, 2])
+    if (
+        baseline.center
+        or np.any(weights[:, 0])
+        or len(ci) != 1
+        or len(si) != 1
+        or ci[0] == si[0]
+    ):
+        return baseline
+    i, j = ci[0], si[0]
+    xs = np.asarray(xs)
+    selection = np.asarray(selection)
+    if (
+        xs.ndim != 1
+        or selection.ndim != 1
+        or xs.size < 2
+        or not np.any(xs)
+        or not selection.size
+    ):
+        raise ValueError("expected nonzero training coordinates and a selection set")
+    if xs.dtype.kind not in "iu" or selection.dtype.kind not in "iu":
+        raise ValueError("expected integer coordinates")
+    y = np.stack([function(int(x)) for x in xs])
+    target = np.stack([function(int(x)) for x in selection])
+    c = np.asarray(function(0), dtype=float)
+    if (
+        c.shape != weights[:, 0].shape
+        or y.shape != (len(xs), len(c))
+        or target.shape != (len(selection), len(c))
+    ):
+        raise ValueError("inconsistent quadrature output dimensions")
+    if not all(np.isfinite(values).all() for values in (c, y, target)):
+        raise ValueError("expected finite outputs")
+    s = np.zeros_like(c)
+    s[j] = np.copysign(abs(c[i]), weights[j, 2])
+    if not c[i] or not s[j]:
+        return baseline
+    theta = np.arctan2(y[:, j] / s[j], y[:, i] / c[i])
+    best = baseline
+    loss = np.max(np.abs(best(selection) - target))
+    for power in range(-12, 4):
+        scale = np.float32(10.0**power)
+        coordinate = (xs.astype(np.float32) * scale).astype(float)
+        nz = coordinate != 0
+        angular = float(np.median(theta[nz] / coordinate[nz]))
+        model = RoundedPhaseModel(float(scale), angular, tuple(c), tuple(s))
+        err = np.max(np.abs(model(selection) - target))
+        if err < loss:
+            best, loss = model, err
+    return best

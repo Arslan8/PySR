@@ -1,0 +1,61 @@
+// Serial numeric DAL for one compass, with fixed offset-learning and sideslip modes.
+#include <AP_Math/AP_Math.h>
+#include <AP_NavEKF/EKF_Buffer.h>
+#include <cstdlib>
+struct Compass {
+    bool present, good, yaw, agrees;
+    uint32_t stamp;
+    Vector3f offsets, field;
+    bool available() const { return present; }
+    int get_count() const { return 1; }
+    bool learn_offsets_enabled() const { return false; }
+    bool healthy(unsigned) const { return good; }
+    bool use_for_yaw(unsigned) const { return yaw; }
+    uint32_t last_update_usec(unsigned) const { return stamp; }
+    Vector3f get_offsets(unsigned) const { return offsets; }
+    Vector3f get_field(unsigned) const { return field; }
+    bool consistent() const { return agrees; }
+};
+struct NavEKF2_core {
+    struct { Compass sensor; const Compass& compass() const {return sensor;} } dal{};
+    struct { unsigned magDelay_ms, magFailTimeLimit_ms; } config{}, *frontend=&config;
+    struct mag_elements : EKF_obs_element_t { Vector3F mag; };
+    EKF_obs_buffer_t<mag_elements> storedMag;
+    struct { Vector3F body_magfield; } stateStruct{};
+    Vector3F lastMagOffsets{};
+    uint32_t imuSampleTime_ms{}, lastMagUpdate_us{}, lastMagRead_ms{}, wasLearningCompass_ms{}, ekfStartTime_ms{};
+    uint8_t localFilterTimeStep_ms{}, magSelectIndex{};
+    bool allMagSensorsFailed{},magTimeout{},inFlight{},onGround{},yawAlignComplete{},
+         lastMagOffsetsValid{},needMagBodyVarReset{},consistentMagData{};
+    bool assume_zero_sideslip() const { return false; }
+    void InitialiseVariablesMag() { std::abort(); }
+    void tryChangeCompass() { std::abort(); }
+    bool use_compass(void) const;
+    void readMagData();
+};
+@MEMBERS@
+extern "C" int arrivals(const double* r, int n, uint8_t capacity, uint32_t start, double* o) {
+    static NavEKF2_core c;
+    if (!c.storedMag.init(capacity)) return -1;
+    c.lastMagRead_ms=0; c.lastMagUpdate_us=start; c.allMagSensorsFailed=false;
+    c.consistentMagData=false; c.lastMagOffsetsValid=false; c.needMagBodyVarReset=false;
+    c.stateStruct.body_magfield={1,2,3};
+    for (int i=0;i<n;i++,r+=16,o+=14) {
+        auto &sensor=c.dal.sensor;
+        sensor.stamp=r[0]; c.imuSampleTime_ms=r[1]; c.config.magDelay_ms=r[3]; c.localFilterTimeStep_ms=r[4];
+        sensor.present=r[5]; sensor.good=r[6]; sensor.yaw=r[7]; sensor.agrees=r[8];
+        sensor.field={float(r[9]),float(r[10]),float(r[11])};
+        sensor.offsets={float(r[12]),float(r[13]),float(r[14])};
+        auto previous=c.lastMagUpdate_us;
+        c.readMagData();
+        NavEKF2_core::mag_elements selected{};
+        o[0]=c.lastMagUpdate_us!=previous; o[1]=c.lastMagUpdate_us; o[2]=c.lastMagRead_ms;
+        o[3]=c.allMagSensorsFailed; o[4]=c.consistentMagData; o[5]=c.needMagBodyVarReset;
+        o[6]=c.stateStruct.body_magfield.x; o[7]=c.stateStruct.body_magfield.y; o[8]=c.stateStruct.body_magfield.z;
+        o[9]=r[15] && c.storedMag.recall(selected,uint32_t(r[2]));
+        // Selected time is returned separately; initialized to zero on misses.
+        o[10]=selected.mag.x; o[11]=selected.mag.y; o[12]=selected.mag.z;
+        o[13]=selected.time_ms;
+    }
+    return 0;
+}

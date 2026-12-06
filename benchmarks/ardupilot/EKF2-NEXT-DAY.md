@@ -254,3 +254,12 @@ fitted tilt recurrence and covariance now run through dropout and return.
 Coverage reached 31/222. The open initialization boundary is how native EKF2
 obtains a heading and applies a requested yaw reset to its attitude and output
 history. [Measured domains and side-by-side outputs](checkpoints/057/README.md)
+
+**Checkpoint 059 outcome.** A single compass reader now supplies the delayed
+field for the first yaw reset. It matched on 8,192 challenge frames. An
+independent GPS reader intervention isolated the earlier nine-frame failure.
+Refitting its Earth-rotation input precision cleared all nine on the original
+seed and passed two runs with actual compass arrivals. Sampled coverage is
+40/222. The next boundary is repeated magnetic yaw fusion after alignment,
+including rejected observations and its effect on covariance and attitude.
+[Native measurements, controls and reproduction](checkpoints/059/README.md)

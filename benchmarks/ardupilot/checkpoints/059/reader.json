@@ -1,0 +1,15 @@
+{
+  "body_hash": "56a54cad4393b74f1c2cca9f6eeff4f6f344a11fc345c02cc79c621c9ad60273",
+  "model": {
+    "minimum_update_us": 70001,
+    "exclusive_age_ms": 100,
+    "scale": 0.0010000000474974513
+  },
+  "seed": 5901,
+  "frames": 8192,
+  "failed_frames": 0,
+  "first": null,
+  "admissions": 2235,
+  "recalls": 960,
+  "newest_control_failed_frames": 1450
+}

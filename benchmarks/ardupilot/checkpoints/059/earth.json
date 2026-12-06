@@ -1,0 +1,26 @@
+{
+  "seed": 5903,
+  "calls": {
+    "training": 201,
+    "selection": 100,
+    "test": 4096
+  },
+  "body_hash": "06a2422039939de1cfdf9a1636b50668180d6db6ec3df3c4f18b4878ee961aad",
+  "model": {
+    "input_scale": 1.0000000116860974e-07,
+    "angular_scale": 0.017453292519943295,
+    "cosine": [
+      7.292100053746253e-05,
+      0.0,
+      -0.0
+    ],
+    "sine": [
+      0.0,
+      0.0,
+      -7.292100053746253e-05
+    ]
+  },
+  "selected_type": "RoundedPhaseModel",
+  "baseline_error": 9.517724639763136e-12,
+  "test_error": 0.0
+}

@@ -2,7 +2,12 @@ import json
 
 import numpy as np
 
-from pysr.recursive.harmonic import HarmonicModel, fit_harmonic_callable
+from pysr.recursive.harmonic import (
+    HarmonicModel,
+    RoundedPhaseModel,
+    fit_harmonic_callable,
+    fit_rounded_quadrature,
+)
 
 
 def test_recovers_shared_frequency_and_distinct_phases():
@@ -37,3 +42,15 @@ def test_rejects_mixed_frequencies():
         )
         is None
     )
+
+
+def test_input_rounding_selected_by_validation_and_preserved_on_reload():
+    rng = np.random.default_rng(18)
+    xs, validation, test = np.split(rng.integers(-(10**8), 10**8, 900), [200, 300])
+    plain = HarmonicModel(0, 1e8, 1.9, ((0, 0, -2), (0, 2, 0)))
+    target = RoundedPhaseModel(1e-6, 0.019, (0.0, 2.0), (-2.0, 0.0))
+    fitted = fit_rounded_quadrature(target, plain, xs, validation)
+    assert isinstance(fitted, RoundedPhaseModel)
+    restored = RoundedPhaseModel.unpack(json.loads(json.dumps(fitted.pack())))
+    np.testing.assert_allclose(restored(test), target(test), atol=1e-14, rtol=0)
+    assert fit_rounded_quadrature(plain, plain, xs, validation) is plain

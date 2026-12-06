@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "059/reader.json": "9e2f56473ef16e2863e0329000a7e2ef61ac5f627dc16c2ca3b2c8689dbb2796"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_Measurements.cpp",
+        "line": 225,
+        "body_hash": "56a54cad4393b74f1c2cca9f6eeff4f6f344a11fc345c02cc79c621c9ad60273"
+      },
+      "artifact": "059/reader.json",
+      "record": [
+        "failed_frames"
+      ],
+      "evidence": "sampled",
+      "domain": "8192 numeric frames, one compass, integer offset changes, varied health, availability, use-for-yaw, consistency, timestamps, wrap and bounded ring capacity. Offset learning, alternative compasses and sideslip-assisted timeout are disabled."
+    }
+  ]
+}

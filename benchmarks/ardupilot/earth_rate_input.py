@@ -14,14 +14,14 @@ from run import SOURCE_REV
 from pysr.recursive.harmonic import HarmonicModel, fit_harmonic_callable
 
 
-def run(source, inventory, out):
+def oracles(source, inventory, out, versions=(2, 3)):
     if json.loads((inventory / "inventory.json").read_text())["commit"] != SOURCE_REV:
         raise ValueError("inventory revision mismatch")
     with gzip.open(inventory / "functions.jsonl.gz", "rt") as f:
         rows = list(map(json.loads, f))
     out.mkdir(parents=True, exist_ok=True)
     targets = []
-    for version in (2, 3):
+    for version in versions:
         cls = f"NavEKF{version}_core"
         prefix = f"libraries/AP_NavEKF{version}/AP_NavEKF{version}_core"
         (row,) = [
@@ -68,6 +68,11 @@ def run(source, inventory, out):
         targets.append(
             ({**row, "native_precision": bind("precision_bits", ct.c_uint)()}, oracle)
         )
+    return targets
+
+
+def run(source, inventory, out):
+    targets = oracles(source, inventory, out)
     bounds = (-900000000, 900000000)
     atol = 2e-11
     with (out / "queries.jsonl").open("w") as stream:
