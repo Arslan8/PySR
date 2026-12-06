@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "014/results.json": "99da815e9b2942eb3a5e64a2db1efa02b9ff85a8d2e3d512a724a80bfabd66ba"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_Math/quaternion.cpp",
+        "line": 731,
+        "body_hash": "33570125773f931545801f82e90858be1bb5672059374cbd1e74a6bdc859a657"
+      },
+      "artifact": "014/results.json",
+      "record": [
+        "results",
+        0,
+        "polynomial_match"
+      ],
+      "evidence": "source_comparison",
+      "domain": "each coordinate polynomial over real inputs; exact rational coefficients"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/quaternion.cpp",
+        "line": 731,
+        "body_hash": "33570125773f931545801f82e90858be1bb5672059374cbd1e74a6bdc859a657"
+      },
+      "artifact": "014/results.json",
+      "record": [
+        "results",
+        0,
+        "1"
+      ],
+      "evidence": "sampled",
+      "domain": "native Float32 bits on 512 pairs in [-1,1]"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/quaternion.cpp",
+        "line": 731,
+        "body_hash": "33570125773f931545801f82e90858be1bb5672059374cbd1e74a6bdc859a657"
+      },
+      "artifact": "014/results.json",
+      "record": [
+        "results",
+        0,
+        "8"
+      ],
+      "evidence": "sampled",
+      "domain": "native Float32 bits on 512 pairs in [-8,8]"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/quaternion.cpp",
+        "line": 705,
+        "body_hash": "ef81d015e6c4ba34a8f5f0a29ff9ff19e9e7d4bd6532adc30536752f3d8be97c"
+      },
+      "artifact": "014/results.json",
+      "record": [
+        "results",
+        1,
+        "polynomial_match"
+      ],
+      "evidence": "source_comparison",
+      "domain": "each coordinate polynomial over real inputs; exact rational coefficients"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/quaternion.cpp",
+        "line": 705,
+        "body_hash": "ef81d015e6c4ba34a8f5f0a29ff9ff19e9e7d4bd6532adc30536752f3d8be97c"
+      },
+      "artifact": "014/results.json",
+      "record": [
+        "results",
+        1,
+        "1"
+      ],
+      "evidence": "sampled",
+      "domain": "native Float32 bits on 512 pairs in [-1,1]"
+    },
+    {
+      "source": {
+        "path": "libraries/AP_Math/quaternion.cpp",
+        "line": 705,
+        "body_hash": "ef81d015e6c4ba34a8f5f0a29ff9ff19e9e7d4bd6532adc30536752f3d8be97c"
+      },
+      "artifact": "014/results.json",
+      "record": [
+        "results",
+        1,
+        "8"
+      ],
+      "evidence": "sampled",
+      "domain": "native Float32 bits on 512 pairs in [-8,8]"
+    }
+  ]
+}

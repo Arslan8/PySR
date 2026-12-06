@@ -504,3 +504,41 @@ To extend the ledger, add a reviewed catalog with the same source revision
 and pass another `--catalog` argument. Record both failures and successful
 domains. A changed evidence file or unresolved source identity fails the join.
 [Evidence catalog](checkpoints/013/catalog.json) · [Counts by source area](checkpoints/013/summary.json)
+
+### Checkpoint 014 — certify learned quaternion equations and recover native rounding
+
+```bash
+python benchmarks/ardupilot/quaternion_schedule.py --source "$ARDUPILOT_SOURCE" --inventory ap-index --out new-quaternion-audit
+python benchmarks/ardupilot/coverage_ledger.py --inventory ap-index --catalog benchmarks/ardupilot/checkpoints/013/catalog.json --catalog benchmarks/ardupilot/checkpoints/014/catalog.json --out new-ledger
+```
+
+The behavioral models remain the frozen checkpoint 007 quaternion product
+and checkpoint 008 quaternion–vector rotation. Their display equations use
+the learned dot and cross products. This source-assisted evaluation step
+addresses the Float32 rounding mismatch recorded for rotation.
+
+The auditor checks the pinned C++ definition's hash, then reads its syntax
+tree to build an ordered list of scalar additions, subtractions and
+multiplications. A register holds each intermediate result, including
+locals updated by compound assignment. The adapter supplies the argument
+and field layout and handles the straight-line subset present in these
+two definitions. Each operation rounds to Float32. The original operator
+discovery received only live numerical calls; the arithmetic schedule
+comes from source.
+
+Before recording a schedule, the auditor expands the learned expression,
+including nested learned calls, into polynomials over symbolic inputs.
+It substitutes exact rational values for the saved coefficients and
+checks that subtracting each scheduled coordinate expression gives the
+zero polynomial. This proves identity in real arithmetic for these programs.
+A separate bit comparison tests execution order against native code compiled
+with floating-point contraction disabled. It reuses seed 267 and both
+component ranges from the earlier experiment.
+
+For rotation, the original model exceeded absolute error 3e-5 on 266 of
+512 input pairs in [-8,8]. The scheduled evaluator matched every output
+bit on those same calls. Across quaternion product and rotation, all
+2,048 sampled calls matched bit for bit. The checks cover the pinned build
+and the recorded finite inputs. The audit adds precision evidence for two
+existing definitions, and the earlier mismatch remains in the coverage ledger.
+[Arithmetic schedules and replay results](checkpoints/014/results.json)
