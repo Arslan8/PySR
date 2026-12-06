@@ -449,6 +449,20 @@ def test_conditional_branch_refinement_uses_configured_budget_and_grammar():
     compact, _ = run(conditional_branch_trials=768, max_expanded_size=9)
     assert all(size(t, {}) <= 9 for t in compact)
 
+    # A different target requires a composed condition and simple branches.
+    target = evaluate(
+        call("where_positive", call("+", call("*", x, x), z), y, z), X, {}
+    )
+    ordinary, _ = run(conditional_branch_trials=768)
+    assert all(np.any(evaluate(t, X, {}) != target) for t in ordinary)
+    extended, stats = run(
+        conditional_branch_trials=768, conditional_predicate_trials=768
+    )
+    np.testing.assert_array_equal(evaluate(extended[0], X, {}), target)
+    assert 0 < stats["extra_predicates"] <= stats["branch_trials"]
+    _, small = run(conditional_branch_trials=10, conditional_predicate_trials=2)
+    assert small["extra_predicates"] == 2
+
 
 def test_optional_transferred_operand(monkeypatch, tmp_path):
     hint = norm(var(7), var(5))

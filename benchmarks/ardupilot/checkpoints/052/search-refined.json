@@ -1,0 +1,185 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "gps_member_sha256": "458cf2c4301e139e90919dafea9e09d47d6deae035fc3942f87524fee17b0196",
+  "train_seed": 5220,
+  "selection_seed": 5221,
+  "inputs": [
+    "previous accuracy",
+    "reported accuracy",
+    "retention"
+  ],
+  "reports": [
+    {
+      "discovery": false,
+      "equation": "y = where_positive(x1 - x2 * x0, x1, x2 * x0)",
+      "expanded_tree": [
+        "primitive",
+        "where_positive",
+        [
+          [
+            "primitive",
+            "-",
+            [
+              [
+                "variable",
+                1,
+                []
+              ],
+              [
+                "primitive",
+                "*",
+                [
+                  [
+                    "variable",
+                    2,
+                    []
+                  ],
+                  [
+                    "variable",
+                    0,
+                    []
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "variable",
+            1,
+            []
+          ],
+          [
+            "primitive",
+            "*",
+            [
+              [
+                "variable",
+                2,
+                []
+              ],
+              [
+                "variable",
+                0,
+                []
+              ]
+            ]
+          ]
+        ]
+      ],
+      "selected_calls": 0,
+      "unsupplied_candidates_with_calls": 0,
+      "total_search_iterations": 36,
+      "evaluations": 43526.0,
+      "seconds": 27.43429226311855,
+      "held_out": [
+        {
+          "channel": "speed",
+          "cases": 1024,
+          "passed": 1024,
+          "max_abs_error": 0.0,
+          "rmse": 0.0
+        },
+        {
+          "channel": "horizontal",
+          "cases": 1024,
+          "passed": 1024,
+          "max_abs_error": 0.0,
+          "rmse": 0.0
+        },
+        {
+          "channel": "vertical",
+          "cases": 1024,
+          "passed": 1024,
+          "max_abs_error": 0.0,
+          "rmse": 0.0
+        }
+      ]
+    },
+    {
+      "discovery": true,
+      "equation": "y = where_positive(x1 - x2 * x0, x1, x2 * x0)",
+      "expanded_tree": [
+        "primitive",
+        "where_positive",
+        [
+          [
+            "primitive",
+            "-",
+            [
+              [
+                "variable",
+                1,
+                []
+              ],
+              [
+                "primitive",
+                "*",
+                [
+                  [
+                    "variable",
+                    2,
+                    []
+                  ],
+                  [
+                    "variable",
+                    0,
+                    []
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "variable",
+            1,
+            []
+          ],
+          [
+            "primitive",
+            "*",
+            [
+              [
+                "variable",
+                2,
+                []
+              ],
+              [
+                "variable",
+                0,
+                []
+              ]
+            ]
+          ]
+        ]
+      ],
+      "selected_calls": 0,
+      "unsupplied_candidates_with_calls": 167,
+      "total_search_iterations": 36,
+      "evaluations": 42581.0,
+      "seconds": 9.33985744509846,
+      "held_out": [
+        {
+          "channel": "speed",
+          "cases": 1024,
+          "passed": 1024,
+          "max_abs_error": 0.0,
+          "rmse": 0.0
+        },
+        {
+          "channel": "horizontal",
+          "cases": 1024,
+          "passed": 1024,
+          "max_abs_error": 0.0,
+          "rmse": 0.0
+        },
+        {
+          "channel": "vertical",
+          "cases": 1024,
+          "passed": 1024,
+          "max_abs_error": 0.0,
+          "rmse": 0.0
+        }
+      ]
+    }
+  ]
+}

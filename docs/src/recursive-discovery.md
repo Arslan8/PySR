@@ -248,7 +248,11 @@ The default of zero keeps the original fragment vocabulary. With a
 fragment pool of size P and up to B extra branch evaluations, scoring
 requires at most O(P × (P + B)) comparisons per sampled training row.
 The round log records B's actual consumption separately from backend
-search evaluations.
+search evaluations. With `conditional_predicate_trials=K`, up to K of the
+finite trial branch expressions can also supply the condition. This reuses
+their computed values and permits tests involving composed expressions. The
+corresponding comparison bound per sampled row is
+O((P + min(K, B)) × (P + B)). K defaults to zero.
 
 A proposal must save expression tokens at a call site. Its ranking uses estimated savings times support, less the definition charge, followed by support, best source loss and a capped count of different source expressions. Up to `max_proposals` ranked proposals enter the history per round. One exploration slot can admit the highest eligible proposal even with negative estimated net savings. This gives a new grammar one trial before the operator has paid for itself. Both strict compression screening and bounded exploration can miss abstractions that become valuable only later.
 

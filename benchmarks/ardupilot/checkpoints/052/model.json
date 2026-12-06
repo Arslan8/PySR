@@ -1,0 +1,33 @@
+{
+  "accuracy": {
+    "rule": "peak",
+    "training_mse": {
+      "raw": 55.844039091011275,
+      "add": 1113.2800078379807,
+      "interpolate": 32.34026038062297,
+      "peak": 0.0
+    },
+    "rate_per_ms": 0.00019999999494757503,
+    "caps": [
+      50.0,
+      100.0,
+      100.0
+    ],
+    "floor_inputs": [
+      16,
+      17,
+      17
+    ],
+    "floor_scales": [
+      1.0,
+      1.0,
+      1.5
+    ]
+  },
+  "min_interval_ms": 71,
+  "min_fix": 3,
+  "speed_alpha": 0.20000000298023224,
+  "peak_tau_s": 10.0,
+  "first_fail_ms": 1001,
+  "first_pass_ms": 10001
+}

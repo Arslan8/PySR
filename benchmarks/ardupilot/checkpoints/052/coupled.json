@@ -1,0 +1,88 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "native_hashes": [
+    "f4bc64767c56f75e4a416700bf3f4ec3f5257f680392cf853b5a4ec099c7e90d",
+    "acfed0cf28063da264b0110d846224a2a8bb811e1cab9a4efec74d0f58d949e6",
+    "a7eaa91d991cac8ff85507d181069b4e7205f29b7fa6a33f44d55faa86f09e89",
+    "6ac95bfd480e9fcbb1fa96d1a2ffade705472052e7e31622018e348d0a518285",
+    "f6640823f13d580d8ca0e3212b0ed420eb91e78cbe8a6a95e2fbffb302d9dc40"
+  ],
+  "seed": 5204,
+  "gps_projection_sha256": "458cf2c4301e139e90919dafea9e09d47d6deae035fc3942f87524fee17b0196",
+  "quality_sha256": "70d957e008b32e4e1920f4244816f8b29c4434342d1a5f13e3ed1be9731c21c2",
+  "receiver_mismatches": 0,
+  "quality_good": 1301,
+  "gps_recalls": 256,
+  "selection_member_sha256": "204dd3e6eb511faefc313a49dc2edabac875fbad54630e008700236f1280a217",
+  "selection_failures": 0,
+  "baro_gps_by_skip_fuse": [
+    [
+      1571,
+      251
+    ],
+    [
+      968,
+      84
+    ]
+  ],
+  "episodes": 32,
+  "frames": 8192,
+  "filter_updates": 2874,
+  "example": {
+    "episode": 0,
+    "frame": 9,
+    "now_ms": 4294967243,
+    "delayed_ms": 4294967204,
+    "native_quat_velocity_position": [
+      -0.7275783478584487,
+      0.6377856033067159,
+      -0.1442056819562718,
+      0.20751865755585833,
+      -1.8223785363792773,
+      -0.9488860187141558,
+      1.3175918251742753,
+      0.44781461335098083,
+      1.6250587966242531,
+      -0.04908120735429505
+    ],
+    "fitted_quat_velocity_position": [
+      -0.7275783478584483,
+      0.6377856033067157,
+      -0.14420568195627131,
+      0.20751865755585955,
+      -1.8223785363792768,
+      -0.9488860187141556,
+      1.3175918251742758,
+      0.4478146133509809,
+      1.6250587966242533,
+      -0.04908120735429501
+    ]
+  },
+  "fix_only_control": {
+    "frames": 1024,
+    "current_output_failures": 626,
+    "max_abs_current_output": 0.6801927123714926
+  },
+  "forced_updates": 535,
+  "group_masks": [
+    2551,
+    0,
+    0,
+    0,
+    323,
+    0,
+    0,
+    0
+  ],
+  "absolute_tolerance": 1e-09,
+  "failed_frames": 0,
+  "first_failure": null,
+  "max_abs_imu_delayed_state_current_output_observer_memory_fusion_increment_consistency": [
+    5.813405312693476e-14,
+    9.07807162775498e-12,
+    1.4832579608992091e-12,
+    2.3732127374387346e-11,
+    9.942269230123202e-12,
+    4.6074255521944e-15
+  ]
+}

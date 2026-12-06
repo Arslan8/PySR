@@ -6,6 +6,7 @@ from pathlib import Path
 
 import baro_arrivals
 import covariance_prediction as cov
+import gps_arrivals
 import height_selection
 import imu_schedule
 import mixed_fusion
@@ -123,7 +124,15 @@ def baro_inputs(timeline, reader, events, start_stamp, inputs):
 
 
 def evaluate(
-    source, inventory, out, *, barometer=False, selection=False, learned_noise=False
+    source,
+    inventory,
+    out,
+    *,
+    barometer=False,
+    selection=False,
+    learned_noise=False,
+    gps=False,
+    symbolic_gps=False,
 ):
     imu, h1 = imu_schedule.oracle(source, inventory, out / "imu", feedback=True)
     prop, h2 = strapdown.oracle(source, inventory, out / "strapdown", dynamic_dt=True)
@@ -148,6 +157,19 @@ def evaluate(
         lambda x, p, z, r, f: correction.predict(x, p, z, r, f, wiring),
         output_observer.predictor(frozen("047")),
     )
+    if gps:
+        gps_read, quality_hash, gps_hash = gps_arrivals.oracle(
+            source, inventory, out / "gps"
+        )
+        gps_model = frozen("052")
+        accuracy_tree = (
+            Node.unpack(
+                frozen("052", "search-refined.json")["reports"][-1]["expanded_tree"]
+            )
+            if symbolic_gps
+            else None
+        )
+        gps_errors = recalls = quality_good = 0
     if barometer:
         native_baro, baro_hash = baro_arrivals.oracle(source, inventory, out / "baro")
         baro_model = frozen("050")
@@ -166,6 +188,8 @@ def evaluate(
     control_frames = control_failures = 0
     control_max = 0.0
     seed = 5103 if learned_noise else 5102 if selection else 5002 if barometer else 4900
+    if gps:
+        seed = 5208 if symbolic_gps else 5204
     rng = np.random.default_rng(seed)
     worst = np.zeros(6)
     first = None
@@ -227,20 +251,41 @@ def evaluate(
         native_select = fit_select = wrong_select = None
         if selection:
             arrivals = height_selection.coupled_inputs(rng, rows[:, 10])
-            native_select = height_selection.CoupledSelector(arrivals, select_run)
+            native_arrivals = fitted_arrivals = control_arrivals = arrivals
+            if gps:
+                receiver = gps_arrivals.receiver_episode(rng, rows[:, 10])
+                ref_times = imu(rows.copy(), 4, lambda *_: None)
+                fit_times = schedule(rows.copy(), 4, lambda *_: None)
+                native_arrivals, ref_gps = gps_arrivals.selector_inputs(
+                    arrivals, ref_times, receiver, gps_read
+                )
+                fitted_arrivals, fit_gps = gps_arrivals.selector_inputs(
+                    arrivals,
+                    fit_times,
+                    receiver,
+                    lambda u, s: gps_arrivals.predict(u, s, gps_model, accuracy_tree),
+                )
+                control_arrivals = fitted_arrivals.copy()
+                control_arrivals[:, 7] = receiver[2][:, 3] >= 3
+                gps_errors += int(np.any(ref_gps != fit_gps, axis=1).sum())
+                recalls += int(ref_gps[:, 17].sum())
+                quality_good += int(ref_gps[:, 13].sum())
+            native_select = height_selection.CoupledSelector(
+                native_arrivals, select_run
+            )
             fit_select = height_selection.CoupledSelector(
-                arrivals,
+                fitted_arrivals,
                 lambda *args: height_selection.predict(
                     *args, select_model, baro_model, variance_tree=variance_tree
                 ),
             )
             wrong_select = height_selection.CoupledSelector(
-                arrivals,
+                control_arrivals,
                 lambda *args: height_selection.predict(
                     *args,
                     select_model,
                     baro_model,
-                    forget=True,
+                    forget=not gps,
                     variance_tree=variance_tree,
                 ),
             )
@@ -266,7 +311,7 @@ def evaluate(
                 ((left[:, 0] == 2).astype(int), left[:, 6].astype(int)),
                 1,
             )
-        if barometer:
+        if barometer or gps:
             for pre, actual in ((ref_times, native[0]), (fit_times, fitted[0])):
                 if not np.array_equal(pre[:, [0, 23]], actual[:, [0, 23]]):
                     raise RuntimeError("feedback changed barometer request timing")
@@ -320,6 +365,17 @@ def evaluate(
         "seed": seed,
         **(
             {
+                "gps_projection_sha256": gps_hash,
+                "quality_sha256": quality_hash,
+                "receiver_mismatches": gps_errors,
+                "quality_good": quality_good,
+                "gps_recalls": recalls,
+            }
+            if gps
+            else {}
+        ),
+        **(
+            {
                 "selection_member_sha256": select_hash,
                 "selection_failures": selection_failures,
                 "baro_gps_by_skip_fuse": source_requests.tolist(),
@@ -340,7 +396,13 @@ def evaluate(
         "frames": 8192,
         "filter_updates": updates,
         "example": example,
-        ("memoryless_source_control" if selection else "newest_packet_control"): {
+        (
+            "fix_only_control"
+            if gps
+            else "memoryless_source_control"
+            if selection
+            else "newest_packet_control"
+        ): {
             "frames": control_frames,
             "current_output_failures": control_failures,
             "max_abs_current_output": control_max,
@@ -363,14 +425,19 @@ if __name__ == "__main__":
     mode.add_argument("--barometer", action="store_true")
     mode.add_argument("--height-selection", action="store_true")
     mode.add_argument("--learned-height-noise", action="store_true")
+    mode.add_argument("--gps-arrivals", action="store_true")
+    mode.add_argument("--symbolic-gps", action="store_true")
     args = p.parse_args()
+    gps = args.gps_arrivals or args.symbolic_gps
     result = evaluate(
         args.source,
         args.inventory,
         args.out,
         barometer=args.barometer,
-        selection=args.height_selection or args.learned_height_noise,
-        learned_noise=args.learned_height_noise,
+        selection=args.height_selection or args.learned_height_noise or gps,
+        learned_noise=args.learned_height_noise or gps,
+        gps=gps,
+        symbolic_gps=args.symbolic_gps,
     )
     path = args.out / "results.json"
     if args.replay:
@@ -383,5 +450,6 @@ if __name__ == "__main__":
         result["failed_frames"]
         or result.get("packet_mismatches")
         or result.get("selection_failures")
+        or result.get("receiver_mismatches")
     ):
         raise SystemExit(1)

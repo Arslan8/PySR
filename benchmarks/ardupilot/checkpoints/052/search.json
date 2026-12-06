@@ -1,0 +1,250 @@
+{
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "gps_member_sha256": "458cf2c4301e139e90919dafea9e09d47d6deae035fc3942f87524fee17b0196",
+  "train_seed": 5220,
+  "selection_seed": 5221,
+  "inputs": [
+    "previous accuracy",
+    "reported accuracy",
+    "retention"
+  ],
+  "reports": [
+    {
+      "discovery": false,
+      "equation": "y = x2 + where_positive(-1.9411911743814956 + (-1.9411911743814956 + x1 + where_positive(x1, 3.93362432233508, -1.9411911743814956) * -1.9411911743814956), x1, x0 * where_positive(x2, x2, x2))",
+      "expanded_tree": [
+        "primitive",
+        "+",
+        [
+          [
+            "variable",
+            2,
+            []
+          ],
+          [
+            "primitive",
+            "where_positive",
+            [
+              [
+                "primitive",
+                "+",
+                [
+                  [
+                    "constant",
+                    "64:-0x1.f0f1e7a1409a7p+0",
+                    []
+                  ],
+                  [
+                    "primitive",
+                    "+",
+                    [
+                      [
+                        "primitive",
+                        "+",
+                        [
+                          [
+                            "constant",
+                            "64:-0x1.f0f1e7a1409a7p+0",
+                            []
+                          ],
+                          [
+                            "variable",
+                            1,
+                            []
+                          ]
+                        ]
+                      ],
+                      [
+                        "primitive",
+                        "*",
+                        [
+                          [
+                            "primitive",
+                            "where_positive",
+                            [
+                              [
+                                "variable",
+                                1,
+                                []
+                              ],
+                              [
+                                "constant",
+                                "64:0x1.f781007596f45p+1",
+                                []
+                              ],
+                              [
+                                "constant",
+                                "64:-0x1.f0f1e7a1409a7p+0",
+                                []
+                              ]
+                            ]
+                          ],
+                          [
+                            "constant",
+                            "64:-0x1.f0f1e7a1409a7p+0",
+                            []
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "variable",
+                1,
+                []
+              ],
+              [
+                "primitive",
+                "*",
+                [
+                  [
+                    "variable",
+                    0,
+                    []
+                  ],
+                  [
+                    "primitive",
+                    "where_positive",
+                    [
+                      [
+                        "variable",
+                        2,
+                        []
+                      ],
+                      [
+                        "variable",
+                        2,
+                        []
+                      ],
+                      [
+                        "variable",
+                        2,
+                        []
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "selected_calls": 0,
+      "unsupplied_candidates_with_calls": 0,
+      "total_search_iterations": 36,
+      "evaluations": 45987.0,
+      "seconds": 26.384849313879386,
+      "held_out": [
+        {
+          "channel": "speed",
+          "cases": 1024,
+          "passed": 0,
+          "max_abs_error": 15.147361924012486,
+          "rmse": 2.3961976230711244
+        },
+        {
+          "channel": "horizontal",
+          "cases": 1024,
+          "passed": 0,
+          "max_abs_error": 15.41432806729722,
+          "rmse": 2.562071589723186
+        },
+        {
+          "channel": "vertical",
+          "cases": 1024,
+          "passed": 0,
+          "max_abs_error": 17.444081838654313,
+          "rmse": 2.5098168408504953
+        }
+      ]
+    },
+    {
+      "discovery": true,
+      "equation": "y = where_positive(x0 * -0.6179463865832135 + x1, x1, x2 * x0)",
+      "expanded_tree": [
+        "primitive",
+        "where_positive",
+        [
+          [
+            "primitive",
+            "+",
+            [
+              [
+                "primitive",
+                "*",
+                [
+                  [
+                    "variable",
+                    0,
+                    []
+                  ],
+                  [
+                    "constant",
+                    "64:-0x1.3c6378021cd02p-1",
+                    []
+                  ]
+                ]
+              ],
+              [
+                "variable",
+                1,
+                []
+              ]
+            ]
+          ],
+          [
+            "variable",
+            1,
+            []
+          ],
+          [
+            "primitive",
+            "*",
+            [
+              [
+                "variable",
+                2,
+                []
+              ],
+              [
+                "variable",
+                0,
+                []
+              ]
+            ]
+          ]
+        ]
+      ],
+      "selected_calls": 0,
+      "unsupplied_candidates_with_calls": 65,
+      "total_search_iterations": 36,
+      "evaluations": 45356.0,
+      "seconds": 11.546221954980865,
+      "held_out": [
+        {
+          "channel": "speed",
+          "cases": 1024,
+          "passed": 903,
+          "max_abs_error": 17.843461004458277,
+          "rmse": 1.7226976556813116
+        },
+        {
+          "channel": "horizontal",
+          "cases": 1024,
+          "passed": 902,
+          "max_abs_error": 14.68364641519122,
+          "rmse": 1.9837595840165345
+        },
+        {
+          "channel": "vertical",
+          "cases": 1024,
+          "passed": 887,
+          "max_abs_error": 14.987003784935837,
+          "rmse": 1.7908701824295203
+        }
+      ]
+    }
+  ]
+}

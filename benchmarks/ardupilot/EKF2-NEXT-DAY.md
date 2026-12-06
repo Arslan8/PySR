@@ -151,3 +151,11 @@ challenge, then supplied observations and variances to the coupled filter.
 Sampled definition coverage reached 14/222. The next upstream gap is GPS
 packet ingestion and delayed recall; the current test supplies GPS packet
 availability and accuracy. [Methods, controls and outputs](checkpoints/051/README.md)
+
+**Checkpoint 052 outcome.** Independent GPS readers now derive quality,
+accuracy, availability and delayed height before height selection. Both
+trajectories matched on 8,192 coupled frames. The full flight quality member
+brings sampled coverage to 15/222. The GPS reader still assumes an established
+origin. The next integration boundary is geographic position and velocity
+from the receiver through mixed fusion and back into the quality test.
+[Measured scope and outputs](checkpoints/052/README.md)

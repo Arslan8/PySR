@@ -75,9 +75,7 @@ def conditional_seeds(archive, X, y, active, library, config, seed):
         if np.isfinite(pred).all():
             selected.append(node)
             values.append(pred)
-    # Keep the predicate vocabulary fixed. Larger expressions compete only
-    # as branch values, where fitting on each predicate's partition matters.
-    predicates = list(zip(values, selected))
+    base_count = len(selected)
     branch_trials = 0
     known = set(selected)
     for term in _branch_trials(selected.copy(), config["base_operators"]):
@@ -102,13 +100,17 @@ def conditional_seeds(archive, X, y, active, library, config, seed):
                 for parent in provenance[child]["sources"]
             )
             provenance[term] = {"kind": "branch_trial", "sources": list(parents)}
+    extra_tests = min(
+        config["conditional_predicate_trials"], len(selected) - base_count
+    )
+    predicate_count = base_count + extra_tests
     ranked = []
     masks = 0
     if values:
         with np.errstate(over="ignore", invalid="ignore"):
             errors = (np.asarray(values, dtype=float) - y) ** 2
         scale = float(np.var(y.astype(float))) or 1.0
-        for pred, test in predicates:
+        for pred, test in zip(values[:predicate_count], selected[:predicate_count]):
             positive = pred > 0
             if not positive.any() or positive.all():
                 continue
@@ -119,7 +121,7 @@ def conditional_seeds(archive, X, y, active, library, config, seed):
             neg = errors[:, ~positive].sum(axis=1)
             pairs = dict.fromkeys(
                 (int(np.argmin(pos[:count])), int(np.argmin(neg[:count])))
-                for count in (len(predicates), len(selected))
+                for count in (base_count, len(selected))
             )
             best = None
             for a, b in pairs:
@@ -149,6 +151,7 @@ def conditional_seeds(archive, X, y, active, library, config, seed):
         "fragments_evaluated": evaluated,
         "partitions_evaluated": masks,
         "branch_trials": branch_trials,
+        "extra_predicates": extra_tests,
         "proposals": [
             {
                 "id": key,

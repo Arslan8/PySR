@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "revision": "2a3dc4b7bf2507120f7378a7b2fde73185e0c325",
+  "artifacts": {
+    "052/results.json": "2a480dabeb6be09f526f561e1dea7bad6ec62e4130445aa909e80baba513a1f5"
+  },
+  "observations": [
+    {
+      "source": {
+        "path": "libraries/AP_NavEKF2/AP_NavEKF2_VehicleStatus.cpp",
+        "line": 239,
+        "body_hash": "70d957e008b32e4e1920f4244816f8b29c4434342d1a5f13e3ed1be9731c21c2"
+      },
+      "artifact": "052/results.json",
+      "record": [
+        "failed_frames"
+      ],
+      "evidence": "sampled",
+      "domain": "Complete post-alignment GPS flight quality member with random finite reported speed accuracy, missing reports, fresh fixes, stale fixes, velocity/position innovations, rollover and 32 independent episodes. Filter states, timers and quality flags compared."
+    }
+  ]
+}

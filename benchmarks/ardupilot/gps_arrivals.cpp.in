@@ -1,0 +1,76 @@
+// Height and quality projection of a prealigned receiver at its origin latitude/longitude.
+#include <AP_Math/AP_Math.h>
+#include <AP_NavEKF/EKF_Buffer.h>
+#include <cstdio>
+template<typename T>
+@CLAMP@
+struct AP_DAL_GPS {
+    enum { GPS_OK_FIX_3D=3 };
+    uint32_t stamp; int fix, sats; bool vv, has_s, has_h, has_v;
+    float lag, s, h, v; struct { int32_t alt; } loc;
+    uint8_t primary_sensor() const { return 0; }
+    uint32_t last_message_time_ms(uint8_t) const { return stamp; }
+    int status() const { return fix; }
+    bool get_lag(float &x) const { x=lag; return true; }
+    Vector3f velocity() const { return {}; }
+    bool speed_accuracy(float &x) const { x=s; return has_s; }
+    bool horizontal_accuracy(float &x) const { x=h; return has_h; }
+    bool vertical_accuracy(float &x) const { x=v; return has_v; }
+    bool have_vertical_velocity() const { return vv; }
+    int num_sats() const { return sats; }
+};
+struct NavEKF2_core {
+    struct { AP_DAL_GPS receiver; const auto &gps() const {return receiver;}
+        int snprintf(char *p,size_t n,const char *s) {return std::snprintf(p,n,"%s",s);}
+    } dal{};
+    struct {int8_t _fusionModeGPS{}, _originHgtMode{};
+        float _gpsHorizVelNoise{}, _gpsHorizPosNoise{};} params{}, *frontend=&params;
+    struct { bool bad_fix; } gpsCheckStatus{};
+    char prearm_fail_string[64]{};
+    struct Packet : EKF_obs_element_t {Vector2F pos; ftype hgt; Vector3F vel; uint8_t sensor_idx;};
+    EKF_obs_buffer_t<Packet> storedGPS;
+    Packet gpsDataNew{}, imuDataDelayed{};
+    bool validOrigin{true},gpsNotAvailable{true},gpsAccuracyGood{},gpsSpdAccPass{},ekfInnovationsPass{},useGpsVertVel{};
+    ftype gpsSpdAccuracy{},gpsPosAccuracy{},gpsHgtAccuracy{},gpsNoiseScaler{},sAccFilterState1{},sAccFilterState2{};
+    ftype velTestRatio{},posTestRatio{}; double ekfGpsRefHgt{20.25};
+    uint32_t lastTimeGpsReceived_ms{},imuSampleTime_ms{},lastGpsCheckTime_ms{},lastInnovFailTime_ms{},lastInnovPassTime_ms{};
+    uint8_t localFilterTimeStep_ms{10}; enum { AID_ABSOLUTE=1 }; int PV_AidingMode{AID_ABSOLUTE};
+    struct {int32_t alt{2000};} EKF_origin{};
+    void readGpsData();
+    void calcGpsGoodForFlight();
+};
+@QUALITY@
+@READ@
+
+extern "C" bool arrivals(const double *r,unsigned n,uint32_t start,double *out) {
+    // Ring allocation is reused by its init() method between serial episodes.
+    static NavEKF2_core c;
+    if (!c.storedGPS.init(4)) return false;
+    c.lastTimeGpsReceived_ms=start;
+    c.gpsSpdAccuracy=c.gpsPosAccuracy=c.gpsHgtAccuracy=c.gpsNoiseScaler=0;
+    c.sAccFilterState1=c.sAccFilterState2=0;
+    c.lastGpsCheckTime_ms=c.lastInnovFailTime_ms=c.lastInnovPassTime_ms=0;
+    c.gpsAccuracyGood=c.gpsSpdAccPass=c.ekfInnovationsPass=c.gpsCheckStatus.bad_fix=c.useGpsVertVel=false;
+    c.gpsNotAvailable=true; c.gpsDataNew={};
+    NavEKF2_core::Packet delayed{};
+    for(unsigned i=0;i<n;++i,r+=21,out+=20) {
+        auto &g=c.dal.receiver;
+        c.imuSampleTime_ms=uint32_t(r[0]); c.imuDataDelayed.time_ms=uint32_t(r[1]);
+        g.stamp=uint32_t(r[2]); g.fix=int(r[3]); g.lag=float(r[4]); g.loc.alt=int32_t(r[5]);
+        c.params._fusionModeGPS=int8_t(r[6]); c.params._originHgtMode=r[7]?4:0;
+        g.vv=r[8]; g.sats=int(r[9]); g.has_s=r[10]; g.s=float(r[11]);
+        g.has_h=r[12]; g.h=float(r[13]); g.has_v=r[14]; g.v=float(r[15]);
+        c.params._gpsHorizVelNoise=float(r[16]); c.params._gpsHorizPosNoise=float(r[17]);
+        c.velTestRatio=r[18]; c.posTestRatio=r[19];
+        c.readGpsData();
+        bool ready=r[20] && c.storedGPS.recall(delayed,c.imuDataDelayed.time_ms);
+        double values[]={double(c.lastTimeGpsReceived_ms),double(c.gpsCheckStatus.bad_fix),
+            double(c.gpsDataNew.time_ms),c.gpsDataNew.hgt,c.gpsSpdAccuracy,c.gpsPosAccuracy,c.gpsHgtAccuracy,
+            c.gpsNoiseScaler,double(c.useGpsVertVel),c.sAccFilterState1,c.sAccFilterState2,
+            double(c.gpsSpdAccPass),double(c.ekfInnovationsPass),double(c.gpsAccuracyGood),
+            double(c.lastGpsCheckTime_ms),double(c.lastInnovPassTime_ms),double(c.lastInnovFailTime_ms),
+            double(ready),double(delayed.time_ms),delayed.hgt};
+        std::copy(values,values+20,out);
+    }
+    return true;
+}
