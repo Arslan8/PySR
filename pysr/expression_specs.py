@@ -117,11 +117,16 @@ class ExpressionSpec(AbstractExpressionSpec):
         search_output,
         i: int | None = None,
     ):
+        symbolic = model.extra_sympy_mappings
+        if getattr(model, "_fit_components", ()):
+            from .components.backend import mappings
+
+            symbolic = {**(symbolic or {}), **mappings(model._fit_components)}
         return add_export_formats(
             equations,
             feature_names_in=model.feature_names_in_,
             selection_mask=model.selection_mask_,
-            extra_sympy_mappings=model.extra_sympy_mappings,
+            extra_sympy_mappings=symbolic,
             extra_torch_mappings=model.extra_torch_mappings,
             output_jax_format=model.output_jax_format,
             extra_jax_mappings=model.extra_jax_mappings,

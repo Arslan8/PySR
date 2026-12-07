@@ -60,3 +60,7 @@ Getting started. Otherwise, choose the topic that matches your task.
 - [Evolving a hopping controller](/examples/beyond-numeric-values#evolving-a-hopping-controller): replay a three-joint controller learned through simulated rollouts.
 
 See the [Options section](/options) for other ways to configure the search.
+
+## [Executable Julia components](/examples/component-exchange)
+
+Store selected equations in a persistent session, execute them in Julia, and reuse them as operators in a later fit.

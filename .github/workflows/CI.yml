@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - component_xchg
       - 'release-*'
     paths:
       - '**'
@@ -73,6 +74,9 @@ jobs:
         env:
           PYSR_TEST_SHARD_COUNT: "4"
           PYSR_TEST_SHARD_INDEX: ${{ matrix.shard-index }}
+      - name: "Run Julia component exchange tests"
+        if: ${{ matrix.config.test-id == 'main' && matrix.shard-index == 0 }}
+        run: python -m pytest -q pysr/test/test_components.py
       - name: "Run JAX tests"
         run: coverage run --append -m pysr test jax
         if: ${{ matrix.config.test-id == 'main' && matrix.shard-index == 0 }}

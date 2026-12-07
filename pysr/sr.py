@@ -1662,6 +1662,10 @@ class PySRRegressor(MultiOutputMixin, RegressorMixin, BaseEstimator):
                 f"expected {_CHECKPOINT_SCHEMA_VERSION}, found {schema_version!r}."
             )
         self.__dict__.update(state)
+        if state.get("_fit_components"):
+            from .components.backend import install
+
+            install(self._fit_components)
 
     def _checkpoint(self):
         """Save the model's current state to a checkpoint file.
@@ -2401,6 +2405,18 @@ class PySRRegressor(MultiOutputMixin, RegressorMixin, BaseEstimator):
             custom_loss = type_spec_runtime.elementwise_loss
             custom_full_objective = type_spec_runtime.loss_function
             custom_loss_expression = type_spec_runtime.loss_function_expression
+        if getattr(self, "_fit_components", ()):
+            from .components.backend import install
+
+            install(self._fit_components)
+            for component in self._fit_components:
+                key = component.id
+                if any(key in ops for ops in operators.values()):
+                    raise ValueError(
+                        "component operator conflicts with configured vocabulary"
+                    )
+                d = component.manifest["definitions"][key]
+                operators.setdefault(d["arity"], []).append(key)
         value_type = None if type_spec_runtime is None else type_spec_runtime.value_type
         loss_type = None
         constraints = runtime_params.constraints
@@ -2758,6 +2774,10 @@ class PySRRegressor(MultiOutputMixin, RegressorMixin, BaseEstimator):
             )
         else:
             addprocs_function = cluster_manager
+        if getattr(self, "_fit_components", ()) and parallelism == "multiprocessing":
+            from .components.backend import workers
+
+            addprocs_function = workers(self._fit_components, addprocs_function)
         with _external_stop_signal_context(self) as external_stop:
             out = SymbolicRegression.equation_search._jl_call_nogil(
                 jl_X,
@@ -2814,12 +2834,19 @@ class PySRRegressor(MultiOutputMixin, RegressorMixin, BaseEstimator):
 
         return self
 
+    def export_component(self, name=None, *, index=None):
+        """Export the selected scalar equation as a portable Julia component."""
+        from .components.backend import export
+
+        return export(self, name, index)
+
     @_rollback_failed_warm_start
     def fit(
         self,
         X,
         y,
         *,
+        components=(),
         Xresampled=None,
         weights=None,
         variable_names: ArrayLike[str] | None = None,
@@ -2837,6 +2864,8 @@ class PySRRegressor(MultiOutputMixin, RegressorMixin, BaseEstimator):
         y : ndarray | pandas.DataFrame
             Target values of shape (n_samples,) or (n_samples, n_targets).
             Will be cast to X's dtype if necessary.
+        components : sequence of LearnedComponent
+            Register these scalar Julia entry points in this fresh search.
         Xresampled : ndarray | pandas.DataFrame
             Resampled training data, of shape (n_resampled, n_features),
             to generate a denoised data on. This
@@ -2868,6 +2897,10 @@ class PySRRegressor(MultiOutputMixin, RegressorMixin, BaseEstimator):
         self : object
             Fitted estimator.
         """
+        if components or getattr(self, "_fit_components", ()):
+            from .components.backend import prepare
+
+            self._fit_components = prepare(self, components, X, y)
         # Init attributes that are not specified in BaseEstimator
         if self.warm_start and hasattr(self, "julia_state_stream_"):
             pass
@@ -2920,6 +2953,7 @@ class PySRRegressor(MultiOutputMixin, RegressorMixin, BaseEstimator):
             y_units,
         )
 
+        self._component_input_names = list(self.feature_names_in_)
         total_populations = self.populations * self.nout_
         if (
             parallelism == "multiprocessing"
